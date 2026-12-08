@@ -52,6 +52,17 @@ A save generates a snapshot in a temporary assembled scene using the existing re
 
 Routes are lazy-loaded; the 3D viewport, PDF export and the engine are separate chunks.
 
+## Appearance data and rendering
+
+The optional `appearance.studio` record extends the existing appearance schema. Older records retain their RGB fields and resolve legacy defaults. Global lighting, product-bound zone profiles, finishes, panels, cables, cooling preferences and Showcase preferences stay inside the individual build. Active builds and saved builds use the same schema as JSON and share links. Normal links retain their existing shape. Large lighting configurations can use compact zone tuples within the existing link size limit.
+
+The customization editor writes through the active build store and its existing history. Slider edits coalesce through the appearance history key. Named lighting presets use a separately validated local key. They are available to the editor and Showcase on the same device.
+
+Catalog `led` metadata can record none, fixed-color, RGB, or addressable RGB, along with model zones and a source. The earlier RGB boolean supports existing representative visual models. It does not verify manufacturer-supported control or LED topology. The scene uses only the emitters in the rendered model. Per-zone overrides match an installed part ID and a stable slot and zone key.
+
+The 3D workspace, thumbnails and Showcase use the existing renderer. Lighting and rotors update in the frame loop without React state changes. The studio reuses cabinet geometry, keeps emitter materials scoped to the scene, and disposes paint, mesh perforation clones and temporary finish materials. Rotor and lighting animations pause when reduced motion is active or the page is hidden. Capture uses a temporary bounded drawing-buffer size and the current camera projection, then restores the interactive dimensions.
+
+
 ## Price data
 
 `scripts/prices/` is a separate Node program, run by `.github/workflows/update-prices.yml`, that writes `src/features/pricing/data/prices.json`. The app imports that file at build time, so there is still no server. The zod schema in `pricing/priceSchema.ts` is shared by the script (before writing) and the app (before using), and the app drops any entry that does not validate. `cheerio` is a dev dependency used by the script only. See [scraping-workflow.md](scraping-workflow.md).

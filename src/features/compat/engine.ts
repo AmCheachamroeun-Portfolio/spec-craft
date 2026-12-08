@@ -1,3 +1,4 @@
+import { radiatorOccupiesSlot } from '@/features/build/model'
 import type { Build } from '../build/types'
 import {
   resolveParts,
@@ -7,7 +8,6 @@ import {
 } from '../build/parts'
 import {
   BOARD_SPECS,
-  radiatorFanLayout,
   slotIndex,
   slotZone,
   zoneFanCount,
@@ -397,22 +397,12 @@ const radiatorRule: Rule = ({ build, parts }) => {
       }),
     ]
   }
-  const layout = radiatorFanLayout(size)
-  const out: Issue[] = []
-  if (layout) {
-    const conflicts = Object.keys(build.fans).filter(
-      (slot) => slotZone(slot) === mount && slotIndex(slot) < layout.count,
-    )
-    if (conflicts.length > 0) {
-      out.push(
-        issue('radiator', 'warning', ['fan', 'cooler'], 'compat.radiatorFanConflict', {
-          zone: mount,
-          count: conflicts.length,
-        }),
-      )
-    }
-  }
-  return out
+  const conflicts = Array.from(parts.fans).filter(([slot, fan]) => radiatorOccupiesSlot(build, slot, fan.sizeMm))
+  return conflicts.length ? [
+    issue('radiator', 'warning', ['fan', 'cooler'], 'compat.radiatorFanConflict', {
+      zone: mount, count: conflicts.length,
+    }),
+  ] : []
 }
 
 const psuRule: Rule = ({ parts, power }) => {

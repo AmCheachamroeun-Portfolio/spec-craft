@@ -1,17 +1,29 @@
 import { useFrame } from '@react-three/fiber'
-import { createContext, useContext, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react'
-import { MathUtils, type Group } from 'three'
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react'
+import { MathUtils, Mesh, MeshStandardMaterial, type Group } from 'three'
+import type { CatalogItem } from '@/features/catalog/catalog'
+import { itemForSlot, type ResolvedParts } from '@/features/build/parts'
+import { mats } from './materials'
 import type { Vec3 } from '@/features/build/mounting'
 import type { Appearance, PartSlot } from '@/features/build/types'
 import { useBuilderUi } from '@/features/builder/ui'
 import { useView } from '@/stores/view'
 
+export const InstalledPartsContext = createContext<ResolvedParts | null>(null)
+export const InstalledPartContext = createContext<{ slot: PartSlot; item: CatalogItem } | null>(null)
+export const VisualAppearanceContext = createContext<Appearance | null>(null)
 export const SnapshotAppearanceContext = createContext<Appearance | null>(null)
 
 /** 0 = assembled, 1 = fully exploded. Shared by every part so the whole build moves in sync. */
 const ExplodeContext = createContext<MutableRefObject<number> | null>(null)
 
 const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
+
+export function motionPaused() {
+  return Boolean(motionPreference?.matches || (typeof document !== 'undefined' && document.hidden))
+}
+
+const finishMaterials = new Set([mats.softBlack, mats.matteBlack, mats.darkAlu, mats.gunmetal, mats.white])
 
 export function ExplodeProvider({ children }: { children: ReactNode }) {
   const value = useRef(0)
@@ -81,6 +93,37 @@ export function Part({
 }: PartProps) {
   const group = useRef<Group>(null)
   const snapshot = useContext(SnapshotAppearanceContext)
+  const appearance = useContext(VisualAppearanceContext)
+  const parts = useContext(InstalledPartsContext)
+  const item = parts ? itemForSlot(parts, slot) : undefined
+  const installed = useMemo(() => item ? { slot, item } : null, [item, slot])
+  const finish = appearance?.studio?.finishes?.[slot]
+  const finishColor = slot !== 'case' && finish?.partId === item?.id ? finish?.color : undefined
+
+  useLayoutEffect(() => {
+    if (!group.current || !finishColor) return
+    const changed = new Map<Mesh, MeshStandardMaterial>()
+    const materials = new Map<MeshStandardMaterial, MeshStandardMaterial>()
+    group.current.traverse((child) => {
+      if (!(child instanceof Mesh) || !(child.material instanceof MeshStandardMaterial) || !finishMaterials.has(child.material)) return
+      const original = child.material
+      let paint = materials.get(original)
+      if (!paint) {
+        paint = original.clone()
+        paint.color.set(finishColor)
+        materials.set(original, paint)
+      }
+      changed.set(child, original)
+      child.material = paint
+    })
+    return () => {
+      for (const [mesh, original] of changed) {
+        if (mesh.material === materials.get(original)) mesh.material = original
+      }
+      for (const material of materials.values()) material.dispose()
+    }
+  }, [finishColor, item])
+
   const presence = useRef(0)
   const away = useRef(isOutside ? 1 : 0)
   const explodeRef = useExplode()
@@ -124,7 +167,7 @@ export function Part({
               event.stopPropagation()
               const view = useView.getState()
               view.select(slot)
-              if (!view.assembly.active) useBuilderUi.getState().setRightTab('part')
+              if (!view.assembly.active && view.mode !== 'showcase' && useBuilderUi.getState().rightTab !== 'look') useBuilderUi.getState().setRightTab('part')
             }
           : undefined
       }
@@ -146,7 +189,7 @@ export function Part({
           : undefined
       }
     >
-      {children}
+      <InstalledPartContext.Provider value={installed}>{children}</InstalledPartContext.Provider>
     </group>
   )
 }

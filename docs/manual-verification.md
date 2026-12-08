@@ -61,3 +61,11 @@ Run `pnpm build && pnpm preview` and test in Chrome, plus Safari or Firefox, and
 - [ ] Export JSON, import it back; import a broken file and an oversize file: clear errors.
 - [ ] Copy a share link, open it in a private window.
 - [ ] In dev tools, corrupt `speccraft:v1:active-build`, reload: the app starts clean and shows the recovery notice.
+
+## Customization and Showcase
+
+- [ ] Confirm that legacy builds retain their palettes and that lighting controls appear only for modeled emitters. Toggle synchronization, edit a zone independently and confirm the zone returns when synchronization is disabled.
+- [ ] Save, rename, duplicate and delete presets. Copy appearance to a build with different hardware. Check JSON, share links and reload with an expanded palette and several zone overrides.
+- [ ] Try a valid and invalid fan mount, radiator changes, intake and exhaust, both blade styles, fan stop and restart, and all assembly transitions with a customized build.
+- [ ] Inspect dark and light studio settings across supported browsers. Check keyboard access, stronger system zoom, English and Khmer labels, reduced motion, and animation after backgrounding the tab.
+- [ ] Start Showcase after an orbit gesture, return with the explicit button and Escape, and verify camera framing and panel state. Exercise each preset, orbit direction, all PNG compositions, transparency, and high resolution on physical mobile GPUs.

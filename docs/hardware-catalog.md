@@ -43,3 +43,9 @@ The current catalog contains 82 curated items. All 82 are `unverified`, with zer
 4. Add a product link in `productUrl` only if you have verified it; otherwise the manufacturer site from `manufacturers.json` is used.
 
 Collected prices are not stored in the catalog. They live in `src/features/pricing/data/prices.json`, keyed by catalog id, so the catalog stays a record of specifications. `price.amountUsd` in the catalog is the illustrative reference estimate.
+
+## Visual customization metadata
+
+Catalog entries may carry optional `led` metadata for a fixed-color LED, RGB, addressable RGB, or a confirmed absence of lighting. The metadata can specify modeled zones and a source. The older RGB flags enable representative model emitters. They should not be treated as verified manufacturer zone information. The case light strip is an illustrative addition. Two fan entries now cite their manufacturer for addressable lighting: the Corsair SP120 RGB ELITE uses a hub emitter in the model, and the Lian Li SL120 V2 uses side diffusers. The source record covers the lighting capability, while the independent 3D controls remain illustrative. [Corsair product specifications](https://www.corsair.com/ww/en/p/case-fans/co-9050108-ww/icue-sp120-rgb-elite-performance-120mm-pwm-fan-a-single-pack-co-9050108-ww) · [Lian Li product specifications](https://lian-li.com/product/uni-fan-sl-v2/)
+
+Fan and radiator mounts use a case's declared zone, position, sizes and span. The schema can describe rear, front, top, side and bottom mounts. The Builder only offers positions recorded for the selected case. No side or bottom mount specifications were added to the bundled catalog in this pass. Visual finishes are stored separately from the product entry.

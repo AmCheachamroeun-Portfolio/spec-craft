@@ -1,3 +1,4 @@
+import { lampKind } from '@/features/build/customization'
 import type { ComponentType } from 'react'
 import { useView } from '@/stores/view'
 import type { CatalogItem } from '@/features/catalog/catalog'
@@ -35,7 +36,7 @@ function CaseEntry({ item }: { item: CatalogItem<'case'> }) {
 }
 
 function FanEntry({ item }: { item: CatalogItem<'fan'> }) {
-  return <FanModel size={item.sizeMm} thickness={item.thicknessMm} rgb={item.rgb} />
+  return <FanModel size={item.sizeMm} thickness={item.thicknessMm} rgb={lampKind(item) !== 'none'} ledZones={item.led?.zones} />
 }
 
 /** AIO radiators are laid out by the assembly (they depend on the case); the preview shows the pump block. */

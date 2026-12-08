@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import type { InstancedMesh} from 'three';
-import { Color, Object3D } from 'three'
-import { getItem, type CatalogItem } from '@/features/catalog/catalog'
-import { DEFAULT_CASE_ID } from '@/features/build/model'
+import { Color, Object3D, Quaternion, Vector3 } from 'three'
+import { radiatorOccupiesSlot } from '@/features/build/model'
+import { motionPaused } from './motion'
 import { resolveParts } from '@/features/build/parts'
-import { zoneSlots } from '@/features/build/mounting'
+import { radiatorFanLayout, zoneSlots } from '@/features/build/mounting'
 import { FAN_DEFAULT_DIRECTION } from '@/features/build/types'
 import type { FanZone } from '@/features/catalog/schemas'
 import { useDisplayedBuild } from '@/features/builder/preview'
@@ -33,21 +33,31 @@ export function Airflow() {
   const mesh = useRef<InstancedMesh>(null)
   const lanes = useMemo<Lane[]>(() => {
     const parts = resolveParts(build)
-    const layoutCase = parts.case ?? (getItem('case', DEFAULT_CASE_ID) as CatalogItem<'case'>)
+    const layoutCase = parts.case
+    if (!layoutCase) return []
     const result: Lane[] = []
+    const push = (slot: ReturnType<typeof zoneSlots>[number], intake: boolean) => {
+      const sign = intake ? -1 : 1
+      result.push({
+        origin: slot.position,
+        direction: [slot.outward[0] * sign, slot.outward[1] * sign, slot.outward[2] * sign],
+        intake,
+        radius: slot.size * 0.26,
+      })
+    }
     for (const [slotId, fan] of parts.fans) {
       const zone = slotId.split('-')[0] as FanZone
       const index = Number(slotId.split('-')[1])
       const slot = zoneSlots(layoutCase, zone, fan.sizeMm).find((s) => s.index === index)
-      if (!slot) continue
-      const intake = (FAN_DEFAULT_DIRECTION[zone] === 'intake') !== Boolean(build.fanFlips[slotId])
-      const sign = intake ? -1 : 1
-      result.push({
-        origin: [slot.position[0], slot.position[1], slot.position[2]],
-        direction: [slot.outward[0] * sign, slot.outward[1] * sign, slot.outward[2] * sign],
-        intake,
-        radius: fan.sizeMm * 0.32,
-      })
+      if (slot && !radiatorOccupiesSlot(build, slotId, fan.sizeMm)) {
+        push(slot, (FAN_DEFAULT_DIRECTION[zone] === 'intake') !== Boolean(build.fanFlips[slotId]))
+      }
+    }
+    const mount = parts.coolerMount
+    const layout = parts.cooler?.radiatorSizeMm ? radiatorFanLayout(parts.cooler.radiatorSizeMm) : null
+    if (mount && layout) {
+      const intake = build.appearance.studio?.cooling?.radiatorIntake ?? FAN_DEFAULT_DIRECTION[mount] === 'intake'
+      for (const slot of zoneSlots(layoutCase, mount, layout.size).slice(0, layout.count)) push(slot, intake)
     }
     return result
   }, [build])
@@ -58,7 +68,8 @@ export function Airflow() {
   useFrame(({ clock, invalidate }) => {
     const m = mesh.current
     if (!m || count === 0) return
-    const t = clock.elapsedTime * 0.35
+    const moving = !motionPaused()
+    const t = moving ? clock.elapsedTime * 0.24 : 0
     lanes.forEach((lane, li) => {
       for (let k = 0; k < PER_FAN; k += 1) {
         const i = li * PER_FAN + k
@@ -89,14 +100,32 @@ export function Airflow() {
     })
     m.instanceMatrix.needsUpdate = true
     if (m.instanceColor) m.instanceColor.needsUpdate = true
-    invalidate()
+    if (moving) invalidate()
   })
 
   if (count === 0) return null
   return (
-    <instancedMesh key={count} ref={mesh} args={[undefined, undefined, count]} frustumCulled={false} raycast={() => null}>
-      <sphereGeometry args={[1, 8, 6]} />
-      <meshBasicMaterial transparent opacity={0.55} toneMapped={false} depthWrite={false} />
-    </instancedMesh>
+    <>
+      {lanes.map((lane, index) => {
+        const direction = new Vector3(...lane.direction)
+        const origin = new Vector3(...lane.origin).addScaledVector(direction, 65)
+        const quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), direction)
+        const color = lane.intake ? cool : warm
+        return <group key={index} position={origin} quaternion={quaternion}>
+          <mesh raycast={() => null}>
+            <cylinderGeometry args={[1.5, 1.5, 42, 6]} />
+            <meshBasicMaterial color={color} transparent opacity={0.65} depthWrite={false} />
+          </mesh>
+          <mesh position-y={26} raycast={() => null}>
+            <coneGeometry args={[6, 12, 7]} />
+            <meshBasicMaterial color={color} transparent opacity={0.86} depthWrite={false} />
+          </mesh>
+        </group>
+      })}
+      <instancedMesh key={count} ref={mesh} args={[undefined, undefined, count]} frustumCulled={false} raycast={() => null}>
+        <sphereGeometry args={[1, 7, 5]} />
+        <meshBasicMaterial transparent opacity={0.42} toneMapped={false} depthWrite={false} />
+      </instancedMesh>
+    </>
   )
 }

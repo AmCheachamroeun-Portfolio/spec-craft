@@ -26,7 +26,7 @@ export function inspectSlot(slot: PartSlot) {
   if (view.assembly.active) view.stopAssembly()
   if (view.isolated && view.isolated !== slot) view.isolate(null)
   if (view.hiddenSlots.includes(slot)) view.toggleHidden(slot)
-  if (slot !== 'case' && view.panel === 'glass') view.setPanel('off')
+  if (slot !== 'case' && view.mode === 'assembled' && view.panel === 'glass') view.setMode('panel-off')
   view.select(slot)
   useView.setState({ mobileTab: 'details', rightOpen: true, sheetExpanded: true })
   const ui = useBuilderUi.getState()

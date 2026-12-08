@@ -26,7 +26,7 @@ export function InfoPanel() {
     <div className="flex h-full min-h-0 flex-col">
       <div
         className="builder-info-nav border-b border-line p-2.5"
-        data-compact-hide={tab === 'planner' || Boolean(preview)}
+        data-compact-hide={tab === 'planner' || tab === 'look' || Boolean(preview)}
       >
         <Segmented
           label={t('info.tabs')}
@@ -36,7 +36,7 @@ export function InfoPanel() {
           options={tabs.map((value) => ({
             value,
             label: t(`info.tab.${value}`),
-            className: value === 'planner' ? 'hidden min-[1120px]:inline-flex' : undefined,
+            className: value === 'planner' || value === 'look' ? 'hidden min-[1120px]:inline-flex' : undefined,
           }))}
         />
       </div>

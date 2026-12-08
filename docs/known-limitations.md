@@ -29,3 +29,10 @@
 - PDF export is English only.
 - `index.html` references `/og-image.png`, which is not in `public/` (social preview only).
 - `pnpm format:check` fails on about 100 files that predate this review. They were not reformatted to keep the diff reviewable; new files are formatted.
+
+## Customization and Showcase
+
+- Lighting zones and exterior finishes depict the procedural hardware. Exact retail finishes, verified manufacturer LED topology and model-specific lighting protocols have limited or missing catalog data.
+- The bundled cases currently describe front, top and rear mounts. Side and bottom positions require case-specific catalog data. GPU mounting remains horizontal because the catalog lacks verified vertical bracket and riser configurations.
+- Cable sleeves show representative visible paths and use a limited number of fan and drive leads. Check the actual component manuals for port locations, connector fit and cable routing. Airflow and rotor speed are educational visualization settings. They provide no measured fan telemetry or cooling predictions.
+- Showcase restores the live Builder orbit within the active session. The exported image uses a solid studio color or transparency. The interactive stage's CSS gradient is separate from the captured scene. Very large builds and tightly framed portrait captures still benefit from manual composition.

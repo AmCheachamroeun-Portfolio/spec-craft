@@ -1,12 +1,14 @@
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef } from 'react'
 import { Box3, MathUtils, Vector3 } from 'three'
 import { getItem } from '@/features/catalog/catalog'
 import { boardIsOutside } from '@/features/assembly/steps'
 import { DEFAULT_CASE_ID } from '@/features/build/model'
 import { useDisplayedBuild } from '@/features/builder/preview'
 import { useSettings } from '@/stores/settings'
+import { DEFAULT_PRESENTATION } from '@/features/build/customization'
+import { motionPaused } from './motion'
 import { useView, type CameraPreset } from '@/stores/view'
 
 const DIRECTIONS: Record<CameraPreset, Vector3> = {
@@ -14,7 +16,10 @@ const DIRECTIONS: Record<CameraPreset, Vector3> = {
   front: new Vector3(0, 0.12, 1),
   rear: new Vector3(0, 0.12, -1),
   left: new Vector3(-1, 0.08, 0),
+  right: new Vector3(1, 0.08, 0).normalize(),
   top: new Vector3(0, 1, 0.1).normalize(),
+  interior: new Vector3(-1, 0.1, 0.16).normalize(),
+  close: new Vector3(-1.1, 0.28, 0.57).normalize(),
 }
 
 interface Goal {
@@ -25,13 +30,20 @@ interface Goal {
 const box = new Box3()
 const size = new Vector3()
 const centre = new Vector3()
+const axis = new Vector3(0, 1, 0)
+const offset = new Vector3()
 
 /** Orbit controls plus animated camera moves for presets, focusing a selection and returning to overview. */
 export function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const goal = useRef<Goal | null>(null)
   const { camera, scene, invalidate } = useThree()
-  const caseId = useDisplayedBuild().caseId
+  const build = useDisplayedBuild()
+  const caseId = build.caseId
+  const presentation = build.appearance.studio?.presentation ?? DEFAULT_PRESENTATION
+  const beforeShowcase = useRef<Goal | null>(null)
+  const pendingRestore = useRef<Goal | null>(null)
+  const isOrbiting = useRef(false)
   const preset = useView((s) => s.cameraPreset)
   const nonce = useView((s) => s.cameraNonce)
   const selected = useView((s) => s.selected)
@@ -55,22 +67,35 @@ export function CameraRig() {
     invalidate()
   }
 
+  useLayoutEffect(() => {
+    const c = controls.current
+    if (!c) return
+    if (mode === 'showcase') beforeShowcase.current = { position: camera.position.clone(), target: c.target.clone() }
+    else if (beforeShowcase.current) {
+      pendingRestore.current = beforeShowcase.current
+      beforeShowcase.current = null
+      invalidate()
+    }
+  }, [camera, invalidate, mode])
+
   // Presets (and the reset button) always return to the overview framing.
   useEffect(() => {
+    if (pendingRestore.current) return
     const { width, height } = getState().size
     // The overview distance is tuned for a wide stage; narrower or shorter stages need more room.
     const aspect = width / Math.max(1, height)
     const aspectBoost = MathUtils.clamp(0.9 / Math.max(aspect, 0.35), 1, 1.55)
     const direction = preset === 'iso' && mode === 'panel-off' ? DIRECTIONS.left : DIRECTIONS[preset]
     const target = outside ? overview.target.clone().add(new Vector3(-0.16, 0, 0)) : overview.target
-    moveTo(direction, target, overview.distance * aspectBoost * (mode === 'exploded' || outside ? 1.2 : 1))
+    const framing = preset === 'close' ? 0.73 : preset === 'interior' ? 0.87 : mode === 'exploded' || outside ? 1.2 : 1
+    moveTo(direction, target, overview.distance * aspectBoost * framing)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, nonce, overview, outside])
 
   // Focus the selected part, or return to the overview when the selection is cleared.
   const hadSelection = useRef(false)
   useEffect(() => {
-    if (!follow && !assembly.active) return
+    if (mode === 'showcase' || pendingRestore.current || !follow && !assembly.active) return
     if (selected) {
       hadSelection.current = true
       const timer = setTimeout(() => {
@@ -100,7 +125,7 @@ export function CameraRig() {
   useEffect(() => {
     const before = previousMode.current
     previousMode.current = mode
-    if (mode === before || mode === 'showcase') return
+    if (mode === before || mode === 'showcase' || pendingRestore.current) return
     const panelChange = mode === 'panel-off' || before === 'panel-off'
     if (!panelChange && mode !== 'exploded' && before !== 'exploded') return
     const direction = panelChange && preset === 'iso'
@@ -115,8 +140,16 @@ export function CameraRig() {
   useFrame((_, dt) => {
     const c = controls.current
     if (!c) return
+    if (pendingRestore.current) {
+      camera.position.copy(pendingRestore.current.position)
+      c.target.copy(pendingRestore.current.target)
+      pendingRestore.current = null
+      goal.current = null
+      c.update()
+      return
+    }
     if (goal.current) {
-      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      const reduced = motionPaused()
       const lambda = reduced ? 1000 : 5
       camera.position.x = MathUtils.damp(camera.position.x, goal.current.position.x, lambda, dt)
       camera.position.y = MathUtils.damp(camera.position.y, goal.current.position.y, lambda, dt)
@@ -127,7 +160,10 @@ export function CameraRig() {
       c.update()
       if (camera.position.distanceTo(goal.current.position) < 0.0006 && c.target.distanceTo(goal.current.target) < 0.0006) goal.current = null
       invalidate()
-    } else if (mode === 'showcase' || autoRotate) {
+    } else if ((mode === 'showcase' ? presentation.rotate : autoRotate) && !motionPaused() && !isOrbiting.current) {
+      const speed = mode === 'showcase' ? presentation.speed * (presentation.reverse ? -1 : 1) : 1
+      offset.copy(camera.position).sub(c.target).applyAxisAngle(axis, Math.min(dt, 0.05) * speed * 0.28)
+      camera.position.copy(c.target).add(offset)
       c.update()
       invalidate()
     }
@@ -142,11 +178,11 @@ export function CameraRig() {
       minDistance={0.22}
       maxDistance={2.4}
       maxPolarAngle={Math.PI * 0.495}
-      autoRotate={mode === 'showcase' || autoRotate}
-      autoRotateSpeed={1.1}
       onStart={() => {
         goal.current = null
+        isOrbiting.current = true
       }}
+      onEnd={() => { isOrbiting.current = false; invalidate() }}
     />
   )
 }

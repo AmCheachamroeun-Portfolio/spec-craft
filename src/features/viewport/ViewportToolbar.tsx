@@ -7,6 +7,8 @@ import { Select } from '@/shared/ui/field'
 import { IconButton } from '@/shared/ui/icon-button'
 import { downloadDataUrl } from '@/features/export/download'
 import { notify } from '@/shared/ui/toast'
+import { setAppearancePanel } from '@/features/builder/StudioControls'
+import { useBuild } from '@/stores/build'
 import { useBuilderUi } from '@/features/builder/ui'
 import {
   CAMERA_PRESETS,
@@ -22,7 +24,7 @@ export function ViewportToolbar() {
   const view = useView.getState()
   const {
     mode,
-    panel,
+    panel: viewPanel,
     cameraPreset,
     labels,
     fullscreen,
@@ -54,6 +56,8 @@ export function ViewportToolbar() {
     })),
   )
   const preview = useBuilderUi((s) => s.preview)
+  const sidePanel = useBuild((s) => s.build.appearance.studio?.sidePanel)
+  const panel = mode === 'assembled' && !assembly.active && !preview ? sidePanel ?? viewPanel : viewPanel
   const item =
     'cursor-default rounded-control px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-3 data-[disabled]:opacity-45'
   const screenshot = () => {
@@ -78,10 +82,14 @@ export function ViewportToolbar() {
         <Select
           aria-label={t('viewport.modeLabel')}
           value={mode}
-          onChange={(e) => view.setMode(e.target.value as ViewMode)}
+          onChange={(e) => {
+            const value = e.target.value as ViewMode
+            if (value === 'showcase') view.startShowcase(useBuild.getState().build.appearance.studio?.presentation)
+            else view.setMode(value)
+          }}
         >
           {VIEW_MODES.map((value) => (
-            <option key={value} value={value}>
+            <option key={value} value={value} disabled={value === "showcase" && Boolean(preview)}>
               {t(`viewport.modes.${value}`)}
             </option>
           ))}
@@ -140,7 +148,7 @@ export function ViewportToolbar() {
             <DropdownMenu.Item
               className={item}
               onSelect={() =>
-                view.setPanel(
+                (preview ? view.setPanel : setAppearancePanel)(
                   PANEL_MODES[(PANEL_MODES.indexOf(panel) + 1) % PANEL_MODES.length] ?? 'glass',
                 )
               }

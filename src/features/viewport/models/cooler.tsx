@@ -1,3 +1,4 @@
+import { lampKind } from '@/features/build/customization'
 import { useMemo } from 'react'
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
 import type { CatalogItem } from '@/features/catalog/catalog'
@@ -79,7 +80,7 @@ export function AirCoolerModel({ item }: { item: CatalogItem<'cooler'> }) {
           </group>
         )
       })}
-      {item.rgb ? <Glow geometry={boxGeo(2, finY * 0.7, 2)} target="cooler" position={[frontX, 0, z1 + 2.4]} /> : null}
+      {lampKind(item) !== 'none' ? <Glow geometry={boxGeo(2, finY * 0.7, 2)} target="cooler" position={[frontX, 0, z1 + 2.4]} /> : null}
     </group>
   )
 }
@@ -96,10 +97,10 @@ export function AioPumpModel({ item }: { item: CatalogItem<'cooler'> }) {
       <Box size={[42, 42, 2.4]} position={[0, 0, BASE + 1.2]} material={mats.copper} cast={false} />
       <Cyl radius={31} height={20} rotation={[HALF_PI, 0, 0]} position={[0, 0, BASE + 12]} material={mats.softBlack} segments={48} />
       <Cyl radius={27} height={0.8} rotation={[HALF_PI, 0, 0]} position={[0, 0, BASE + 22.2]} material={mats.chip} segments={48} />
-      {item.rgb ? (
+      {lampKind(item) !== 'none' ? (
         <>
-          <Glow geometry={torusGeo(24, 1.2, 64)} target="cooler" position={[0, 0, BASE + 22.8]} />
-          <Glow geometry={torusGeo(15, 1, 48)} target="cooler" phase={0.3} position={[0, 0, BASE + 22.8]} />
+          <Glow geometry={torusGeo(24, 1.2, 64)} target="cooler" zone="pump" position={[0, 0, BASE + 22.8]} />
+          <Glow geometry={torusGeo(15, 1, 48)} target="cooler" zone="pump" phase={0.3} position={[0, 0, BASE + 22.8]} />
         </>
       ) : null}
       <Cyl radius={9} height={2} rotation={[HALF_PI, 0, 0]} position={[0, 0, BASE + 23]} material={mats.gunmetal} segments={28} />
@@ -115,10 +116,11 @@ interface RadiatorProps {
   fanSize: 120 | 140
   fanCount: number
   slotPrefix: string
+  intake?: boolean
 }
 
 /** Radiator with its fans on the inside face (towards -z). */
-export function AioRadiatorModel({ item, fanSize, fanCount }: RadiatorProps) {
+export function AioRadiatorModel({ item, fanSize, fanCount, intake = false }: RadiatorProps) {
   const length = fanSize * fanCount
   const thick = item.radiatorThicknessMm ?? 27
   const width = fanSize === 140 ? 140 : 120
@@ -130,8 +132,8 @@ export function AioRadiatorModel({ item, fanSize, fanCount }: RadiatorProps) {
         <Box key={i} size={[width - 6, 0.5, thick + 0.6]} position={[0, -length / 2 + 4 + i * 3, 0]} material={mats.nickel} cast={false} />
       ))}
       {Array.from({ length: fanCount }, (_, i) => (
-        <group key={i} position={[0, -length / 2 + fanSize * (i + 0.5), -thick / 2 - 12.5]} rotation={[0, Math.PI, 0]}>
-          <FanModel size={fanSize} rgb={item.rgb} target="cooler" />
+        <group key={i} position={[0, -length / 2 + fanSize * (i + 0.5), -thick / 2 - 12.5]} rotation={[0, intake ? 0 : Math.PI, 0]}>
+          <FanModel size={fanSize} rgb={lampKind(item) !== 'none'} target="cooler" ledZone="radiator" />
         </group>
       ))}
       <Box size={[22, 14, thick + 4]} position={[width / 2 - 20, -length / 2 - 6, 0]} material={mats.darkAlu} cast={false} />

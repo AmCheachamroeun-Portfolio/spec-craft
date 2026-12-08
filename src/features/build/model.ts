@@ -2,7 +2,7 @@ import { getItem, type CatalogItem } from '../catalog/catalog'
 import type { FanZone } from '../catalog/schemas'
 import { uid } from '@/lib/utils'
 import { DEFAULT_APPEARANCE } from './appearancePresets'
-import { firstRadiatorZone, radiatorFanLayout, slotIndex, slotZone, zoneSupportsRadiator } from './mounting'
+import { firstRadiatorZone, slotIndex, slotZone, zoneSlots, zoneSupportsRadiator } from './mounting'
 import type { Appearance, Build, PartSlot } from './types'
 
 export const MAX_RAM_KITS = 4
@@ -45,17 +45,36 @@ export function touch(build: Build): Build {
   return { ...build, updatedAt: new Date().toISOString() }
 }
 
-/** Drops case fans that sit in slots the AIO radiator now occupies. */
-function clearRadiatorSlots(build: Build): Build {
+export function radiatorOccupiesSlot(build: Build, slot: string, size: number): boolean {
   const cooler = getItem('cooler', build.coolerId)
-  if (!cooler || cooler.coolerType !== 'aio' || !build.coolerMount || !cooler.radiatorSizeMm)
-    return build
-  const layout = radiatorFanLayout(cooler.radiatorSizeMm)
-  if (!layout) return build
+  return Boolean(build.coolerMount && slotZone(slot) === build.coolerMount &&
+    cooler?.coolerType === 'aio' && cooler.radiatorSizeMm && slotIndex(slot) * size < cooler.radiatorSizeMm)
+}
+
+export function canMountFan(build: Build, slot: string, fan: CatalogItem<'fan'>): boolean {
+  const pcCase = getItem('case', build.caseId)
+  const zone = slotZone(slot)
+  if (!pcCase || !zoneSlots(pcCase, zone, fan.sizeMm).some((candidate) => candidate.id === slot)) return false
+  if (radiatorOccupiesSlot(build, slot, fan.sizeMm)) return false
+  return Object.entries(build.fans).every(([other, id]) =>
+    other === slot || slotZone(other) !== zone || getItem('fan', id)?.sizeMm === fan.sizeMm)
+}
+
+export function setRadiatorMount(build: Build, zone: FanZone): Build {
+  const pcCase = getItem('case', build.caseId)
+  const cooler = getItem('cooler', build.coolerId)
+  if (!pcCase || cooler?.coolerType !== 'aio' || !cooler.radiatorSizeMm ||
+    !zoneSupportsRadiator(pcCase, zone, cooler.radiatorSizeMm) || build.coolerMount === zone) return build
+  return touch(clearRadiatorSlots({ ...build, coolerMount: zone }))
+}
+
+/** Drops case fans that overlap the selected radiator. */
+function clearRadiatorSlots(build: Build): Build {
   const fans = { ...build.fans }
   const fanFlips = { ...build.fanFlips }
-  for (const slot of Object.keys(fans)) {
-    if (slotZone(slot) === build.coolerMount && slotIndex(slot) < layout.count) {
+  for (const [slot, id] of Object.entries(fans)) {
+    const fan = getItem('fan', id)
+    if (fan && radiatorOccupiesSlot(build, slot, fan.sizeMm)) {
       delete fans[slot]
       delete fanFlips[slot]
     }

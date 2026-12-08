@@ -8,7 +8,7 @@ import {
   SLOT_PITCH,
   boardPlacement,
   driveMounts,
-  firstRadiatorZone,
+  zoneSupportsRadiator,
   psuPlacement,
   radiatorFanLayout,
   ramSlotOrder,
@@ -17,7 +17,8 @@ import {
   type FanSlot,
   type Vec3,
 } from '@/features/build/mounting'
-import { DEFAULT_CASE_ID } from '@/features/build/model'
+import { lampKind } from '@/features/build/customization'
+import { DEFAULT_CASE_ID, radiatorOccupiesSlot } from '@/features/build/model'
 import { resolveParts } from '@/features/build/parts'
 import { FAN_DEFAULT_DIRECTION, type Build, type PartSlot } from '@/features/build/types'
 import type { FanZone } from '@/features/catalog/schemas'
@@ -25,7 +26,8 @@ import { boardIsOutside, slotShownAtStep } from '@/features/assembly/steps'
 import { useDisplayedBuild } from '@/features/builder/preview'
 import { useView } from '@/stores/view'
 import { boardToCase } from './core'
-import { Part } from './motion'
+import { InstalledPartsContext, Part, VisualAppearanceContext } from './motion'
+import { CableSleeves } from './CableSleeves'
 import { PaintProvider } from './paint'
 import { PresenceList, type Instance } from './Presence'
 import { CaseModel } from './models/case'
@@ -72,12 +74,18 @@ function CaseOutline({ width, height, depth }: { width: number; height: number; 
 export function PcAssembly({ snapshot }: { snapshot?: Build }) {
   const activeBuild = useDisplayedBuild()
   const build = snapshot ?? activeBuild
-  const panel = useView((s) => snapshot ? 'off' : s.panel)
+  const viewPanel = useView((s) => snapshot ? 'off' : s.panel)
   const mode = useView((s) => snapshot ? 'assembled' : s.mode)
   const assembly = useView((s) => snapshot ? STILL_ASSEMBLY : s.assembly)
+  const studio = build.appearance.studio
+  const panel = snapshot ? 'off'
+    : mode === 'showcase' ? studio?.presentation?.panel ?? studio?.sidePanel ?? 'glass'
+      : mode === 'assembled' && !assembly.active ? studio?.sidePanel ?? viewPanel : viewPanel
   const isolated = useView((s) => snapshot ? null : s.isolated)
   const hiddenSlots = useView((s) => snapshot ? NO_HIDDEN_SLOTS : s.hiddenSlots)
-  const parts = useMemo(() => resolveParts(build), [build])
+  const { caseId, motherboardId, cpuId, gpuId, psuId, coolerId, ramIds, storageIds, accessoryIds, fans, coolerMount } = build
+  const parts = useMemo(() => resolveParts({ caseId, motherboardId, cpuId, gpuId, psuId, coolerId, ramIds, storageIds, accessoryIds, fans, coolerMount }),
+    [caseId, motherboardId, cpuId, gpuId, psuId, coolerId, ramIds, storageIds, accessoryIds, fans, coolerMount])
 
   const layoutCase = parts.case ?? (getItem('case', DEFAULT_CASE_ID) as CatalogItem<'case'>)
   const boardForm = parts.motherboard?.formFactor ?? 'ATX'
@@ -304,8 +312,9 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
     } else {
       const radMm = cooler.radiatorSizeMm ?? 240
       const layout = radiatorFanLayout(radMm) ?? { size: 120 as const, count: Math.max(1, Math.round(radMm / 120)) }
-      const zone: FanZone = parts.coolerMount ?? firstRadiatorZone(layoutCase, radMm) ?? 'top'
-      const slots = zoneSlots(layoutCase, zone, layout.size).slice(0, layout.count)
+      const mount = parts.case && parts.coolerMount && zoneSupportsRadiator(layoutCase, parts.coolerMount, radMm) ? parts.coolerMount : null
+      const zone: FanZone = mount ?? 'top'
+      const slots = mount ? zoneSlots(layoutCase, zone, layout.size).slice(0, layout.count) : []
       const first = slots[0]
       const lastSlot = slots[slots.length - 1]
       const fallback: FanSlot = {
@@ -313,7 +322,7 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
         zone,
         index: 0,
         size: layout.size,
-        position: [0, layoutCase.heightMm - 16, 0],
+        position: [0, 27, layoutCase.depthMm / 2 + 168],
         outward: [0, 1, 0],
       }
       const a = first ?? fallback
@@ -329,7 +338,7 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
       // Local radiator frame: y is the long axis (increasing slot index), z points out of the case.
       const long: Vec3 =
         a === b
-          ? zone === 'top'
+          ? zone === 'top' || zone === 'bottom'
             ? [0, 0, 1]
             : [0, 1, 0]
           : ([b.position[0] - a.position[0], b.position[1] - a.position[1], b.position[2] - a.position[2]].map((n) => Math.sign(n)) as unknown as Vec3)
@@ -358,9 +367,9 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
               </group>
             ) : null}
             <group position={radCenter} rotation={eulerOf(q)}>
-              <AioRadiatorModel item={cooler} fanSize={layout.size} fanCount={layout.count} slotPrefix={zone} />
+              <AioRadiatorModel item={cooler} fanSize={layout.size} fanCount={layout.count} slotPrefix={zone} intake={build.appearance.studio?.cooling?.radiatorIntake ?? FAN_DEFAULT_DIRECTION[zone] === 'intake'} />
             </group>
-            {hasBoard ? <AioTubes pairs={pairs} outward={outward} /> : null}
+            {hasBoard && mount ? <AioTubes pairs={pairs} outward={outward} /> : null}
           </Part>
         ),
       })
@@ -372,7 +381,7 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
     const zone = slotId.split('-')[0] as FanZone
     const index = Number(slotId.split('-')[1])
     const slot = zoneSlots(layoutCase, zone, fan.sizeMm).find((s) => s.index === index)
-    if (!slot) continue
+    if (!parts.case || !slot || radiatorOccupiesSlot(build, slotId, fan.sizeMm)) continue
     const intake = FAN_DEFAULT_DIRECTION[zone] === 'intake'
     const flipped = Boolean(build.fanFlips[slotId])
     const faceOut = intake === flipped // blowing out of the case when exhaust, or intake flipped
@@ -389,7 +398,7 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
           enter={[slot.outward[0] * 50, slot.outward[1] * 50, slot.outward[2] * 50]}
           present={present}
         >
-          <FanModel size={fan.sizeMm} thickness={fan.thicknessMm} rgb={fan.rgb} slot={slotId} />
+          <FanModel size={fan.sizeMm} thickness={fan.thicknessMm} rgb={lampKind(fan) !== 'none'} ledZones={fan.led?.zones} slot={slotId} />
         </Part>
       ),
     })
@@ -398,7 +407,12 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
   return (
     <PaintProvider color={build.appearance.caseColor}>
       {!parts.case ? <CaseOutline width={layoutCase.widthMm} height={layoutCase.heightMm} depth={layoutCase.depthMm} /> : null}
-      <PresenceList instances={instances.map((i) => ({ ...i, render: (present: boolean) => i.render(present && visible(slotOfKey(i.key))) }))} />
+      {!assembly.active && mode !== 'exploded' && !isolated && hiddenSlots.length === 0 ? <CableSleeves parts={parts} appearance={build.appearance} /> : null}
+      <VisualAppearanceContext.Provider value={build.appearance}>
+        <InstalledPartsContext.Provider value={parts}>
+          <PresenceList instances={instances.map((i) => ({ ...i, render: (present: boolean) => i.render(present && visible(slotOfKey(i.key))) }))} />
+        </InstalledPartsContext.Provider>
+      </VisualAppearanceContext.Provider>
     </PaintProvider>
   )
 }

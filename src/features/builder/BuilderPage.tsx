@@ -6,6 +6,7 @@ import { ASSEMBLY_STEP_IDS } from '@/features/assembly/steps'
 import { resolveParts } from '@/features/build/parts'
 import { CATEGORIES } from '@/features/catalog/schemas'
 import { PageLoading } from '@/app/states'
+import { ShowcaseToolbar } from '@/features/viewport/ShowcaseToolbar'
 import { ViewportToolbar } from '@/features/viewport/ViewportToolbar'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -29,6 +30,7 @@ export default function BuilderPage() {
   const leftOpen = useView((s) => s.leftOpen)
   const rightOpen = useView((s) => s.rightOpen)
   const fullscreen = useView((s) => s.fullscreen)
+  const showcase = useView((s) => s.mode === 'showcase')
   const sheetExpanded = useView((s) => s.sheetExpanded)
   const mobileTab = useView((s) => s.mobileTab)
   const picker = useBuilderUi((s) => s.picker)
@@ -46,6 +48,7 @@ export default function BuilderPage() {
     return () => {
       unsubscribe()
       if (useBuilderUi.getState().preview) endPreview()
+      if (useView.getState().beforeShowcase) useView.getState().endShowcase()
     }
   }, [])
 
@@ -72,7 +75,8 @@ export default function BuilderPage() {
       }
       if (event.key !== 'Escape' || typing || event.defaultPrevented || target?.closest('[role=menu]')) return
       const view = useView.getState()
-      if (view.fullscreen) view.setFullscreen(false)
+      if (view.beforeShowcase) view.endShowcase()
+      else if (view.fullscreen) view.setFullscreen(false)
       else if (useBuilderUi.getState().preview) endPreview()
       else if (useBuilderUi.getState().picker) useBuilderUi.getState().closePicker()
       else view.select(null)
@@ -137,13 +141,13 @@ export default function BuilderPage() {
         aria-label={t('viewport.region')}
         className={cn('builder-stage', fullscreen && 'builder-stage-fullscreen')}
       >
-        <ViewportToolbar />
+        {showcase ? <ShowcaseToolbar /> : <ViewportToolbar />}
         <div className="viewport-frame relative min-h-0 min-w-0 flex-1 overflow-hidden">
           <Suspense fallback={<PageLoading />}>
             <Viewport />
           </Suspense>
         </div>
-        <SceneStatus />
+        {!showcase ? <SceneStatus /> : null}
         {preview ? <PreviewBar preview={preview} /> : null}
       </section>
 
@@ -157,11 +161,11 @@ export default function BuilderPage() {
           {t('layout.parts')}
         </Button>
         <Button
-          variant={mobileTab === 'details' && rightTab !== 'planner' ? 'accent' : 'ghost'}
+          variant={mobileTab === 'details' && rightTab !== 'planner' && rightTab !== 'look' ? 'accent' : 'ghost'}
           size="sm"
-          aria-pressed={mobileTab === 'details' && rightTab !== 'planner'}
+          aria-pressed={mobileTab === 'details' && rightTab !== 'planner' && rightTab !== 'look'}
           onClick={() => {
-            if (rightTab === 'planner')
+            if (rightTab === 'planner' || rightTab === 'look')
               useBuilderUi.getState().setRightTab(preview ? 'part' : 'summary')
             openPanel('details')
           }}
@@ -179,6 +183,10 @@ export default function BuilderPage() {
         >
           {t('info.tab.planner')}
         </Button>
+        <Button size="sm" aria-pressed={mobileTab === 'details' && rightTab === 'look'} variant={mobileTab === 'details' && rightTab === 'look' ? 'accent' : 'ghost'} onClick={() => {
+          useBuilderUi.getState().setRightTab('look')
+          openPanel('details')
+        }} disabled={Boolean(preview)}>{t('studio.customize')}</Button>
         <Button
           variant="ghost"
           size="icon"

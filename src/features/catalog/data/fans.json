@@ -45,9 +45,17 @@
     "amountUsd": 22
    },
    "sizeMm": 120,
-   "maxRpm": 2000,
+   "maxRpm": 1500,
    "powerW": 3.0,
    "rgb": true,
+   "led": {
+    "kind": "argb",
+    "zones": ["hub"],
+    "source": {
+     "label": "Corsair product specifications",
+     "url": "https://www.corsair.com/ww/en/p/case-fans/co-9050108-ww/icue-sp120-rgb-elite-performance-120mm-pwm-fan-a-single-pack-co-9050108-ww"
+    }
+   },
    "model": {
     "builder": "fan-120"
    }
@@ -62,9 +70,18 @@
     "amountUsd": 28
    },
    "sizeMm": 120,
-   "maxRpm": 2100,
+   "thicknessMm": 28,
+   "maxRpm": 2000,
    "powerW": 3.0,
    "rgb": true,
+   "led": {
+    "kind": "argb",
+    "zones": ["side-strip"],
+    "source": {
+     "label": "Lian Li product specifications",
+     "url": "https://lian-li.com/product/uni-fan-sl-v2/"
+    }
+   },
    "model": {
     "builder": "fan-120"
    }

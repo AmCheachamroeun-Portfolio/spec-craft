@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { PartSlot } from '@/features/build/types'
+import type { AppearanceStudio, PartSlot } from '@/features/build/types'
 
 export const VIEW_MODES = ['assembled', 'panel-off', 'exploded', 'airflow', 'showcase'] as const
 export type ViewMode = (typeof VIEW_MODES)[number]
@@ -7,7 +7,7 @@ export type ViewMode = (typeof VIEW_MODES)[number]
 export const PANEL_MODES = ['glass', 'ghost', 'off'] as const
 export type PanelMode = (typeof PANEL_MODES)[number]
 
-export const CAMERA_PRESETS = ['iso', 'front', 'rear', 'left', 'top'] as const
+export const CAMERA_PRESETS = ['iso', 'front', 'rear', 'left', 'right', 'top', 'interior', 'close'] as const
 export type CameraPreset = (typeof CAMERA_PRESETS)[number]
 
 export type MobileTab = 'parts' | 'details'
@@ -19,6 +19,9 @@ export interface AssemblyState {
   /** 0-based index of the step being shown. */
   step: number
 }
+
+type ShowcaseSettings = NonNullable<AppearanceStudio['presentation']>
+type ViewBeforeShowcase = Pick<ViewState, 'mode' | 'panel' | 'cameraPreset' | 'selected' | 'isolated' | 'hiddenSlots' | 'assembly' | 'fullscreen'>
 
 interface ViewState {
   selected: PartSlot | null
@@ -35,6 +38,7 @@ interface ViewState {
   sheetExpanded: boolean
   mobileTab: MobileTab
   fullscreen: boolean
+  beforeShowcase: ViewBeforeShowcase | null
   assembly: AssemblyState
   /** Panel and mode to restore when assembly mode ends. */
   beforeAssembly: { panel: PanelMode; mode: ViewMode } | null
@@ -57,6 +61,8 @@ interface ViewState {
   select: (slot: PartSlot | null) => void
   hover: (slot: PartSlot | null) => void
   setMode: (mode: ViewMode) => void
+  startShowcase: (settings?: ShowcaseSettings) => void
+  endShowcase: () => void
   setPanel: (panel: PanelMode) => void
   setCamera: (preset: CameraPreset) => void
   resetCamera: () => void
@@ -67,7 +73,7 @@ interface ViewState {
   setFullscreen: (value: boolean) => void
 }
 
-export const useView = create<ViewState>()((set) => ({
+export const useView = create<ViewState>()((set, get) => ({
   selected: null,
   hovered: null,
   mode: 'assembled',
@@ -81,6 +87,7 @@ export const useView = create<ViewState>()((set) => ({
   mobileTab: 'parts',
   sheetExpanded: typeof matchMedia === 'function' && matchMedia('(min-width: 700px)').matches,
   fullscreen: false,
+  beforeShowcase: null,
   assembly: { active: false, step: 0 },
   beforeAssembly: null,
   isolated: null,
@@ -134,14 +141,27 @@ export const useView = create<ViewState>()((set) => ({
   setClearanceView: (clearanceView) => set({ clearanceView }),
   select: (selected) => set({ selected }),
   hover: (hovered) => set({ hovered }),
-  setMode: (mode) =>
+  setMode: (mode) => {
+    if (mode === 'showcase') { get().startShowcase(); return }
+    if (get().beforeShowcase) get().endShowcase()
     set((state) => ({
       mode,
-      // Modes that need to see inside also lift the glass; the explicit panel control can override later.
       panel: mode === 'exploded' || mode === 'panel-off' ? 'off' : mode === 'airflow' ? 'ghost' : state.panel === 'off' && mode === 'assembled' ? 'glass' : state.panel,
-      cameraPreset: mode === 'showcase' ? 'iso' : state.cameraPreset,
-      cameraNonce: mode === 'showcase' ? state.cameraNonce + 1 : state.cameraNonce,
-    })),
+    }))
+  },
+  startShowcase: (settings) => set((state) => {
+    if (state.beforeShowcase) return state
+    const { mode, panel, cameraPreset, selected, isolated, hiddenSlots, assembly, fullscreen } = state
+    return {
+      beforeShowcase: { mode, panel, cameraPreset, selected, isolated, hiddenSlots, assembly, fullscreen },
+      mode: 'showcase', fullscreen: true, assembly: { active: false, step: 0 },
+      selected: null, hovered: null, isolated: null, hiddenSlots: [],
+      panel: settings?.panel ?? 'glass', cameraPreset: settings?.camera ?? 'iso', cameraNonce: state.cameraNonce + 1,
+    }
+  }),
+  endShowcase: () => set((state) => state.beforeShowcase ? {
+    ...state.beforeShowcase, beforeShowcase: null, hovered: null, cameraNonce: state.cameraNonce + 1,
+  } : state),
   setPanel: (panel) => set({ panel }),
   setCamera: (cameraPreset) => set((state) => ({ cameraPreset, cameraNonce: state.cameraNonce + 1 })),
   resetCamera: () => set((state) => ({ cameraPreset: 'iso', cameraNonce: state.cameraNonce + 1, selected: null })),
@@ -153,7 +173,7 @@ export const useView = create<ViewState>()((set) => ({
 }))
 
 /** Imperative bridge so export code can request a screenshot without importing Three.js. */
-type Capture = (options?: { width?: number; height?: number; type?: 'image/png' | 'image/webp' | 'image/jpeg' }) => string | null
+type Capture = (options?: { width?: number; height?: number; type?: 'image/png' | 'image/webp' | 'image/jpeg'; transparent?: boolean }) => string | null
 let capture: Capture | null = null
 export function registerCapture(fn: Capture): () => void {
   capture = fn

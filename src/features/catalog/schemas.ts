@@ -27,7 +27,7 @@ export type BoardFormFactor = (typeof BOARD_FORM_FACTORS)[number]
 export const PSU_FORM_FACTORS = ['ATX', 'SFX'] as const
 export type PsuFormFactor = (typeof PSU_FORM_FACTORS)[number]
 
-export const FAN_ZONES = ['front', 'top', 'rear'] as const
+export const FAN_ZONES = ['front', 'top', 'rear', 'bottom', 'side'] as const
 export type FanZone = (typeof FAN_ZONES)[number]
 
 const num = z.number().finite()
@@ -79,6 +79,13 @@ const baseShape = {
   /** Optional deep link; when absent the loader falls back to the manufacturer website. */
   productUrl: z.url().nullable().default(null),
   model: modelSchema,
+  /** An explicit capability record can supersede the older representative RGB flag. */
+  led: z.object({
+    kind: z.enum(['none', 'single', 'rgb', 'argb']),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    zones: z.array(z.enum(['main', 'pump', 'radiator', 'front-ring', 'rear-ring', 'hub', 'side-strip'])).max(6).optional(),
+    source: specSourceSchema.refine((source) => source.url.startsWith('https://')).optional(),
+  }).refine((led) => led.kind !== 'single' || Boolean(led.color), 'single-color LEDs require a color').optional(),
 }
 
 export const cpuSchema = z.object({
@@ -220,6 +227,8 @@ export const caseSchema = z.object({
     front: zoneSchema.optional(),
     top: zoneSchema.optional(),
     rear: zoneSchema.optional(),
+    bottom: zoneSchema.optional(),
+    side: zoneSchema.optional(),
   }),
 })
 

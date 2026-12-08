@@ -97,6 +97,7 @@ export function specRows(item: CatalogItem): SpecRow[] {
         { key: 'sockets', value: item.sockets.join(', ') },
         ...(item.heightMm ? [{ key: 'height', value: `${n(item.heightMm)} mm` }] : []),
         ...(item.radiatorSizeMm ? [{ key: 'radiator', value: `${n(item.radiatorSizeMm)} mm` }] : []),
+        ...(item.radiatorThicknessMm ? [{ key: 'radiatorThickness', value: `${n(item.radiatorThicknessMm)} mm` }] : []),
         { key: 'fans', value: `${item.fanCount} × ${n(item.fanSizeMm)} mm` },
         ...(item.ratedTdpW ? [{ key: 'ratedTdp', value: `${n(item.ratedTdpW)} W` }] : []),
         ...(item.ramClearanceMm ? [{ key: 'ramClearance', value: `${n(item.ramClearanceMm)} mm` }] : []),

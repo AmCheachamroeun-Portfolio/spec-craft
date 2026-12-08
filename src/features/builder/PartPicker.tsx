@@ -7,7 +7,7 @@ import { useCustomVersion } from '@/features/catalog/useCustomParts'
 import { specSummary } from '@/features/catalog/specs'
 import type { Category } from '@/features/catalog/schemas'
 import { evaluateCandidate } from '@/features/compat/candidates'
-import { setFan } from '@/features/build/model'
+import { canMountFan, setFan } from '@/features/build/model'
 import { evaluateBuild, worstSeverity, type Severity } from '@/features/compat/engine'
 import { resolvePrice } from '@/features/pricing/pricing'
 import { AvailabilityLabel, OutdatedTag } from '@/features/pricing/PriceNote'
@@ -58,10 +58,11 @@ export function PartPicker() {
     if (!category) return []
     const caseItem = getItem('case', build.caseId)
     let items = [...listAllItems(category)] as CatalogItem[]
+    if (category === 'fan' && fanSlot && !caseItem) return []
     if (category === 'fan' && fanSlot && caseItem) {
       const zone = slotZone(fanSlot)
       const sizes = caseItem.fanZones[zone]?.sizes ?? []
-      items = items.filter((item) => item.category === 'fan' && sizes.includes(item.sizeMm) && zoneSlots(caseItem, zone, item.sizeMm).some((s) => s.id === fanSlot))
+      items = items.filter((item) => item.category === 'fan' && sizes.includes(item.sizeMm) && canMountFan(build, fanSlot, item))
     }
     return items.map((item) => {
       let severity: Severity
@@ -119,9 +120,7 @@ export function PartPicker() {
       const caseItem = getItem('case', state.build.caseId)
       const zone = slotZone(fanSlot)
       const targets = caseItem ? zoneSlots(caseItem, zone, item.sizeMm) : []
-      for (const slot of targets) {
-        if (!state.build.fans[slot.id] || slot.id === fanSlot) useBuild.getState().setFanSlot(slot.id, item)
-      }
+      state.installFans(targets.filter((slot) => !state.build.fans[slot.id] || slot.id === fanSlot).map((slot) => slot.id), item)
     } else if (category === 'fan' && fanSlot) state.setFanSlot(fanSlot, item)
     else if (replaceIndex !== null && (category === 'ram' || category === 'storage' || category === 'accessory'))
       state.replaceAt(category, replaceIndex, item)

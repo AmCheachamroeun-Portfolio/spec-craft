@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { getItem } from '../catalog/catalog'
-import { buildSchema, type Build } from '../build/types'
+import { buildSchema, lightingProfileSchema, type Build } from '../build/types'
 import { sanitizeText, uid } from '@/lib/utils'
 
 export const EXPORT_APP = 'speccraft'
@@ -35,7 +35,10 @@ export function toExportJson(build: Build): string {
 /** Removes ids that are not in the catalog, so a build from a different catalog version still opens. */
 function reconcile(build: Build): { build: Build; dropped: string[] } {
   const dropped: string[] = []
-  const keep = <C extends Parameters<typeof getItem>[0]>(category: C, id: string | null): string | null => {
+  const keep = <C extends Parameters<typeof getItem>[0]>(
+    category: C,
+    id: string | null,
+  ): string | null => {
     if (id === null) return null
     if (getItem(category, id)) return id
     dropped.push(id)
@@ -78,7 +81,8 @@ export function parseBuildJson(text: string): ImportOk | ImportFail {
     return { ok: false, error: 'wrongFormat' }
   }
   const schema = (raw as { schema?: unknown }).schema
-  if (typeof schema === 'number' && schema > EXPORT_SCHEMA) return { ok: false, error: 'newerVersion' }
+  if (typeof schema === 'number' && schema > EXPORT_SCHEMA)
+    return { ok: false, error: 'newerVersion' }
   const parsed = envelopeSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, error: 'invalid' }
   const { build, dropped } = reconcile(parsed.data.build)
@@ -86,7 +90,12 @@ export function parseBuildJson(text: string): ImportOk | ImportFail {
   return {
     ok: true,
     dropped,
-    build: { ...build, id: uid(), name: sanitizeText(build.name, 80) || 'Imported build', updatedAt: now },
+    build: {
+      ...build,
+      id: uid(),
+      name: sanitizeText(build.name, 80) || 'Imported build',
+      updatedAt: now,
+    },
   }
 }
 
@@ -99,9 +108,18 @@ const toBase64Url = (text: string) =>
     .replace(/=+$/, '')
 
 const fromBase64Url = (value: string) => {
-  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4)
+  const padded =
+    value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4)
   return new TextDecoder().decode(Uint8Array.from(atob(padded), (c) => c.charCodeAt(0)))
 }
+
+const compactLighting = z.object({
+  parts: z.array(z.string()).max(40),
+  profiles: z.array(lightingProfileSchema).max(40),
+  zones: z
+    .array(z.tuple([z.string(), z.number().int().nonnegative(), z.number().int().nonnegative()]))
+    .max(40),
+})
 
 /** Compact share payload: the build without ids, timestamps or price overrides. */
 export function encodeShare(build: Build): string | null {
@@ -111,7 +129,34 @@ export function encodeShare(build: Build): string | null {
   void _u
   void _p
   const encoded = toBase64Url(JSON.stringify(rest))
-  return encoded.length <= MAX_SHARE_CHARS ? encoded : null
+  if (encoded.length <= MAX_SHARE_CHARS) return encoded
+  const studio = rest.appearance.studio
+  if (!studio?.zones) return null
+
+  // Keep ordinary links readable by previous versions. Repeated parts and palettes share an index.
+  const parts: string[] = []
+  type Profile = z.infer<typeof lightingProfileSchema>
+  const storedProfiles: Profile[] = []
+  const profileIndexes = new Map<string, number>()
+  const zones = Object.entries(studio.zones).map(([key, { partId, profile }]) => {
+    let partIndex = parts.indexOf(partId)
+    if (partIndex < 0) partIndex = parts.push(partId) - 1
+    const signature = JSON.stringify(profile)
+    let profileIndex = profileIndexes.get(signature)
+    if (profileIndex === undefined) {
+      profileIndex = storedProfiles.push(profile) - 1
+      profileIndexes.set(signature, profileIndex)
+    }
+    return [key, partIndex, profileIndex]
+  })
+  const compact = toBase64Url(
+    JSON.stringify({
+      ...rest,
+      appearance: { ...rest.appearance, studio: { ...studio, zones: undefined } },
+      studioLightingV1: { parts, profiles: storedProfiles, zones },
+    }),
+  )
+  return compact.length <= MAX_SHARE_CHARS ? compact : null
 }
 
 export function decodeShare(value: string): ImportOk | ImportFail {
@@ -129,12 +174,42 @@ export function decodeShare(value: string): ImportOk | ImportFail {
     return { ok: false, error: 'notJson' }
   }
   if (typeof raw !== 'object' || raw === null) return { ok: false, error: 'wrongFormat' }
+  const payload = raw as { studioLightingV1?: unknown; appearance?: Build['appearance'] }
+  if (payload.studioLightingV1 !== undefined) {
+    const lighting = compactLighting.safeParse(payload.studioLightingV1)
+    if (!lighting.success || !payload.appearance?.studio) return { ok: false, error: 'invalid' }
+    const { parts, profiles, zones } = lighting.data
+    if (zones.some(([, partId, profile]) => !parts[partId] || !profiles[profile]))
+      return { ok: false, error: 'invalid' }
+    payload.appearance = {
+      ...payload.appearance,
+      studio: {
+        ...payload.appearance.studio,
+        zones: Object.fromEntries(
+          zones.map(([key, part, profile]) => [
+            key,
+            { partId: parts[part]!, profile: profiles[profile]! },
+          ]),
+        ),
+      },
+    }
+  }
   const now = new Date().toISOString()
-  const candidate = { ...(raw as object), id: uid(), createdAt: now, updatedAt: now, priceOverrides: {} }
+  const candidate = {
+    ...(raw as object),
+    id: uid(),
+    createdAt: now,
+    updatedAt: now,
+    priceOverrides: {},
+  }
   const parsed = buildSchema.safeParse(candidate)
   if (!parsed.success) return { ok: false, error: 'invalid' }
   const { build, dropped } = reconcile(parsed.data)
-  return { ok: true, dropped, build: { ...build, name: sanitizeText(build.name, 80) || 'Shared build' } }
+  return {
+    ok: true,
+    dropped,
+    build: { ...build, name: sanitizeText(build.name, 80) || 'Shared build' },
+  }
 }
 
 export function shareUrl(build: Build): string | null {

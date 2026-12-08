@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { specRows } from '@/features/catalog/specs'
 import { clearancesFor } from '@/features/compat/clearances'
 import { itemForSlot } from '@/features/viewport/labels'
 import { cn } from '@/lib/utils'
@@ -18,11 +19,22 @@ export function ClearanceHud() {
   if (!enabled) return null
   const item = selected ? itemForSlot(parts, selected) : undefined
   const rows = item ? clearancesFor(item, parts) : []
+  const measurements = item ? specRows(item).filter(({ key }) =>
+    ['dimensions', 'length', 'height', 'slotWidth', 'radiator', 'radiatorThickness', 'psuLength', 'size', 'thickness'].includes(key),
+  ) : []
 
   return (
     <details open className="max-h-24 overflow-auto px-3 py-1 text-xs">
       <summary className="cursor-pointer font-semibold">{t('clearance.hudTitle')}</summary>
-      {rows.length === 0 ? (
+      {measurements.length ? <div className="mt-1">
+        <p className="text-fg-subtle">{t('studio.measurements')}</p>
+        <dl className="flex flex-wrap gap-x-3 gap-y-1">
+          {measurements.map((entry) => <div key={entry.key} className="flex gap-1">
+            <dt className="text-fg-muted">{t(`spec.${entry.key}`)}</dt><dd>{entry.value}</dd>
+          </div>)}
+        </dl>
+      </div> : null}
+      {rows.length === 0 && measurements.length === 0 ? (
         <p className="mt-1 text-xs text-fg-muted">
           {item ? t('clearance.hudNone') : t('clearance.hudSelect')}
         </p>

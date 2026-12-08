@@ -1,9 +1,12 @@
-import { useMemo } from 'react'
+import { useContext, useEffect, useMemo } from 'react'
 import type { Color} from 'three';
 import { CanvasTexture, DoubleSide, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import type { PanelMode } from '@/stores/view'
 import { boardPlacement, BOARD_SPECS, psuPlacement, SLOT_PITCH, zoneSlots } from '@/features/build/mounting'
+import { boxGeo } from '../core'
+import { VisualAppearanceContext } from '../motion'
+import { Glow } from '../rgb'
 import { mats } from '../materials'
 import { usePaint } from '../paint'
 import { Box } from './helpers'
@@ -131,6 +134,7 @@ function rearOpenings(item: CatalogItem<'case'>, innerBottom: number): Rect[] {
 
 export function CaseModel({ item, panel, shroudGhost }: Props) {
   const paint = usePaint()
+  const studio = useContext(VisualAppearanceContext)?.studio
   const { widthMm: W, heightMm: H, depthMm: D, shroudHeightMm: S } = item
   const style = item.model.builder
   const slatColor = String(item.model.params['slatColor'] ?? '#8a6a48')
@@ -153,9 +157,18 @@ export function CaseModel({ item, panel, shroudGhost }: Props) {
   const innerH = H - 6
   // Same offsets as boardPlacement(): board back face + 6 mm standoffs.
   const trayX = -W / 2 + 3 + item.maxCoolerHeightMm + 4 + 0.8 + 7
-  const glass = panel === 'ghost' ? 0.03 : 0.08
-  const glassMaterial = useMemo(() => mats.glass.clone(), [])
-  glassMaterial.opacity = glass
+  const tinted = studio?.glass === 'tinted'
+  const glassMaterial = useMemo(() => (tinted ? mats.glassDark : mats.glass).clone(), [tinted])
+  glassMaterial.opacity = panel === 'ghost' ? 0.035 : tinted ? 0.28 : 0.09
+  useEffect(() => () => {
+    for (const material of [perforated.front, perforated.top]) {
+      material.alphaMap?.dispose()
+      material.dispose()
+    }
+  }, [perforated])
+  useEffect(() => () => { shroud.dispose() }, [shroud])
+  useEffect(() => () => { slat.dispose() }, [slat])
+  useEffect(() => () => { glassMaterial.dispose() }, [glassMaterial])
 
   const rearWall = useMemo(
     () => wallAround({ x0: -W / 2, x1: W / 2, y0: 6, y1: 6 + innerH }, rearOpenings(item, 6)),
@@ -188,7 +201,7 @@ export function CaseModel({ item, panel, shroudGhost }: Props) {
       ))}
 
       {/* Roof: perforated so top fans and radiators stay visible */}
-      <mesh position={[0, H - T / 2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={perforated.top}>
+      <mesh visible={studio?.filterVisible !== false} position={[0, H - T / 2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={perforated.top}>
         <planeGeometry args={[W, D]} />
       </mesh>
       <Box size={[W, 4, 14]} position={[0, H - 2, -D / 2 + 7]} material={paint.exterior} />
@@ -197,6 +210,7 @@ export function CaseModel({ item, panel, shroudGhost }: Props) {
       <Box size={[14, 4, D]} position={[-W / 2 + 7, H - 2, 0]} material={paint.exterior} />
 
       {/* Front */}
+      <group visible={studio?.frontVisible !== false}>
       {style === 'case-mesh' ? (
         <>
           <mesh position={[0, 6 + innerH / 2, D / 2 - 1]} material={perforated.front}>
@@ -234,9 +248,21 @@ export function CaseModel({ item, panel, shroudGhost }: Props) {
         </>
       ) : null}
 
+      </group>
+
       {/* PSU shroud */}
       <Box size={[W - 2 * T - 2, S - 6, 232]} position={[0, 6 + (S - 6) / 2, -D / 2 + T + 116]} material={shroud} radius={1.5} cast={!shroudGhost} />
       <Box size={[W - 2 * T - 2, 2.5, 232]} position={[0, S, -D / 2 + T + 116]} material={paint.trim} cast={false} />
+
+      {studio?.caseStrip ? (
+        <group position={[-W / 2 + 12, H - 18, 0]}>
+          <Box size={[7, 5, D * 0.67]} material={mats.softBlack} cast={false} />
+          {Array.from({ length: 10 }, (_, index) => (
+            <Glow key={index} geometry={boxGeo(4, 1, D * 0.061)} target="fans" zone="strip"
+              phase={index / 10} position={[0, -2.6, D * ((index - 4.5) * 0.065)]} />
+          ))}
+        </group>
+      ) : null}
 
       {/* Left side panel: tempered glass in a thin frame; removed in the exploded and panel-off views */}
       {panel !== 'off' ? (

@@ -110,6 +110,8 @@ const ZONE_OUTWARD: Record<FanZone, Vec3> = {
   front: [0, 0, 1],
   top: [0, 1, 0],
   rear: [0, 0, -1],
+  bottom: [0, -1, 0],
+  side: [-1, 0, 0],
 }
 
 export function zoneFanCount(spanMm: number, size: FanSize): number {
@@ -129,6 +131,10 @@ export function zoneSlots(pcCase: CatalogItem<'case'>, zone: FanZone, size: FanS
       position = [spec.offsetX, along, pcCase.depthMm / 2 - spec.inset]
     } else if (zone === 'top') {
       position = [spec.offsetX, pcCase.heightMm - spec.inset, -pcCase.depthMm / 2 + along]
+    } else if (zone === 'bottom') {
+      position = [spec.offsetX, spec.inset, -pcCase.depthMm / 2 + along]
+    } else if (zone === 'side') {
+      position = [-pcCase.widthMm / 2 + spec.inset, along, spec.offsetX]
     } else {
       position = [spec.offsetX, along, -pcCase.depthMm / 2 + spec.inset]
     }
@@ -172,7 +178,7 @@ export function firstRadiatorZone(
   radiatorMm: number,
 ): FanZone | null {
   // Prefer the roof (common exhaust radiator spot), then the front.
-  for (const zone of ['top', 'front', 'rear'] as const)
+  for (const zone of ['top', 'front', 'rear', 'side', 'bottom'] as const)
     if (zoneSupportsRadiator(pcCase, zone, radiatorMm)) return zone
   return null
 }

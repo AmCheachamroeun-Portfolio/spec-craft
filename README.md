@@ -35,6 +35,8 @@ Added since: collected-price display with freshness and availability, a determin
 
 Builder refinements include a phone bottom sheet, a collapsible tablet workspace, a dedicated Planner with cancelable 3D previews, and compact saved-build thumbnails. The 3D view can retry after a graphics failure, and the two print views use A4 layouts. See [features](docs/features.md) and [remaining verification](docs/manual-verification.md).
 
+Customize controls global lighting and individual lighting zones, model finishes, cable sleeves, and illustrative fan animation. Switch the 3D view to Showcase for fullscreen presentation, a configurable turntable, and clean PNG export. Appearance travels with the build in My builds, JSON, and share links. See [features](docs/features.md).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)

@@ -1,7 +1,9 @@
+import { lampKind } from '@/features/build/customization'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import { bladeGeo, boxGeo } from '../core'
 import { mats } from '../materials'
 import { Glow } from '../rgb'
+import { useFanRotor } from './fan'
 import { Box, Cyl, HALF_PI } from './helpers'
 
 /**
@@ -17,15 +19,18 @@ const SLOT = 20.32
 const Z0 = 4
 
 function GpuFan({ diameter, x, z, y, blades = 9 }: { diameter: number; x: number; z: number; y: number; blades?: number }) {
+  const { rotor, reverse } = useFanRotor()
   return (
     <group position={[x, y, z]} rotation={[HALF_PI, 0, 0]}>
       <Cyl radius={diameter / 2 + 1.5} height={1} rotation={[HALF_PI, 0, 0]} position={[0, 0, 0.2]} material={mats.chip} segments={36} />
+      <group ref={rotor}>
       {Array.from({ length: blades }, (_, i) => (
         <group key={i} rotation={[0, 0, (i / blades) * Math.PI * 2]}>
-          <mesh geometry={bladeGeo(diameter * 1.1)} material={mats.softBlack} rotation={[0.5, 0, 0]} position={[0, 0, -0.4]} />
+          <mesh geometry={bladeGeo(diameter * 1.1)} material={mats.softBlack} rotation={[reverse ? -0.5 : 0.5, 0, 0]} position={[0, 0, -0.4]} />
         </group>
       ))}
       <Cyl radius={diameter * 0.17} height={3} rotation={[HALF_PI, 0, 0]} position={[0, 0, 0]} material={mats.gunmetal} segments={28} />
+      </group>
     </group>
   )
 }
@@ -73,7 +78,7 @@ export function GpuModel({ item }: { item: CatalogItem<'gpu'> }) {
 
       {/* edge facing the viewer: logo strip, power inputs, fins */}
       <Box size={[L * 0.42, 2.2, 4]} position={[L * 0.34, -T * 0.5 - 1, Z0 + H - 2.2]} material={mats.label} cast={false} />
-      {item.rgb ? (
+      {lampKind(item) !== 'none' ? (
         <Glow geometry={boxGeo(L * 0.5, 2, 2.4)} target="gpu" position={[L * 0.5, -T * 0.5 - 1, Z0 + H - 1.6]} />
       ) : null}
       <Connectors item={item} x={L - 16} y={-T * 0.72} z={Z0 + H - 1} />

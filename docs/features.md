@@ -6,9 +6,19 @@
 - Switching the case or cooler re-validates the AIO radiator mount and clears fans the radiator now occupies.
 - 3D scene stays in sync with the build; parts without a motherboard are staged on the floor in front of the case.
 - View modes: assembled, panel off, exploded, airflow, showcase. Side panel: glass, ghost, off. Camera presets and focus on selection.
-- Look tab: case colour presets, lighting presets, background, RGB effect/intensity/colour per target and per fan.
+- Customize tab: lighting, physical appearance, cooling, cables and studio settings. The phone and tablet workspace includes a direct Customize control.
 - Builder layout: at 1120px and wider, the workspace has three columns. From 700px to 1119px, it uses a collapsible side panel. Narrower screens use a compact bottom sheet that expands from the Parts, Details and Planner controls. The View menu keeps camera, panel, assembly, display and screenshot controls within reach, and selected hardware is identified below the canvas.
 - Part detail tab: specifications, price override, fan direction, reference link, note that the model is representative.
+
+## Customization studio
+
+- Lighting has a master switch, global palette, brightness, speed, direction and seven effects. Fan rings, hubs and side diffusers, RAM kits, GPU lighting, cooler lighting, the AIO pump and radiator-fan group each have a separate editor where their model has an emitter. Synchronization temporarily uses global settings and keeps independent edits for when you switch it off. The case can have an illustrative segmented light strip.
+- Eleven curated lighting palettes include quiet whites, warm amber, cool blues and an animated spectrum. Save, rename, duplicate and delete up to 24 named lighting presets in this browser. Appearance can also be copied between builds during a session. Slot-specific settings apply to matching catalog parts.
+- Case paint, clear or tinted glass, front and top cover views, and component finishes change the visualization. Recolored materials represent conceptual finishes. The selected product entry still determines price, specifications, and compatibility.
+- The cable view draws representative sleeved paths for installed hardware. It includes 24-pin and EPS power, GPU power, SATA power and data, and selected fan or cooler leads. Use the two sleeve colors and optional cable combs to compare looks.
+- Cooling includes global start and stop, visual speed, per-fan overrides including stopped rotors, and a conventional or reverse-blade presentation. Install fans through the case mount picker. Use the Cooling panel to move an AIO to a supported mount and switch the radiator fan direction. Airflow uses labeled direction arrows and particles for both case fans and the radiator.
+- Showcase expands the existing viewport and hides Builder panels. Camera presets include both sides, rear, top, three-quarter, interior and close-up. Controls include automatic rotation, speed and direction, studio background, floor shadows, panel visibility, lighting presets, brightness and fans. Return to Builder restores the previous orbit and view state. PNG export supports landscape, square and portrait compositions, with a 960, 1600 or 2048 pixel longest edge and an optional transparent background.
+
 
 ## Undo and redo
 

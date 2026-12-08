@@ -380,3 +380,21 @@
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 }
+
+.viewport-surface[data-bg='neutral'] {
+  background: radial-gradient(ellipse at 50% 58%, #e3e5e7, #aeb2b8);
+}
+.viewport-surface[data-bg='mist'] {
+  background: radial-gradient(ellipse at 52% 52%, #edf1f6, #bdcadd);
+}
+:root[data-theme='dark'] .viewport-surface[data-bg='neutral'] {
+  background: radial-gradient(ellipse at 50% 58%, #52555a, #212326);
+}
+:root[data-theme='dark'] .viewport-surface[data-bg='mist'] {
+  background: radial-gradient(ellipse at 52% 52%, #3d4a5b, #19212e);
+}
+
+@media (width < 430px) {
+  .builder-panel-nav { gap: 0.125rem; padding-inline: 0.375rem; }
+  .builder-panel-nav button { min-width: 0; padding-inline: 0.45rem; white-space: normal; }
+}

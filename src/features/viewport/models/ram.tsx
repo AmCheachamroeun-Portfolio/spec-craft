@@ -1,3 +1,4 @@
+import { lampKind } from '@/features/build/customization'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import { boxGeo } from '../core'
 import { mats } from '../materials'
@@ -42,7 +43,7 @@ export function RamModel({ item }: { item: CatalogItem<'ram'> }) {
           <Box size={[thick + 0.1, 64, 11]} position={[0, 0, SEATED + height * 0.42]} material={mats.label} cast={false} />
         </>
       )}
-      {item.rgb && kind !== 'ram-low-profile' ? (
+      {lampKind(item) !== 'none' && kind !== 'ram-low-profile' ? (
         <Glow
           geometry={boxGeo(thick - 1.4, MODULE_LENGTH - 26, 2.4)}
           target="ram"

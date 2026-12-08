@@ -2,11 +2,11 @@ import { HardwareName } from '@/features/catalog/HardwareName'
 import { ArrowLeftRight, Plus, Redo2, Undo2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type CatalogItem } from '@/features/catalog/catalog'
-import type { Category, FanZone } from '@/features/catalog/schemas'
+import { FAN_ZONES, type Category } from '@/features/catalog/schemas'
 import type { Severity } from '@/features/compat/engine'
 import { FAN_DEFAULT_DIRECTION, type PartSlot } from '@/features/build/types'
-import { MAX_ACCESSORIES, MAX_RAM_KITS, MAX_STORAGE } from '@/features/build/model'
-import { zoneMaxSlots } from '@/features/build/mounting'
+import { MAX_ACCESSORIES, MAX_RAM_KITS, MAX_STORAGE, radiatorOccupiesSlot } from '@/features/build/model'
+import { slotZone, zoneMaxSlots, zoneSlots } from '@/features/build/mounting'
 import { isUnavailable, resolvePrice } from '@/features/pricing/pricing'
 import { AvailabilityLabel, OutdatedTag } from '@/features/pricing/PriceNote'
 import { cn } from '@/lib/utils'
@@ -111,13 +111,13 @@ function EmptyRow({ category, hint, disabled }: { category: Category; hint?: str
   )
 }
 
-function FanSection() {
+export function FanSection() {
   const { t } = useTranslation()
   const { build, parts, report } = useAnalysis()
   const pcCase = parts.case
   const selected = useView((s) => s.selected)
   if (!pcCase) return <EmptyRow category="fan" hint={t('parts.fansNeedCase')} disabled />
-  const zones = (['front', 'top', 'rear'] as FanZone[]).filter((zone) => zoneMaxSlots(pcCase, zone) > 0)
+  const zones = FAN_ZONES.filter((zone) => zoneMaxSlots(pcCase, zone) > 0)
   const status = report.byCategory.fan ?? 'compatible'
   return (
     <li className="rounded-panel border border-line p-2.5">
@@ -127,7 +127,9 @@ function FanSection() {
       </div>
       <div className="space-y-2.5">
         {zones.map((zone) => {
-          const count = zoneMaxSlots(pcCase, zone)
+          const sizes = pcCase.fanZones[zone]?.sizes ?? []
+          const installedSize = [...parts.fans].find(([slot]) => slotZone(slot) === zone)?.[1].sizeMm
+          const count = installedSize ? zoneSlots(pcCase, zone, installedSize).length : zoneMaxSlots(pcCase, zone)
           const occupiedByRadiator = parts.cooler?.coolerType === 'aio' && build.coolerMount === zone
           return (
             <div key={zone}>
@@ -145,19 +147,20 @@ function FanSection() {
                   </button>
                 ) : null}
               </div>
-              {occupiedByRadiator ? (
-                <p className="rounded-control bg-surface-2 px-2.5 py-2 text-xs text-fg-muted">{t('fans.radiatorHere')}</p>
-              ) : (
+              <p className="mb-1 text-[11px] text-fg-subtle">{t('studio.fanCapacity', { count, sizes: sizes.join(' / ') })}</p>
+              {occupiedByRadiator ? <p className="mb-1 text-xs text-fg-muted">{t('fans.radiatorHere')}</p> : null}
                 <ul className="grid grid-cols-3 gap-1.5">
                   {Array.from({ length: count }, (_, i) => {
                     const slotId = `${zone}-${i}`
                     const fan = parts.fans.get(slotId)
+                    const blocked = !fan && sizes.every((size) => !zoneSlots(pcCase, zone, size)[i] || radiatorOccupiesSlot(build, slotId, size))
                     const slot = `fan:${slotId}` as PartSlot
                     const isSelected = selected === slot
                     return (
                       <li key={slotId}>
                         <button
                           type="button"
+                          disabled={blocked}
                           aria-label={fan ? `${t(`fans.zone.${zone}`)} ${i + 1}: ${fan.name}` : t('fans.addTo', { zone: t(`fans.zone.${zone}`), n: i + 1 })}
                           className={cn(
                             'flex h-14 w-full flex-col items-center justify-center rounded-control border text-xs transition-colors',
@@ -172,13 +175,12 @@ function FanSection() {
                           }}
                         >
                           <span className="tabular font-medium">{i + 1}</span>
-                          <span className="max-w-full truncate px-1 text-[11px] text-fg-muted">{fan ? `${fan.sizeMm} mm` : t('fans.empty')}</span>
+                          <span className="max-w-full truncate px-1 text-[11px] text-fg-muted">{fan ? `${fan.sizeMm} mm` : t(blocked ? 'studio.mountOccupied' : 'fans.empty')}</span>
                         </button>
                       </li>
                     )
                   })}
                 </ul>
-              )}
             </div>
           )
         })}

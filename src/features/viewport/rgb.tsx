@@ -1,60 +1,101 @@
 import { useFrame } from '@react-three/fiber'
-import { useContext, useEffect, useMemo, type ComponentProps } from 'react'
-import { Color, type BufferGeometry, type MeshStandardMaterial } from 'three'
+import { useContext, useEffect, useMemo, useRef, type ComponentProps } from 'react'
+import { Color, type BufferGeometry } from 'three'
+import {
+  globalLight,
+  independentLight,
+  lampSupported,
+  legacyLight,
+  type ZoneName,
+} from '@/features/build/customization'
 import type { RgbTarget } from '@/features/build/types'
 import { useBuild } from '@/stores/build'
 import { lightMaterial } from './materials'
-import { SnapshotAppearanceContext } from './motion'
+import {
+  InstalledPartContext,
+  motionPaused,
+  SnapshotAppearanceContext,
+  VisualAppearanceContext,
+} from './motion'
 
 const scratch = new Color()
-
-/** Peak emissive strength. Above 1 so that only lit parts pass the bloom threshold. */
-const BOOST = 2.2
-
-/**
- * Returns an emissive material that follows the build's lighting settings every frame.
- * Static colours cost nothing after the first frame; breathing and rainbow keep the loop running.
- */
-export function useRgbMaterial(target: RgbTarget, slot?: string, phase = 0): MeshStandardMaterial {
-  const snapshot = useContext(SnapshotAppearanceContext)
-  const material = useMemo(() => lightMaterial(), [])
-  useEffect(() => () => material.dispose(), [material])
-
-  useFrame(({ clock, invalidate }) => {
-    const { rgb } = snapshot ?? useBuild.getState().build.appearance
-    const { effect, intensity, colors, fanOverrides } = rgb
-    if (effect === 'off' || intensity <= 0) {
-      material.emissiveIntensity = 0
-      return
-    }
-    const base = (slot ? fanOverrides[slot] : undefined) ?? colors[target]
-    const t = snapshot ? 0 : clock.elapsedTime
-    let level = intensity
-    if (effect === 'rainbow') {
-      scratch.setHSL((t * 0.12 + phase) % 1, 0.85, 0.55)
-      if (!snapshot) invalidate()
-    } else {
-      scratch.set(base)
-      if (effect === 'breathing') {
-        level *= 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.7 + phase * 6.28))
-        if (!snapshot) invalidate()
-      }
-    }
-    material.emissive.copy(scratch)
-    material.emissiveIntensity = level * BOOST
-  })
-  return material
-}
+const end = new Color()
 
 interface GlowProps extends Omit<ComponentProps<'mesh'>, 'geometry' | 'material'> {
   geometry: BufferGeometry
   target: RgbTarget
+  zone?: ZoneName
   slot?: string
   phase?: number
 }
 
-/** A mesh that glows with the build's RGB settings. */
-export function Glow({ geometry, target, slot, phase, ...props }: GlowProps) {
-  const material = useRgbMaterial(target, slot, phase)
+/** Animation touches the existing diffuser material, independently of React and the hardware mesh. */
+export function Glow({ geometry, target, zone = 'main', slot, phase = 0, ...props }: GlowProps) {
+  const part = useContext(InstalledPartContext)
+  const snapshot = useContext(SnapshotAppearanceContext)
+  const liveAppearance = useContext(VisualAppearanceContext)
+  const material = useMemo(lightMaterial, [])
+  const time = useRef(0)
+  useEffect(() => () => material.dispose(), [material])
+
+  const fallback = useBuild((state) => snapshot || liveAppearance ? null : state.build.appearance)
+  const appearance = (snapshot ?? liveAppearance ?? fallback)!
+  const studio = appearance.studio
+  const local = part ? { ...part, key: `${part.slot}/${zone}`, target } : null
+  const profile = studio?.synchronized
+    ? globalLight(appearance)
+    : local
+      ? independentLight(appearance, local)
+      : (studio?.global ?? legacyLight(appearance, target, slot))
+  const fixed = part?.item.led?.kind === 'single' ? part.item.led.color : undefined
+  const component = part?.slot.split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0) ?? 0
+  const spatial = (component % 11) * 0.055 + (zone === 'rear-ring' ? 0.32 : zone === 'hub' ? 0.18 : 0)
+
+  useFrame(({ clock, invalidate }, dt) => {
+    if (studio?.enabled === false || profile.effect === 'off' || profile.brightness === 0) {
+      material.emissiveIntensity = 0
+      return
+    }
+    const moving = !snapshot && !motionPaused()
+    const animate = !fixed && profile.effect !== 'static' && profile.effect !== 'gradient'
+    if (moving && animate) {
+      time.current += Math.min(dt, 0.05) * profile.speed
+      invalidate()
+    }
+    const direction = profile.reverse ? -1 : 1
+    const progress =
+      (studio?.synchronized && moving ? clock.elapsedTime * profile.speed : time.current) *
+      direction
+    const stagger =
+      studio?.synchronized && profile.effect !== 'wave' && profile.effect !== 'gradient'
+        ? 0
+        : phase + spatial
+    const palette = profile.palette
+    let power = profile.brightness
+    scratch.set(fixed ?? palette[0] ?? '#ffffff')
+    if (profile.effect === 'rainbow' && !fixed) {
+      scratch.setHSL((((progress * 0.18 + stagger) % 1) + 1) % 1, 0.8, 0.53)
+    } else if (!fixed && profile.effect === 'breathing') {
+      power *= 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(progress * 2.4 + stagger * Math.PI * 2))
+    } else if (
+      palette.length > 1 &&
+      !fixed &&
+      ['cycle', 'gradient', 'wave'].includes(profile.effect)
+    ) {
+      const position =
+        profile.effect === 'gradient'
+          ? direction * stagger
+          : progress * 0.45 + (profile.effect === 'wave' ? stagger : 0)
+      const index = (((position % 1) + 1) % 1) * palette.length
+      const step = Math.floor(index)
+      scratch.set(palette[step]!).lerp(end.set(palette[(step + 1) % palette.length]!), index - step)
+    } else if (!fixed && profile.effect === 'wave') {
+      power *= 0.75 + 0.25 * Math.cos(progress * 3 + stagger * 6.283)
+    }
+    material.emissive.copy(scratch)
+    material.emissiveIntensity = power * 1.65
+  })
+
+  if (part && !lampSupported(part.item, zone)) return null
   return <mesh geometry={geometry} material={material} {...props} />
 }

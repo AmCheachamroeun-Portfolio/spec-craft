@@ -169,6 +169,7 @@ export function PartTab() {
                 {t('parts.replace')}
               </Button>
             )}
+            <Button size="sm" variant="secondary" onClick={() => useBuilderUi.getState().setRightTab('look')}>{t('studio.customize')}</Button>
             <Button
               size="sm"
               variant="danger"

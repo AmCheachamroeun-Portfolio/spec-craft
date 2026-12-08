@@ -1,8 +1,11 @@
 import { create } from 'zustand'
 import { z } from 'zod'
+import type { FanZone } from '@/features/catalog/schemas'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import {
   installItem,
+  canMountFan,
+  setRadiatorMount,
   clearParts,
   createEmptyBuild,
   flipFan,
@@ -33,6 +36,8 @@ interface BuildState {
   /** Replaces the item at an index of a multi-slot category. */
   replaceAt: (category: 'ram' | 'storage' | 'accessory', index: number, item: CatalogItem) => void
   remove: (slot: PartSlot) => void
+  installFans: (slots: string[], fan: CatalogItem<'fan'>) => void
+  setRadiatorMount: (zone: FanZone) => void
   setFanSlot: (slotId: string, fan: CatalogItem | null) => void
   toggleFanDirection: (slotId: string) => void
   setPrice: (id: string, usd: number | null) => void
@@ -75,7 +80,10 @@ export const useBuild = create<BuildState>()((set) => {
     replaceBuild: (build) => apply(() => build),
     replaceAt: (category, index, item) => apply((b) => replaceMulti(b, category, index, item)),
     remove: (slot) => apply((b) => removeSlot(b, slot)),
-    setFanSlot: (slotId, fan) => apply((b) => setFan(b, slotId, fan)),
+    setFanSlot: (slotId, fan) => apply((b) => !fan || fan.category === 'fan' && canMountFan(b, slotId, fan) ? setFan(b, slotId, fan) : b),
+    installFans: (slots, fan) => apply((build) => slots.reduce((current, slot) =>
+      canMountFan(current, slot, fan) ? setFan(current, slot, fan) : current, build)),
+    setRadiatorMount: (zone) => apply((build) => setRadiatorMount(build, zone)),
     toggleFanDirection: (slotId) => apply((b) => flipFan(b, slotId)),
     setPrice: (id, usd) => apply((b) => setPriceOverride(b, id, usd), `price:${id}`),
     setBudget: (usd) => apply((b) => touch({ ...b, budgetUsd: usd }), 'budget'),

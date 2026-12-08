@@ -1,3 +1,6 @@
+import { lampSupported } from '@/features/build/customization'
+import { boxGeo } from '../core'
+import { Glow } from '../rgb'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import { BOARD_SPECS, PCB_THICKNESS, SLOT_PITCH, toBoard } from '@/features/build/mounting'
 import { mats } from '../materials'
@@ -36,6 +39,7 @@ export function BoardModel({ item }: Props) {
 
   return (
     <group>
+      {lampSupported(item) ? <Glow geometry={boxGeo(3, h * 0.28, 2)} target="fans" position={at(w - 7, h * 0.59, 2)} /> : null}
       <Box size={[w, h, P]} material={mats.pcb} cast={false} />
 
       {/* Socket: frame, load plate and the pin field the CPU sits on */}
