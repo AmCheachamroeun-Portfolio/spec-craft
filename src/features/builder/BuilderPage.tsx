@@ -27,7 +27,7 @@ export default function BuilderPage() {
 
   // Choosing a part in 3D shows its details; opening a chooser shows the parts list.
   useEffect(() => {
-    if (selected) useBuilderUi.getState().setRightTab('part')
+    if (selected && !useView.getState().assembly.active) useBuilderUi.getState().setRightTab('part')
   }, [selected])
   useEffect(() => {
     if (picker) {

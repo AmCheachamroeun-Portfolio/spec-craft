@@ -32,7 +32,11 @@ Every model is a procedural shape built from catalog dimensions (`representative
 
 The Summary tab lists which cables normally join the installed parts (`build/cables.ts`). It is a checklist, not a 3D cable simulation. SpecCraft draws no cables and makes no airflow or thermal simulation: the airflow arrows only show fan direction.
 
+## Assembly mode
+
+`features/assembly/steps.ts` defines the 12 steps and which step each slot appears in; `PcAssembly` hides slots that have not appeared yet by passing `present={false}` to their `Part`. Until the motherboard step, the board and everything mounted on it use the `outside` offset on `Part` (along the board normal, one case width plus 140 mm) so they sit beside the case. Isolation and hiding use the same `present` gate. Models are representative shapes; the assembly panel says so.
+
 ## Not implemented
 
-Clickable information hotspots, a drawn cable-routing view, a step-by-step 3D assembly mode and measurement overlays in the scene were not built: without a browser to look at the result in this review they could not be checked, and a wrong overlay is worse than none. The checklist and the connections guide cover the same ground in text.
+Clickable information hotspots, a drawn cable-routing view and 3D measurement rulers in the scene were not built: without a browser to look at the result they could not be checked, and a wrong overlay is worse than none. The clearance bar view, the connections guide and the assembly guide cover the same ground without drawing in the scene.
 

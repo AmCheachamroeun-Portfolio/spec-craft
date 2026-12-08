@@ -33,6 +33,7 @@ export type RuleId =
   | 'cooler-ram'
   | 'radiator'
   | 'psu-form-factor'
+  | 'psu-length'
   | 'psu-power'
   | 'psu-connector'
   | 'storage-m2'
@@ -69,7 +70,12 @@ export interface CompatReport {
   notChecked: NotChecked[]
 }
 
-export type NotCheckedId = 'psu-dimensions' | 'psu-cables' | 'storage-lanes' | 'memory-support-list'
+export type NotCheckedId =
+  | 'psu-dimensions'
+  | 'psu-cables'
+  | 'storage-lanes'
+  | 'memory-support-list'
+  | 'radiator-gpu'
 
 export interface NotChecked {
   id: NotCheckedId
@@ -79,8 +85,12 @@ export interface NotChecked {
 
 function notCheckedFor(parts: ResolvedParts): NotChecked[] {
   const out: NotChecked[] = []
-  if (parts.psu && parts.case) {
+  // The length check runs only when both the power supply length and the case limit are recorded.
+  if (parts.psu && parts.case && (parts.psu.lengthMm === undefined || parts.case.maxPsuLengthMm === undefined)) {
     out.push({ id: 'psu-dimensions', categories: ['psu', 'case'], messageKey: 'compat.notChecked.psuDimensions' })
+  }
+  if (parts.gpu && parts.case && parts.cooler?.coolerType === 'aio' && parts.coolerMount === 'front') {
+    out.push({ id: 'radiator-gpu', categories: ['cooler', 'gpu'], messageKey: 'compat.notChecked.radiatorGpu' })
   }
   if (parts.psu && (parts.gpu || parts.storages.length > 0)) {
     out.push({ id: 'psu-cables', categories: ['psu'], messageKey: 'compat.notChecked.psuCables' })
@@ -423,6 +433,29 @@ const psuRule: Rule = ({ parts, power }) => {
           psu: psu.name,
           formFactor: psu.formFactor,
           case: pcCase.name,
+        }),
+      )
+    }
+  }
+  if (pcCase && psu.lengthMm !== undefined && pcCase.maxPsuLengthMm !== undefined) {
+    const margin = pcCase.maxPsuLengthMm - psu.lengthMm
+    if (margin < 0) {
+      out.push(
+        issue('psu-length', 'incompatible', ['psu', 'case'], 'compat.psuTooLong', {
+          psu: psu.name,
+          length: psu.lengthMm,
+          case: pcCase.name,
+          max: pcCase.maxPsuLengthMm,
+        }),
+      )
+    } else if (margin < TIGHT_MARGIN_MM) {
+      out.push(
+        issue('psu-length', 'warning', ['psu', 'case'], 'compat.psuLengthTight', {
+          psu: psu.name,
+          length: psu.lengthMm,
+          margin,
+          case: pcCase.name,
+          max: pcCase.maxPsuLengthMm,
         }),
       )
     }

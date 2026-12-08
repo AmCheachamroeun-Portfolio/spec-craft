@@ -192,3 +192,23 @@
 .viewport-surface[data-bg='sand'] {
   background: radial-gradient(120% 90% at 50% 38%, #f6f1e8 0%, #e9e1d3 62%, #ddd3c1 100%);
 }
+
+/* Printing: the app shell is a fixed-height scroll container on screen, so let it grow on paper. */
+@media print {
+  html,
+  body,
+  #root,
+  .app-shell,
+  .app-main,
+  .print-page {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .app-shell {
+    display: block !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

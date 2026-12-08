@@ -9,6 +9,8 @@ import motherboardsRaw from './data/motherboards.json'
 import psusRaw from './data/psus.json'
 import ramRaw from './data/ram.json'
 import storageRaw from './data/storage.json'
+import { z } from 'zod'
+import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
 import {
   CATEGORIES,
   componentSchema,
@@ -59,6 +61,14 @@ function isRawFile(value: unknown): value is RawFile {
 function crossChecks(item: Component): string[] {
   const errors: string[] = []
   const at = `${item.category}:${item.id}`
+  // "Verified" has to be backed by a recorded source, date and model number; it is never implied.
+  if (item.verification === 'verified') {
+    if (!item.specSource) errors.push(`${at} is marked verified but has no specSource`)
+    if (!item.lastVerified) errors.push(`${at} is marked verified but has no lastVerified date`)
+    if (!item.modelNumber) errors.push(`${at} is marked verified but has no modelNumber`)
+  }
+  if (item.verification !== 'unverified' && !item.specSource)
+    errors.push(`${at} claims ${item.verification} specifications but has no specSource`)
   if (item.category === 'cooler') {
     if (item.coolerType === 'air' && item.heightMm === undefined)
       errors.push(`${at} air coolers need heightMm`)
@@ -171,15 +181,134 @@ function loadCatalog(): Catalog {
 
 export const catalog: Catalog = loadCatalog()
 
+// --- Custom parts -------------------------------------------------------------------------------
+// Parts the person enters themselves. They live in this browser only, are never part of the curated
+// catalog, are never chosen by the planner, and always read as unverified.
+
+export const MAX_CUSTOM_PARTS = 60
+export const CUSTOM_ID_PREFIX = 'custom-'
+
+const customById = new Map<string, CatalogItem>()
+const customListeners = new Set<() => void>()
+let customVersion = 0
+
+export type ItemParse = { ok: true; item: CatalogItem } | { ok: false; errors: string[] }
+
+/** Validates one raw item against the catalog schema and its cross-field rules. */
+export function parseCatalogItem(raw: unknown): ItemParse {
+  const result = componentSchema.safeParse(raw)
+  if (!result.success) {
+    return {
+      ok: false,
+      errors: result.error.issues.slice(0, 5).map((i) => `${i.path.join('.')} ${i.message}`.trim()),
+    }
+  }
+  const item = result.data
+  const errors = crossChecks(item)
+  if (errors.length > 0) return { ok: false, errors }
+  const site = (manufacturersRaw as Record<string, { website: string }>)[item.manufacturer]
+  return {
+    ok: true,
+    item: {
+      ...item,
+      referenceUrl: item.productUrl ?? site?.website ?? '',
+      referenceUrlKind: item.productUrl ? 'product' : 'manufacturer',
+    } as CatalogItem,
+  }
+}
+
+const storedCustomSchema = z.object({ items: z.array(z.unknown()).max(MAX_CUSTOM_PARTS) })
+
+function notifyCustom(): void {
+  customVersion += 1
+  for (const listener of customListeners) listener()
+}
+
+function persistCustom(): void {
+  const items = [...customById.values()].map((item) => {
+    const raw: Record<string, unknown> = { ...item }
+    delete raw.referenceUrl
+    delete raw.referenceUrlKind
+    return raw
+  })
+  writeVersioned(STORAGE_KEYS.customParts, 1, { items })
+}
+
+function loadStoredCustom(): void {
+  const stored = readVersioned(STORAGE_KEYS.customParts, storedCustomSchema, 1)
+  if (stored.status !== 'ok') return
+  for (const raw of stored.data.items) {
+    const parsed = parseCatalogItem(raw)
+    if (parsed.ok && parsed.item.custom && parsed.item.id.startsWith(CUSTOM_ID_PREFIX) && !catalog.byId.has(parsed.item.id))
+      customById.set(parsed.item.id, parsed.item)
+  }
+}
+loadStoredCustom()
+
+/** Saves a custom part. Forces the custom markers so an entered part can never claim to be verified. */
+export function saveCustomItem(raw: unknown): ItemParse {
+  const base = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const id = typeof base.id === 'string' ? base.id : ''
+  if (!id.startsWith(CUSTOM_ID_PREFIX) || catalog.byId.has(id))
+    return { ok: false, errors: ['id must start with "custom-" and must not reuse a catalog id'] }
+  if (!customById.has(id) && customById.size >= MAX_CUSTOM_PARTS)
+    return { ok: false, errors: [`at most ${MAX_CUSTOM_PARTS} custom parts can be stored`] }
+  const parsed = parseCatalogItem({
+    ...base,
+    custom: true,
+    verification: 'unverified',
+    specSource: null,
+    lastVerified: null,
+    modelNumber: base.modelNumber ?? null,
+  })
+  if (!parsed.ok) return parsed
+  customById.set(parsed.item.id, parsed.item)
+  persistCustom()
+  notifyCustom()
+  return parsed
+}
+
+export function deleteCustomItem(id: string): void {
+  if (!customById.delete(id)) return
+  persistCustom()
+  notifyCustom()
+}
+
+export function listCustomItems(): readonly CatalogItem[] {
+  return [...customById.values()]
+}
+
+export function subscribeCustom(listener: () => void): () => void {
+  customListeners.add(listener)
+  return () => customListeners.delete(listener)
+}
+
+export function getCustomVersion(): number {
+  return customVersion
+}
+
+/** Looks up a part in any category, curated or custom. */
+export function getAnyItem(id: string | null | undefined): CatalogItem | undefined {
+  if (!id) return undefined
+  return catalog.byId.get(id) ?? customById.get(id)
+}
+
 export function getItem<C extends Category>(
   category: C,
   id: string | null | undefined,
 ): CatalogItem<C> | undefined {
   if (!id) return undefined
-  const item = catalog.byId.get(id)
+  const item = catalog.byId.get(id) ?? customById.get(id)
   return item && item.category === category ? (item as unknown as CatalogItem<C>) : undefined
 }
 
+/** Curated catalog parts only. The planner, upgrade tools and alternatives use this, never custom parts. */
 export function listItems<C extends Category>(category: C): readonly CatalogItem<C>[] {
   return catalog.byCategory[category]
+}
+
+/** Curated parts followed by the person's own custom parts, for browsing and choosing by hand. */
+export function listAllItems<C extends Category>(category: C): readonly CatalogItem<C>[] {
+  const custom = [...customById.values()].filter((item) => item.category === category) as unknown as CatalogItem<C>[]
+  return custom.length === 0 ? catalog.byCategory[category] : [...catalog.byCategory[category], ...custom]
 }

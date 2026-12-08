@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useMoney, useSpecText } from '@/features/builder/analysis'
 import { resolveParts } from '@/features/build/parts'
 import type { Build } from '@/features/build/types'
-import { catalog, listItems, type CatalogItem } from '@/features/catalog/catalog'
+import { catalog, getAnyItem, listAllItems, type CatalogItem } from '@/features/catalog/catalog'
 import { CATEGORIES, type Category } from '@/features/catalog/schemas'
 import { specRows } from '@/features/catalog/specs'
 import { evaluateBuild } from '@/features/compat/engine'
@@ -78,7 +78,7 @@ function Table({ head, rows }: { head: { key: string; title: string; subtitle?: 
 function PartsCompare({ category, selected, setParams }: { category: Category; selected: CatalogItem[]; setParams: (next: URLSearchParams) => void }) {
   const { t } = useTranslation()
   const money = useMoney()
-  const options = listItems(category) as readonly CatalogItem[]
+  const options = listAllItems(category) as readonly CatalogItem[]
   const specText = useSpecText()
 
   const rows = useMemo(() => {
@@ -265,11 +265,11 @@ export default function ComparePage() {
   const mode: Mode = params.get('mode') === 'builds' || params.has('builds') ? 'builds' : 'parts'
 
   const partIds = ids(params.get('parts'))
-  const first = partIds.map((id) => catalog.byId.get(id)).find(Boolean)
+  const first = partIds.map((id) => getAnyItem(id)).find(Boolean)
   const cParam = params.get('c')
   const category: Category = (CATEGORIES as readonly string[]).includes(cParam ?? '') ? (cParam as Category) : (first?.category ?? 'cpu')
   const selectedParts = partIds
-    .map((id) => catalog.byId.get(id))
+    .map((id) => getAnyItem(id))
     .filter((i): i is CatalogItem => Boolean(i) && i!.category === category)
 
   return (

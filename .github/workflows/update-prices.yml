@@ -28,7 +28,7 @@ jobs:
   update:
     name: Update prices
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: write # push the price file; nothing else (no packages, issues, pull requests or deployments)
     steps:

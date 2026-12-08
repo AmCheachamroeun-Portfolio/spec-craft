@@ -59,6 +59,26 @@ Save up to 50 builds with a thumbnail; compare parts or builds side by side; exp
 
 Browse the catalog by category with a 3D preview and a "fits your build" indicator; nine short guides in English and Khmer.
 
+## Catalog accuracy, Explorer and custom parts
+
+Every catalog part carries a verification status (`verified`, `partial` or `unverified`) with a model number, source link and date. A part can only be marked verified when those are recorded; today all 82 parts are `unverified`, because no specification was re-checked against a manufacturer page in this work. Unverified status is shown on the part, in the planner and in exports of the planner result. The Explorer filters by manufacturer, socket, memory type, price, verification and more, keeps favorites and recently viewed parts, and compares up to three parts. You can add up to 60 custom parts (stored in your browser only). Custom parts are always `unverified`, are usable in the builder, picker and compare page, and are never chosen by the planner, upgrade path or replacement options.
+
+## Planner profiles, requirements and before/after
+
+The planner has 16 profiles (general, office, development, budget/1080p/1440p/4K gaming, streaming, video editing, graphic design, 3D rendering, AI/ML workstation, compact, quiet, energy-efficient, home server). You can set strict requirements (memory, storage, case size) and preferences (processor or graphics maker, cooling type, RGB, noise, efficiency, upgrade flexibility). Plans show a specification-fit-per-price figure, how many parts are unverified and how many compatibility checks could not be made. Planned builds and upgrade-path results can be compared with your current build in a before/after table of parts, cost, power and capacity. No frame rate, benchmark or bottleneck figure is ever shown. See [recommendation-methodology.md](recommendation-methodology.md).
+
+## Assembly mode and 3D tools
+
+A 12-step guide walks through the build in order. Parts appear in the 3D view in the order they are installed; the motherboard and the parts mounted on it start beside the case and move in at step 7. Each step's text adapts to the installed parts (socket, memory type and slot order hint, M.2 count, power connectors, cooler type, drive counts) and ends with a common mistake. Extra viewer tools: auto-rotate, fan spin, clearance view (published dimensions against case limits, as bars), isolate or hide the selected part. See [assembly-mode.md](assembly-mode.md).
+
+## Build management
+
+Saved builds can be marked as favorites, given one of six categories and free-text notes, searched, filtered and sorted by recent change, recent opening or name. Organizing data lives with the saved copy, not inside the build, so JSON exports and share links are unchanged. The Summary tab's export menu opens a printable shopping list and a printable assembly checklist (use the browser's print dialog to print or save as PDF).
+
+## Glossary and part explanations
+
+`/guides/glossary` explains 22 terms in English and Khmer. The Part tab shows the terms that matter for the selected part and the mistake people most often make with it. The Part tab also lists replacement options: other catalog parts the compatibility engine accepts in the current build, by price closeness and never by speed.
+
 ## Not implemented
 
-Custom hardware entries, per-part information hotspots, 3D measurement overlays, a drawn cable-routing view and a before/after build diff were considered and left out. See [known-limitations.md](known-limitations.md).
+Per-part clickable information hotspots, a drawn cable-routing view, price history and multi-source price comparison were left out. See [known-limitations.md](known-limitations.md).

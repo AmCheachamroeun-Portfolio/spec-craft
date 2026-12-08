@@ -8,8 +8,17 @@ import { sanitizeText } from '@/lib/utils'
 export const MAX_SAVED_BUILDS = 50
 const MAX_THUMBNAIL_CHARS = 90_000
 
+export const BUILD_CATEGORIES = ['gaming', 'work', 'creative', 'server', 'budget', 'other'] as const
+export type BuildCategory = (typeof BUILD_CATEGORIES)[number]
+export const MAX_NOTES_CHARS = 2000
+
 export const savedBuildSchema = z.object({
   build: buildSchema,
+  /** Organising data kept with the saved copy, not inside the build, so shared links and exports are unchanged. */
+  favorite: z.boolean().optional(),
+  category: z.enum(BUILD_CATEGORIES).optional(),
+  notes: z.string().max(MAX_NOTES_CHARS).optional(),
+  lastOpenedAt: z.iso.datetime().optional(),
   thumbnail: z
     .string()
     .startsWith('data:image/')
@@ -27,6 +36,8 @@ interface LibraryState {
   /** Inserts or updates by build id. Returns false when the library is full. */
   save: (build: Build, thumbnail?: string | null) => boolean
   rename: (id: string, name: string) => void
+  setMeta: (id: string, patch: { favorite?: boolean; category?: BuildCategory | null; notes?: string }) => void
+  markOpened: (id: string) => void
   duplicate: (id: string) => string | null
   remove: (id: string) => void
   dismissRecovered: () => void
@@ -54,6 +65,8 @@ export const useLibrary = create<LibraryState>()((set, get) => {
       const existing = builds.findIndex((entry) => entry.build.id === build.id)
       if (existing < 0 && builds.length >= MAX_SAVED_BUILDS) return false
       const entry: SavedBuild = {
+        // Keep the organising data of an existing saved copy when it is saved again.
+        ...(existing >= 0 ? { ...builds[existing] } : {}),
         build: touch(structuredClone(build)),
         thumbnail:
           thumbnail && thumbnail.length <= MAX_THUMBNAIL_CHARS
@@ -77,12 +90,43 @@ export const useLibrary = create<LibraryState>()((set, get) => {
         ),
       )
     },
+    setMeta: (id, patch) => {
+      commit(
+        get().builds.map((entry) => {
+          if (entry.build.id !== id) return entry
+          const next: SavedBuild = { ...entry }
+          if (patch.favorite !== undefined) next.favorite = patch.favorite
+          if (patch.category !== undefined) {
+            if (patch.category === null) delete next.category
+            else next.category = patch.category
+          }
+          if (patch.notes !== undefined) {
+            const notes = patch.notes.slice(0, MAX_NOTES_CHARS)
+            if (notes.trim() === '') delete next.notes
+            else next.notes = notes
+          }
+          return next
+        }),
+      )
+    },
+    markOpened: (id) => {
+      const now = new Date().toISOString()
+      commit(get().builds.map((entry) => (entry.build.id === id ? { ...entry, lastOpenedAt: now } : entry)))
+    },
     duplicate: (id) => {
       const { builds } = get()
       const source = builds.find((entry) => entry.build.id === id)
       if (!source || builds.length >= MAX_SAVED_BUILDS) return null
       const copy = cloneBuild(source.build, `${source.build.name} (copy)`.slice(0, 80))
-      commit([{ build: copy, thumbnail: source.thumbnail }, ...builds])
+      commit([
+        {
+          build: copy,
+          ...(source.thumbnail ? { thumbnail: source.thumbnail } : {}),
+          ...(source.category ? { category: source.category } : {}),
+          ...(source.notes ? { notes: source.notes } : {}),
+        },
+        ...builds,
+      ])
       return copy.id
     },
     remove: (id) => commit(get().builds.filter((entry) => entry.build.id !== id)),

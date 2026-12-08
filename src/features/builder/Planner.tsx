@@ -11,8 +11,10 @@ import {
   type PlanOption,
 } from '@/features/recommend/planner'
 import { USE_CASES, isUseCase, type UseCaseId } from '@/features/recommend/useCases'
+import { DEFAULT_REQUIREMENTS, type PlanRequirements } from '@/features/recommend/requirements'
+import { BuildDiff } from './BuildDiff'
 import { Button } from '@/shared/ui/button'
-import { Select } from '@/shared/ui/field'
+import { Field, Select, TextInput } from '@/shared/ui/field'
 import { Section } from '@/shared/ui/section'
 import { StatusLabel } from '@/shared/ui/status'
 import { notify } from '@/shared/ui/toast'
@@ -60,7 +62,7 @@ function applyPlanned(current: Build, planned: Build): Build {
   })
 }
 
-function OptionCard({ option }: { option: PlanOption }) {
+function OptionCard({ option, current }: { option: PlanOption; current: Build }) {
   const { t } = useTranslation()
   const money = useMoney()
   const parts = useMemo(() => resolveParts(option.build), [option.build])
@@ -103,6 +105,17 @@ function OptionCard({ option }: { option: PlanOption }) {
           {t('price.outdatedCount', { count: option.outdatedCount })}
         </p>
       ) : null}
+      {option.unverifiedParts > 0 ? (
+        <p className="mt-1.5 text-xs text-fg-muted">
+          {t('plan.unverified', { count: option.unverifiedParts, total: option.partCount })}
+        </p>
+      ) : null}
+      {option.notCheckedCount > 0 ? (
+        <p className="mt-1.5 text-xs text-fg-muted">{t('plan.notChecked', { count: option.notCheckedCount })}</p>
+      ) : null}
+      {option.fitPer100Usd !== null ? (
+        <p className="tabular mt-1.5 text-xs text-fg-subtle">{t('plan.value', { value: option.fitPer100Usd })}</p>
+      ) : null}
       {option.unknownPriceCount > 0 ? (
         <p className="mt-1.5 text-xs text-warn">
           {t('plan.unknownPrice', { count: option.unknownPriceCount })}
@@ -124,6 +137,10 @@ function OptionCard({ option }: { option: PlanOption }) {
             </li>
           ))}
         </ul>
+      </details>
+      <details className="mt-2 text-xs">
+        <summary className="cursor-pointer text-fg-muted hover:text-fg">{t('plan.compare')}</summary>
+        <BuildDiff before={current} after={applyPlanned(current, option.build)} beforeLabel={t('diff.current')} afterLabel={t('diff.planned')} />
       </details>
       <Button
         size="sm"
@@ -148,9 +165,17 @@ export function Planner() {
   const headroom = useSettings((s) => s.headroomPercent)
   const money = useMoney()
   const issueText = useIssueText()
-  const [useCase, setUseCase] = useState<UseCaseId>('gaming')
+  const [useCase, setUseCase] = useState<UseCaseId>('gaming-1080p')
   const [kept, setKept] = useState<PlanCategory[]>([])
   const [skipOutdated, setSkipOutdated] = useState(false)
+  const [req, setReq] = useState<PlanRequirements>(DEFAULT_REQUIREMENTS)
+  const [ramText, setRamText] = useState('')
+  const [storageText, setStorageText] = useState('')
+  const setR = <K extends keyof PlanRequirements>(key: K, value: PlanRequirements[K]) => setReq((r) => ({ ...r, [key]: value }))
+  const toNumber = (text: string) => {
+    const n = Number(text)
+    return text.trim() !== '' && Number.isFinite(n) && n > 0 ? n : 0
+  }
   const [plan, setPlan] = useState<Plan | null>(null)
   const installed = PLAN_CATEGORIES.filter((category) => hasPart(build, category))
   const keptNow = kept.filter((category) => installed.includes(category))
@@ -166,6 +191,7 @@ export function Planner() {
         base: build,
         locked: keptNow,
         excludeOutdated: skipOutdated,
+        requirements: { ...req, minRamGB: toNumber(ramText), minStorageGB: toNumber(storageText) },
       }),
     )
   }
@@ -188,6 +214,91 @@ export function Planner() {
             </option>
           ))}
         </Select>
+        <details className="mt-3 rounded-control border border-line p-2.5">
+          <summary className="cursor-pointer text-[13px] font-medium">{t('plan.req.title')}</summary>
+          <p className="mt-1.5 text-xs text-fg-subtle">{t('plan.req.intro')}</p>
+          <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
+            <Field label={t('plan.req.ram')}>{(id) => <TextInput id={id} inputMode="numeric" placeholder="0" value={ramText} onChange={(e) => setRamText(e.target.value)} />}</Field>
+            <Field label={t('plan.req.storage')}>{(id) => <TextInput id={id} inputMode="numeric" placeholder="0" value={storageText} onChange={(e) => setStorageText(e.target.value)} />}</Field>
+            <Field label={t('plan.req.cpuVendor')}>
+              {(id) => (
+                <Select id={id} value={req.cpuVendor} onChange={(e) => setR('cpuVendor', e.target.value as PlanRequirements['cpuVendor'])}>
+                  <option value="any">{t('plan.req.any')}</option>
+                  <option value="amd">AMD</option>
+                  <option value="intel">Intel</option>
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.gpuVendor')}>
+              {(id) => (
+                <Select id={id} value={req.gpuVendor} onChange={(e) => setR('gpuVendor', e.target.value as PlanRequirements['gpuVendor'])}>
+                  <option value="any">{t('plan.req.any')}</option>
+                  <option value="nvidia">NVIDIA</option>
+                  <option value="amd">AMD</option>
+                  <option value="intel">Intel</option>
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.caseSize')}>
+              {(id) => (
+                <Select id={id} value={req.caseSize} onChange={(e) => setR('caseSize', e.target.value as PlanRequirements['caseSize'])}>
+                  {(['any', 'compact', 'mid', 'full'] as const).map((v) => (
+                    <option key={v} value={v}>
+                      {t(`plan.req.size.${v}`)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.cooling')}>
+              {(id) => (
+                <Select id={id} value={req.cooling} onChange={(e) => setR('cooling', e.target.value as PlanRequirements['cooling'])}>
+                  {(['any', 'air', 'aio'] as const).map((v) => (
+                    <option key={v} value={v}>
+                      {t(`plan.req.coolingOption.${v}`)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.rgb')}>
+              {(id) => (
+                <Select id={id} value={req.rgb} onChange={(e) => setR('rgb', e.target.value as PlanRequirements['rgb'])}>
+                  {(['any', 'prefer', 'avoid'] as const).map((v) => (
+                    <option key={v} value={v}>
+                      {t(`plan.req.rgbOption.${v}`)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.noise')}>
+              {(id) => (
+                <Select id={id} value={req.noise} onChange={(e) => setR('noise', e.target.value as PlanRequirements['noise'])}>
+                  <option value="any">{t('plan.req.any')}</option>
+                  <option value="quiet">{t('plan.req.quiet')}</option>
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.efficiency')}>
+              {(id) => (
+                <Select id={id} value={req.efficiency} onChange={(e) => setR('efficiency', e.target.value as PlanRequirements['efficiency'])}>
+                  <option value="any">{t('plan.req.any')}</option>
+                  <option value="high">{t('plan.req.high')}</option>
+                </Select>
+              )}
+            </Field>
+            <Field label={t('plan.req.upgrade')}>
+              {(id) => (
+                <Select id={id} value={req.upgradeFlexibility} onChange={(e) => setR('upgradeFlexibility', e.target.value as PlanRequirements['upgradeFlexibility'])}>
+                  <option value="any">{t('plan.req.any')}</option>
+                  <option value="high">{t('plan.req.high')}</option>
+                </Select>
+              )}
+            </Field>
+          </div>
+          <p className="mt-2 text-xs text-fg-subtle">{t('plan.req.note')}</p>
+        </details>
         <fieldset className="mt-3">
           <legend className="mb-1 text-xs font-medium text-fg-muted">{t('plan.keep')}</legend>
           {installed.length === 0 ? (
@@ -265,7 +376,7 @@ export function Planner() {
         {plan?.status === 'ok' ? (
           <ul className="mt-3 space-y-2" aria-label={t('plan.title')}>
             {plan.options.map((option) => (
-              <OptionCard key={option.kinds.join('-')} option={option} />
+              <OptionCard key={option.kinds.join('-')} option={option} current={build} />
             ))}
           </ul>
         ) : null}

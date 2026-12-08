@@ -21,6 +21,7 @@ import { DEFAULT_CASE_ID } from '@/features/build/model'
 import { resolveParts } from '@/features/build/parts'
 import { FAN_DEFAULT_DIRECTION, type PartSlot } from '@/features/build/types'
 import type { FanZone } from '@/features/catalog/schemas'
+import { boardIsOutside, slotShownAtStep } from '@/features/assembly/steps'
 import { useBuild } from '@/stores/build'
 import { useView } from '@/stores/view'
 import { boardToCase } from './core'
@@ -44,6 +45,12 @@ const NORMAL: Vec3 = [-1, 0, 0] // board +Z expressed in the case frame
 
 const out = (mm: number): Vec3 => [NORMAL[0] * mm, 0, 0]
 
+/** Slot an instance key belongs to, e.g. `ram:0:kit-id` -> `ram:0`, `fan:front-0:id` -> `fan:front-0`. */
+function slotOfKey(key: string): PartSlot {
+  const [kind, second] = key.split(':')
+  return (kind === 'ram' || kind === 'storage' || kind === 'accessory' || kind === 'fan' ? `${kind}:${second}` : kind) as PartSlot
+}
+
 /** Wireframe of the case envelope, shown while no case is installed so parts still have context. */
 function CaseOutline({ width, height, depth }: { width: number; height: number; depth: number }) {
   const geometry = useMemo(() => new EdgesGeometry(new BoxGeometry(width, height, depth)), [width, height, depth])
@@ -58,6 +65,9 @@ export function PcAssembly() {
   const build = useBuild((s) => s.build)
   const panel = useView((s) => s.panel)
   const mode = useView((s) => s.mode)
+  const assembly = useView((s) => s.assembly)
+  const isolated = useView((s) => s.isolated)
+  const hiddenSlots = useView((s) => s.hiddenSlots)
   const parts = useMemo(() => resolveParts(build), [build])
 
   const layoutCase = parts.case ?? (getItem('case', DEFAULT_CASE_ID) as CatalogItem<'case'>)
@@ -65,6 +75,15 @@ export function PcAssembly() {
   const spec = BOARD_SPECS[boardForm]
   const placement = useMemo(() => boardPlacement(layoutCase, boardForm), [layoutCase, boardForm])
   const hasBoard = Boolean(parts.motherboard)
+
+  // Assembly mode holds the board (and everything already on it) beside the case until it is installed.
+  const outsideActive = assembly.active && boardIsOutside(assembly.step)
+  const outsideOffset = out(layoutCase.widthMm + 140)
+  const visible = (slot: PartSlot): boolean => {
+    if (assembly.active && !slotShownAtStep(slot, parts, assembly.step)) return false
+    if (isolated) return slot === isolated
+    return !hiddenSlots.includes(slot)
+  }
 
   const instances: Instance[] = []
 
@@ -96,6 +115,8 @@ export function PcAssembly() {
             rotation={[0, placement.rotationY, 0]}
             explode={out(explode)}
             enter={out(60)}
+            outside={outsideOffset}
+            isOutside={outsideActive}
             present={present}
           >
             <group position={local}>{children}</group>
@@ -134,6 +155,8 @@ export function PcAssembly() {
           rotation={[0, placement.rotationY, 0]}
           explode={out(EXPLODE.board)}
           enter={out(80)}
+          outside={outsideOffset}
+          isOutside={outsideActive}
           present={present}
         >
           <BoardModel item={m} />
@@ -167,6 +190,8 @@ export function PcAssembly() {
             rotation={[0, placement.rotationY, 0]}
             explode={out(EXPLODE.ram)}
             enter={out(70)}
+            outside={outsideOffset}
+            isOutside={outsideActive}
             present={present}
           >
             {slots.map((slotIdx, n) => {
@@ -364,7 +389,7 @@ export function PcAssembly() {
   return (
     <PaintProvider color={build.appearance.caseColor}>
       {!parts.case ? <CaseOutline width={layoutCase.widthMm} height={layoutCase.heightMm} depth={layoutCase.depthMm} /> : null}
-      <PresenceList instances={instances} />
+      <PresenceList instances={instances.map((i) => ({ ...i, render: (present: boolean) => i.render(present && visible(slotOfKey(i.key))) }))} />
     </PaintProvider>
   )
 }

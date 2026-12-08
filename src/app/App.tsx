@@ -16,6 +16,7 @@ const BuildsPage = lazy(() => import('@/features/builds/BuildsPage'))
 const GuidesPage = lazy(() => import('@/features/guides/GuidesPage'))
 const ComparePage = lazy(() => import('@/features/compare/ComparePage'))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
+const PrintPage = lazy(() => import('@/features/export/PrintPage'))
 
 function NotFound() {
   const { t } = useTranslation()
@@ -32,15 +33,17 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <TooltipProvider>
         <ThemeSync />
-        <div className="flex h-dvh flex-col overflow-hidden">
+        <div className="app-shell flex h-dvh flex-col overflow-hidden">
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-control focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
           >
             <SkipLabel />
           </a>
-          <Header />
-          <main id="main" className="relative min-h-0 flex-1 overflow-hidden" tabIndex={-1}>
+          <div className="print:hidden">
+            <Header />
+          </div>
+          <main id="main" className="app-main relative min-h-0 flex-1 overflow-hidden" tabIndex={-1}>
             <ErrorBoundary fallback={(reset, error) => <RouteError error={error} onRetry={reset} />}>
               <Suspense fallback={<PageLoading />}>
                 <Routes>
@@ -52,12 +55,15 @@ export function App() {
                   <Route path="/guides/:slug" element={<GuidesPage />} />
                   <Route path="/compare" element={<ComparePage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/print/:kind" element={<PrintPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
             </ErrorBoundary>
           </main>
-          <Footer />
+          <div className="print:hidden">
+            <Footer />
+          </div>
         </div>
         <Toaster />
       </TooltipProvider>

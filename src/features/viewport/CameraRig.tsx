@@ -36,6 +36,7 @@ export function CameraRig() {
   const selected = useView((s) => s.selected)
   const follow = useSettings((s) => s.cameraFollowsSelection)
   const mode = useView((s) => s.mode)
+  const autoRotate = useView((s) => s.autoRotate)
 
   const overview = useMemo(() => {
     const c = getItem('case', caseId) ?? getItem('case', DEFAULT_CASE_ID)
@@ -116,7 +117,7 @@ export function CameraRig() {
       c.update()
       if (camera.position.distanceTo(goal.current.position) < 0.0006 && c.target.distanceTo(goal.current.target) < 0.0006) goal.current = null
       invalidate()
-    } else if (mode === 'showcase') {
+    } else if (mode === 'showcase' || autoRotate) {
       c.update()
       invalidate()
     }
@@ -131,7 +132,7 @@ export function CameraRig() {
       minDistance={0.22}
       maxDistance={2.4}
       maxPolarAngle={Math.PI * 0.495}
-      autoRotate={mode === 'showcase'}
+      autoRotate={mode === 'showcase' || autoRotate}
       autoRotateSpeed={1.1}
       onStart={() => {
         goal.current = null

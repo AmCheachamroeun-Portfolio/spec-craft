@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Segmented } from '@/shared/ui/segmented'
+import { AssemblyPanel } from '@/features/assembly/AssemblyPanel'
 import { LookTab } from './LookTab'
 import { PartTab } from './PartTab'
 import { SummaryTab } from './SummaryTab'
@@ -10,7 +11,7 @@ export function InfoPanel() {
   const { t } = useTranslation()
   const tab = useBuilderUi((s) => s.rightTab)
   const setTab = useBuilderUi((s) => s.setRightTab)
-  const tabs: RightTab[] = ['summary', 'part', 'look']
+  const tabs: RightTab[] = ['summary', 'part', 'look', 'assemble']
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b border-line p-2.5">
@@ -23,7 +24,7 @@ export function InfoPanel() {
         />
       </div>
       <div className="min-h-0 flex-1">
-        {tab === 'summary' ? <SummaryTab /> : tab === 'part' ? <PartTab /> : <LookTab />}
+        {tab === 'summary' ? <SummaryTab /> : tab === 'part' ? <PartTab /> : tab === 'look' ? <LookTab /> : <AssemblyPanel />}
       </div>
     </div>
   )

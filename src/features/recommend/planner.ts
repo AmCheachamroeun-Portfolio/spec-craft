@@ -13,6 +13,18 @@ import {
   type PriceOptions,
 } from '../pricing/pricing'
 import { fitScore, USE_CASE_PROFILES, type UseCaseId, type UseCaseProfile } from './useCases'
+import {
+  casePasses,
+  DEFAULT_REQUIREMENTS,
+  effectiveRules,
+  gpuPasses,
+  meetsRules,
+  preferenceAdjustment,
+  storageGBOf,
+  type EffectiveRules,
+  type PlanRequirements,
+} from './requirements'
+import { totalRamGB } from '../build/parts'
 
 /**
  * Deterministic build planner.
@@ -47,6 +59,8 @@ export interface PlanRequest {
   budgetUsd: number
   useCase: UseCaseId
   headroomPercent: number
+  /** Hard minimums and preferences beyond the use case. Anything left out means "no preference". */
+  requirements?: Partial<PlanRequirements>
   /** Existing build. Categories in `locked` are kept; every other part is chosen by the planner. */
   base?: Build
   locked?: readonly PlanCategory[]
@@ -78,6 +92,13 @@ export interface PlanOption {
   /** Parts with no known price (only possible for locked parts); they are not in the total. */
   unknownPriceCount: number
   unavailableCount: number
+  /** Installed parts whose specifications have not been fully verified against a manufacturer source. */
+  unverifiedParts: number
+  partCount: number
+  /** Checks the compatibility engine could not make for this build, so a "compatible" result has gaps. */
+  notCheckedCount: number
+  /** Specification fit per 100 USD spent. A price-to-specification measure, not performance per dollar. */
+  fitPer100Usd: number | null
   reasons: PlanReason[]
 }
 
@@ -92,6 +113,8 @@ export interface ExclusionCounts {
   incompatible: number
   insufficient: number
   overBudget: number
+  /** Rejected by a hard requirement (case size, minimum memory or storage, graphics card needs). */
+  requirement: number
 }
 
 export interface PlanDiagnostics {
@@ -145,6 +168,7 @@ const emptyCounts = (): ExclusionCounts => ({
   incompatible: 0,
   insufficient: 0,
   overBudget: 0,
+  requirement: 0,
 })
 
 const blockingIssues = (report: CompatReport): Issue[] =>
@@ -205,6 +229,8 @@ interface Search {
 
 class Planner {
   private readonly profile: UseCaseProfile
+  private readonly req: PlanRequirements
+  private readonly rules: EffectiveRules
   private readonly priceOptions: PriceOptions
   private readonly infoCache = new Map<string, PriceInfo>()
   readonly excluded: Partial<Record<PlanCategory, ExclusionCounts>> = {}
@@ -218,6 +244,8 @@ class Planner {
     this.start = start
     this.locked = locked
     this.profile = USE_CASE_PROFILES[request.useCase]
+    this.req = { ...DEFAULT_REQUIREMENTS, ...request.requirements }
+    this.rules = effectiveRules(this.profile, this.req)
     this.priceOptions = {
       ...(request.prices ? { prices: request.prices } : {}),
       now: request.now ?? Date.now(),
@@ -263,6 +291,15 @@ class Planner {
         counts.outdated += 1
         continue
       }
+      // Hand-entered parts are never chosen automatically.
+      if (item.custom) continue
+      if (
+        (item.category === 'case' && !casePasses(item as CatalogItem<'case'>, this.rules)) ||
+        (item.category === 'gpu' && !gpuPasses(item as CatalogItem<'gpu'>, this.rules))
+      ) {
+        counts.requirement += 1
+        continue
+      }
       out.push({ item, price: info.unitUsd })
     }
     out.sort((a, b) => a.price - b.price || a.item.id.localeCompare(b.item.id))
@@ -276,8 +313,16 @@ class Planner {
     return { total: summary.totalUsd, unknown: summary.unknownCount }
   }
 
-  private scoreOf(build: Build): number {
-    return fitScore(resolveParts(build), this.profile).total
+  private scoreOf(build: Build, report: CompatReport): number {
+    const parts = resolveParts(build)
+    return (
+      fitScore(parts, this.profile).total +
+      preferenceAdjustment({ parts, report, profile: this.profile, req: this.req })
+    )
+  }
+
+  hardRules(): EffectiveRules {
+    return this.rules
   }
 
   search(budgetUsd: number, lambda: number, width: number): Search {
@@ -299,7 +344,7 @@ class Planner {
       {
         build: this.start,
         costUsd: initial.total,
-        score: this.scoreOf(this.start),
+        score: this.scoreOf(this.start, evaluateBuild(this.start, this.request.headroomPercent)),
         warnings: 0,
         signature: signatureOf(this.start),
       },
@@ -325,10 +370,18 @@ class Planner {
             else counts.insufficient += 1
             return
           }
+          const placed = resolveParts(build)
+          if (
+            (category === 'ram' && totalRamGB(placed) < this.rules.minRamGB) ||
+            (category === 'storage' && storageGBOf(placed) < this.rules.minStorageGB)
+          ) {
+            counts.requirement += 1
+            return
+          }
           next.push({
             build,
             costUsd: state.costUsd + price,
-            score: this.scoreOf(build),
+            score: this.scoreOf(build, report),
             warnings: warningCount(report),
             signature: signatureOf(build),
           })
@@ -336,7 +389,7 @@ class Planner {
         for (const { item, price } of pool) tryItem(item, price)
         // Integrated graphics: a processor that has them may run without a graphics card.
         const cpu = state.build.cpuId ? getItem('cpu', state.build.cpuId) : undefined
-        if (category === 'gpu' && cpu?.integratedGraphics) tryItem(null, 0)
+        if (category === 'gpu' && cpu?.integratedGraphics && !this.rules.discreteGpu) tryItem(null, 0)
       }
       if (next.length === 0) {
         blockedAt = category
@@ -362,7 +415,7 @@ interface Finished {
   adjusted: number
 }
 
-function finish(request: PlanRequest, states: State[]): Finished[] {
+function finish(request: PlanRequest, states: State[], rules: EffectiveRules): Finished[] {
   const out: Finished[] = []
   const seen = new Set<string>()
   for (const state of states) {
@@ -370,6 +423,7 @@ function finish(request: PlanRequest, states: State[]): Finished[] {
     seen.add(state.signature)
     const report = evaluateBuild(state.build, request.headroomPercent)
     if (report.status !== 'compatible' && report.status !== 'warning') continue
+    if (!meetsRules(resolveParts(state.build), rules)) continue
     out.push({ state, report, adjusted: state.score - WARNING_PENALTY * state.warnings })
   }
   return out
@@ -415,6 +469,31 @@ function reasonsFor(
       params: { watts: parts.psu.wattage, estimate: report.power.totalW },
     })
   }
+  const req = { ...DEFAULT_REQUIREMENTS, ...request.requirements }
+  if (req.cpuVendor !== 'any' && parts.cpu) {
+    reasons.push({
+      key: parts.cpu.vendor === req.cpuVendor ? 'plan.reason.cpuVendorMet' : 'plan.reason.cpuVendorMiss',
+      params: { vendor: req.cpuVendor.toUpperCase() },
+    })
+  }
+  if (req.gpuVendor !== 'any' && parts.gpu) {
+    reasons.push({
+      key: parts.gpu.vendor === req.gpuVendor ? 'plan.reason.gpuVendorMet' : 'plan.reason.gpuVendorMiss',
+      params: { vendor: req.gpuVendor === 'nvidia' ? 'NVIDIA' : req.gpuVendor.toUpperCase() },
+    })
+  }
+  if (profile.style.lowPower || req.efficiency === 'high') {
+    reasons.push({ key: 'plan.reason.lowPower', params: { watts: report.power.totalW } })
+  }
+  if ((profile.style.quiet || req.noise === 'quiet') && parts.cooler) {
+    reasons.push({ key: 'plan.reason.quiet', params: { cooler: parts.cooler.name } })
+  }
+  if (profile.style.driveBays && parts.case) {
+    reasons.push({
+      key: 'plan.reason.bays',
+      params: { bays: parts.case.bays35 + parts.case.bays25, case: parts.case.name },
+    })
+  }
   reasons.push({
     key: 'plan.reason.remaining',
     params: { usd: Math.round(remainingUsd * 100) / 100 },
@@ -434,12 +513,29 @@ function toOption(
     ...(request.now !== undefined ? { now: request.now } : {}),
   })
   const remainingUsd = Math.round((request.budgetUsd - prices.totalUsd) * 100) / 100
+  const resolved = resolveParts(state.build)
+  // The shown figure is the pure specification fit; preference points only influence the ranking.
+  const fit = fitScore(resolved, USE_CASE_PROFILES[request.useCase]).total
+  const installed = [
+    resolved.case,
+    resolved.motherboard,
+    resolved.cpu,
+    resolved.cooler,
+    resolved.gpu,
+    ...resolved.rams,
+    ...resolved.storages,
+    resolved.psu,
+  ].filter((item): item is NonNullable<typeof item> => item !== undefined)
   return {
     kinds,
     build: state.build,
     totalUsd: prices.totalUsd,
     remainingUsd,
-    score: Math.round(state.score * 10) / 10,
+    score: Math.round(fit * 10) / 10,
+    unverifiedParts: installed.filter((item) => item.verification !== 'verified').length,
+    partCount: installed.length,
+    notCheckedCount: report.notChecked.length,
+    fitPer100Usd: prices.totalUsd > 0 ? Math.round((fit / prices.totalUsd) * 1000) / 10 : null,
     reportStatus: report.status,
     warningCount: state.warnings,
     outdatedCount: prices.outdatedCount,
@@ -464,6 +560,7 @@ export function planBuilds(request: PlanRequest): Plan {
   const locked = lockedKeysOf(request)
   const start = startingBuild(request, locked)
   const planner = new Planner(request, start, locked)
+  const rules = planner.hardRules()
   const diagnostics = emptyDiagnostics(planner)
 
   const lockedReport = evaluateBuild(start, request.headroomPercent)
@@ -481,14 +578,14 @@ export function planBuilds(request: PlanRequest): Plan {
   const pool = new Map<string, Finished>()
   for (const lambda of LAMBDAS) {
     const { states } = planner.search(request.budgetUsd, lambda, BEAM_WIDTH)
-    for (const entry of finish(request, states)) pool.set(entry.state.signature, entry)
+    for (const entry of finish(request, states, rules)) pool.set(entry.state.signature, entry)
   }
   const finals = [...pool.values()]
 
   if (finals.length === 0) {
     // Work out whether more money would help: search again with no budget limit.
     const open = planner.search(Number.POSITIVE_INFINITY, 2.5, 60)
-    const openFinals = finish(request, open.states)
+    const openFinals = finish(request, open.states, rules)
     if (openFinals.length > 0) {
       diagnostics.minimumBudgetUsd = Math.min(...openFinals.map((f) => f.state.costUsd))
       return { status: 'budget-too-low', options: [], diagnostics }

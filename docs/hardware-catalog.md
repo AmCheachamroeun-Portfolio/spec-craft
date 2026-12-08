@@ -27,6 +27,12 @@ JSON files in `src/features/catalog/data/`, one per category, each `{ "schemaVer
 - Prices are labelled; see [pricing.md](pricing.md).
 - Case fan-zone geometry (span, inset, offsets) and drive-bay layout drive the 3D scene; they are representative of the case class, not CAD data.
 
+## Verification status and custom parts
+
+Each part has `verification` (`verified`, `partial`, `unverified`), `modelNumber`, `specSource` (an https link), `lastVerified` (a date) and `custom`. Cross-checks in `catalog.ts` reject `verified` or `partial` entries that lack the recorded source, date or model number. Do not set a part to verified unless you compared it with the manufacturer's page; leave it `unverified` otherwise. Power supplies may carry `lengthMm` and cases `maxPsuLengthMm`; the power supply length rule only runs when both exist.
+
+Custom parts (`custom-` ids, up to 60) are validated with the same schemas, forced to `unverified` with no source, and stored in the browser (`STORAGE_KEYS.customParts`). `listItems` returns curated parts only; `listAllItems` adds custom ones for the Explorer, picker and compare page.
+
 ## Adding a part
 
 1. Add an object to the right JSON file following a neighbouring entry. Use a kebab-case id.

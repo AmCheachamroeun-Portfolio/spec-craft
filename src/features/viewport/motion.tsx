@@ -51,6 +51,9 @@ interface PartProps {
   /** Offset the part travels from when it is installed or removed. */
   enter?: Vec3
   present?: boolean
+  /** Offset used while assembly mode holds the board beside the case (same frame as `position`). */
+  outside?: Vec3
+  isOutside?: boolean
   /** Parts outside the build (staged on the tray) cannot be exploded. */
   selectable?: boolean
   children: ReactNode
@@ -69,11 +72,14 @@ export function Part({
   explode = ZERO,
   enter = ZERO,
   present = true,
+  outside = ZERO,
+  isOutside = false,
   selectable = true,
   children,
 }: PartProps) {
   const group = useRef<Group>(null)
   const presence = useRef(0)
+  const away = useRef(isOutside ? 1 : 0)
   const explodeRef = useExplode()
   const pos = useMemo(() => position, [position])
 
@@ -86,11 +92,16 @@ export function Part({
     if (Math.abs(presence.current - target) < 0.002) presence.current = target
     else invalidate()
     const e = explodeRef.current
-    const away = 1 - presence.current
+    const gone = 1 - presence.current
+    const outTarget = isOutside ? 1 : 0
+    away.current = MathUtils.damp(away.current, outTarget, speed * 0.7, dt)
+    if (Math.abs(away.current - outTarget) < 0.002) away.current = outTarget
+    else invalidate()
+    const o = away.current
     g.position.set(
-      pos[0] + explode[0] * e + enter[0] * away,
-      pos[1] + explode[1] * e + enter[1] * away,
-      pos[2] + explode[2] * e + enter[2] * away,
+      pos[0] + explode[0] * e + enter[0] * gone + outside[0] * o,
+      pos[1] + explode[1] * e + enter[1] * gone + outside[1] * o,
+      pos[2] + explode[2] * e + enter[2] * gone + outside[2] * o,
     )
     g.visible = presence.current > 0.003 || present
     const s = 0.94 + 0.06 * presence.current

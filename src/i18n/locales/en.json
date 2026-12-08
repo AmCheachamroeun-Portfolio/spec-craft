@@ -20,7 +20,9 @@
   },
   "common": {
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "states": {
     "loading": "Loading…"
@@ -125,7 +127,16 @@
     "resetCamera": "Reset camera",
     "screenshot": "Save screenshot",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "assemblyStart": "Start assembly guide",
+    "assemblyStop": "End assembly guide",
+    "autoRotate": "Auto-rotate",
+    "spinFans": "Spin fans",
+    "clearanceView": "Clearance view",
+    "isolate": "Isolate selected part",
+    "isolateOff": "Show all parts",
+    "hidePart": "Hide selected part",
+    "showAll": "Show {{count}} hidden part(s)"
   },
   "layout": {
     "parts": "Parts",
@@ -180,7 +191,9 @@
     "sortName": "Name",
     "onlyCompatible": "Only compatible with my build",
     "results": "{{count}} results",
-    "empty": "No parts match these filters."
+    "empty": "No parts match these filters.",
+    "sortSpecDesc": "{{spec}}: high to low",
+    "sortSpecAsc": "{{spec}}: low to high"
   },
   "info": {
     "title": "Build details",
@@ -188,7 +201,8 @@
     "tab": {
       "summary": "Summary",
       "part": "Part",
-      "look": "Look"
+      "look": "Look",
+      "assemble": "Assemble"
     }
   },
   "summary": {
@@ -294,7 +308,33 @@
     "budgetPlaceholder": "Show presets within a budget",
     "budgetNote": "Presets within your budget come first. Prices are reference estimates, not live market prices.",
     "budgetNone": "No preset fits this budget at reference prices. The cheapest are listed first.",
-    "withinBudget": "Within your budget"
+    "withinBudget": "Within your budget",
+    "favorite": "Mark as favorite",
+    "unfavorite": "Remove from favorites",
+    "category": "Category",
+    "noCategory": "No category",
+    "allCategories": "All categories",
+    "categories": {
+      "gaming": "Gaming",
+      "work": "Work and office",
+      "creative": "Creative",
+      "server": "Server and storage",
+      "budget": "Budget",
+      "other": "Other"
+    },
+    "notes": "Notes",
+    "notesFilled": "Notes (has text)",
+    "notesPlaceholder": "Why you chose these parts, what to check before buying…",
+    "lastOpened": "Last opened {{date}}",
+    "search": "Search builds",
+    "sort": "Sort by",
+    "sorts": {
+      "updated": "Recently changed",
+      "opened": "Recently opened",
+      "name": "Name"
+    },
+    "favoritesOnly": "Favorites",
+    "noMatches": "No saved builds match these filters."
   },
   "export": {
     "title": "Export",
@@ -310,7 +350,9 @@
     "copied": "Copied to clipboard",
     "copyFailed": "Could not copy. Your browser blocked clipboard access.",
     "linkCopied": "Share link copied",
-    "shareTooLarge": "This build is too large for a share link. Export a JSON file instead."
+    "shareTooLarge": "This build is too large for a share link. Export a JSON file instead.",
+    "printShopping": "Printable shopping list",
+    "printChecklist": "Printable assembly checklist"
   },
   "import": {
     "shared": "Shared build loaded",
@@ -430,8 +472,11 @@
       "psuDimensions": "The power supply's length against the case is not checked. The catalog has no verified supply dimensions.",
       "psuCables": "The number of power cables the supply provides (graphics-card and drive connectors) is not checked.",
       "storageLanes": "Shared lanes are not checked: on some boards, using certain M.2 slots disables SATA ports or PCIe slots.",
-      "memorySupportList": "The board maker's tested-memory list is not checked. Memory type, slots and capacity are."
-    }
+      "memorySupportList": "The board maker's tested-memory list is not checked. Memory type, slots and capacity are.",
+      "radiatorGpu": "A radiator at the front can reduce the room for a long graphics card. Check the case maker's limit with a front radiator."
+    },
+    "psuTooLong": "{{psu}} is {{length}} mm long, but {{case}} fits power supplies up to {{max}} mm.",
+    "psuLengthTight": "{{psu}} ({{length}} mm) leaves only {{margin}} mm in {{case}} (limit {{max}} mm). Cables need extra room."
   },
   "spec": {
     "socket": "Socket",
@@ -491,7 +536,16 @@
     "thickness": "Thickness",
     "maxRpm": "Max speed",
     "power": "Power",
-    "accessoryType": "Type"
+    "accessoryType": "Type",
+    "vendor": "Vendor",
+    "volume": "Volume",
+    "psuLength": "Length",
+    "maxPsuLength": "Max PSU length",
+    "width": "Width",
+    "depth": "Depth",
+    "memorySlots": "Memory slots",
+    "bays35": "3.5″ bays",
+    "bays25": "2.5″ bays"
   },
   "explorer": {
     "categories": "Part categories",
@@ -503,7 +557,22 @@
     "added": "{{name}} added to your build",
     "openBuilder": "Open builder",
     "pickOne": "Select a part to see its 3D model, specifications and how it fits your build.",
-    "previewLabel": "3D preview of {{name}}"
+    "previewLabel": "3D preview of {{name}}",
+    "filters": "Filters",
+    "any": "Any",
+    "atLeast": "{{spec}} at least",
+    "atMost": "{{spec}} at most",
+    "priceMin": "Minimum price",
+    "priceMax": "Maximum price",
+    "onlyFavorites": "Favorites only",
+    "onlyVerified": "Verified specifications only",
+    "clearFilters": "Clear filters",
+    "recent": "Recently viewed",
+    "clearRecent": "Clear",
+    "favorite": "Add {{name}} to favorites",
+    "unfavorite": "Remove {{name}} from favorites",
+    "addFavorite": "Favorite",
+    "favorited": "Favorited"
   },
   "compare": {
     "intro": "Put parts or whole builds side by side. Rows that differ are highlighted.",
@@ -815,10 +884,22 @@
     "intro": "Choose what the PC is for. SpecCraft searches the catalog for compatible builds inside your budget. Fit scores compare specifications with simple targets. They are not performance figures.",
     "useCase": "Use case",
     "useCases": {
-      "gaming": "Gaming",
-      "office": "Office and study",
+      "office": "Office and productivity",
       "development": "Software development",
-      "content": "Content creation"
+      "general": "General-purpose PC",
+      "budget-gaming": "Budget gaming",
+      "gaming-1080p": "1080p gaming",
+      "gaming-1440p": "1440p gaming",
+      "gaming-4k": "4K gaming",
+      "streaming": "Streaming",
+      "video-editing": "Video editing",
+      "graphic-design": "Graphic design",
+      "rendering-3d": "3D modeling and rendering",
+      "ai-ml": "AI and machine learning workstation",
+      "compact": "Compact PC",
+      "quiet": "Quiet workstation",
+      "efficient": "Energy-efficient PC",
+      "home-server": "Home server"
     },
     "needBudget": "Set a budget in the price section to plan builds.",
     "keep": "Keep these parts",
@@ -853,8 +934,71 @@
       "ram": "{{gb}} GB of memory (target: {{target}} GB).",
       "storage": "{{gb}} GB of storage (target: {{target}} GB).",
       "psu": "{{watts}} W power supply for an estimated {{estimate}} W peak load.",
-      "remaining": "{{amount}} left in the budget."
-    }
+      "remaining": "{{amount}} left in the budget.",
+      "cpuVendorMet": "Processor from your preferred maker ({{vendor}}).",
+      "cpuVendorMiss": "No {{vendor}} processor fit the budget and other needs together, so another maker was chosen.",
+      "gpuVendorMet": "Graphics card from your preferred maker ({{vendor}}).",
+      "gpuVendorMiss": "No {{vendor}} graphics card fit the budget and other needs together, so another maker was chosen.",
+      "lowPower": "Estimated peak load is {{watts}} W. Lower power draw is preferred here.",
+      "quiet": "{{cooler}} was chosen with low noise in mind. Larger coolers and lower-power cards usually need less fan speed. This is a rule of thumb, not a measurement.",
+      "bays": "{{case}} offers {{bays}} drive bays."
+    },
+    "hint": {
+      "general": "Balanced processor, memory and storage for everyday use.",
+      "office": "Memory and storage first. Built-in graphics are enough, and lower power draw is preferred.",
+      "development": "Many processor threads and 16 GB or more of memory for compilers, containers and virtual machines.",
+      "budget-gaming": "Needs a separate graphics card. Most of the spend goes to graphics, with at least 16 GB of memory.",
+      "gaming-1080p": "Graphics card first, a fast processor second, and at least 16 GB of memory.",
+      "gaming-1440p": "A graphics card with at least 8 GB of memory, a fast processor and 16 GB or more of memory.",
+      "gaming-4k": "The largest share goes to the graphics card (12 GB of memory or more), with 32 GB of system memory.",
+      "streaming": "Extra processor threads for playing and encoding at the same time, and 16 GB or more of memory.",
+      "video-editing": "Many cores, 32 GB or more of memory and large storage for footage.",
+      "graphic-design": "Plenty of memory for large files and layers, and a moderate graphics card.",
+      "rendering-3d": "The most cores and graphics memory the budget allows. Needs a separate graphics card and 32 GB or more of memory.",
+      "ai-ml": "Graphics memory first (12 GB or more), a separate graphics card and 32 GB or more of memory. Specifications only, with no training-speed claims.",
+      "compact": "Only small cases are offered. Parts are chosen to fit and stay cooler in a small space.",
+      "quiet": "Prefers larger coolers and lower-power graphics cards, which usually need less fan speed.",
+      "efficient": "Prefers a lower estimated power draw and does not pay for more than the use needs.",
+      "home-server": "Storage capacity and drive bays first, low power draw. Built-in graphics are fine."
+    },
+    "req": {
+      "title": "Requirements and preferences",
+      "intro": "Memory, storage and case size are strict: a build that misses them is never offered. The rest are preferences that nudge the choice.",
+      "ram": "Memory needed (GB)",
+      "storage": "Storage needed (GB)",
+      "cpuVendor": "Processor maker",
+      "gpuVendor": "Graphics card maker",
+      "caseSize": "Case size",
+      "cooling": "Cooling",
+      "rgb": "RGB lighting",
+      "noise": "Noise",
+      "efficiency": "Energy efficiency",
+      "upgrade": "Upgrade flexibility",
+      "any": "No preference",
+      "quiet": "Prefer quiet",
+      "high": "Prefer high",
+      "size": {
+        "any": "Any size",
+        "compact": "Compact (under 36 L)",
+        "mid": "Mid-size (36 to 50 L)",
+        "full": "Full tower (over 50 L)"
+      },
+      "coolingOption": {
+        "any": "No preference",
+        "air": "Air cooler",
+        "aio": "Liquid cooler (AIO)"
+      },
+      "rgbOption": {
+        "any": "No preference",
+        "prefer": "Prefer RGB parts",
+        "avoid": "Avoid RGB parts"
+      },
+      "note": "Preferences are rules of thumb on published specifications. They are not measurements of noise, heat or speed."
+    },
+    "unverified": "{{count}} of {{total}} parts have specifications that are not yet verified against a manufacturer source.",
+    "notChecked": "{{count}} compatibility check(s) could not be made for this build. See the Summary tab for details.",
+    "value": "Specification fit per 100 USD: {{value}}",
+    "compare": "Compare with your current build"
   },
   "upgradePath": {
     "title": "Upgrade path",
@@ -875,7 +1019,8 @@
     "skipped": "{{count}} swap(s) were skipped because a price was unknown.",
     "apply": "Apply all steps",
     "applied": "Upgrades applied. Undo restores the previous build.",
-    "note": "Steps compare specifications only. SpecCraft does not predict performance."
+    "note": "Steps compare specifications only. SpecCraft does not predict performance.",
+    "compare": "Compare with your current build"
   },
   "clearance": {
     "title": "Clearances",
@@ -894,7 +1039,10 @@
     "units": {
       "mm": "mm",
       "slots": "slots"
-    }
+    },
+    "hudTitle": "Clearance view",
+    "hudSelect": "Select a graphics card or air cooler to compare its size with the case.",
+    "hudNone": "No size limits are checked for this part."
   },
   "cables": {
     "title": "Connections to make",
@@ -909,5 +1057,294 @@
       "aio-pump": "{{cooler}}: pump cable to the pump or CPU header, and radiator fans to fan headers.",
       "case-fans": "{{count}} case fan(s): connect each to a fan header on the board."
     }
+  },
+  "verify": {
+    "title": "Specification source",
+    "status": {
+      "verified": "Verified with the manufacturer",
+      "partial": "Partly verified",
+      "unverified": "Not verified"
+    },
+    "model": "Model number",
+    "notRecorded": "Not recorded",
+    "checked": "Last checked",
+    "note": {
+      "verified": "Every listed specification was checked against the source above on the date shown.",
+      "partial": "Some specifications were checked against the source above. The others are still unverified.",
+      "unverified": "These values have not been checked against a manufacturer page. Treat them as approximate and confirm before buying."
+    },
+    "customNote": "Entered by you. Stored in this browser only and never marked as verified."
+  },
+  "custom": {
+    "tag": "Custom",
+    "add": "Custom part",
+    "title": "Add a custom part",
+    "editTitle": "Edit custom part",
+    "intro": "Start from a catalog part, then change its name, price and measurements. Custom parts stay on this device, are never recommended automatically and are always marked unverified.",
+    "template": "Start from",
+    "templateHint": "Copies every field you do not change, including the representative 3D shape.",
+    "name": "Name",
+    "manufacturer": "Manufacturer",
+    "description": "Short description",
+    "priceUsd": "Price (USD)",
+    "defaultDescription": "Custom part entered by you.",
+    "priceSource": "Entered by you",
+    "copiedNote": "Lists and layout fields, such as supported sockets or fan positions, are copied from the part you started from.",
+    "invalid": "This part could not be saved",
+    "saved": "{{name}} saved as a custom part",
+    "deleted": "{{name}} deleted",
+    "duplicate": "Copy as custom part",
+    "edit": "Edit"
+  },
+  "diff": {
+    "current": "Current",
+    "planned": "Planned",
+    "upgraded": "Upgraded",
+    "same": "No change",
+    "parts": "Parts before and after",
+    "part": "Part",
+    "changed": "changed",
+    "measure": "Measures",
+    "metric": {
+      "cost": "Total cost",
+      "power": "Estimated peak power",
+      "psuWatts": "Power supply",
+      "ramGB": "Memory",
+      "storageGB": "Storage",
+      "gpuMemoryGB": "Graphics memory",
+      "cpuThreads": "Processor threads",
+      "cpuCores": "Processor cores"
+    },
+    "note": "Compares published specifications, prices and estimated power. It does not predict frame rates, benchmark scores or bottlenecks."
+  },
+  "assembly": {
+    "title": "Assembly guide",
+    "intro": "Walk through the build in 12 steps. Parts appear in the 3D view in the order you would normally install them. The guide adapts to the parts you picked, and it never changes your build.",
+    "modelNote": "The 3D shapes are representative models. They show how parts fit together, not the exact look of each product.",
+    "start": "Start assembly guide",
+    "progress": "Step {{current}} of {{total}}",
+    "progressLabel": "Assembly progress",
+    "notNeeded": "Nothing in this build needs this step. You can skip ahead.",
+    "mistakeLabel": "Common mistake:",
+    "disclaimer": "General guidance. Your parts' manuals have the exact screw sizes, connector positions and steps.",
+    "previous": "Back",
+    "next": "Next",
+    "exit": "End guide",
+    "allSteps": "All steps",
+    "step": {
+      "prepare": {
+        "title": "Prepare the workspace",
+        "body": "Clear a flat, well-lit surface. Take the case apart far enough to reach the inside, and lay out the parts and a screwdriver. Touch bare metal on the case before handling parts to discharge static electricity.",
+        "mistake": "Building in a hurry on a carpet, or leaving the manuals in their boxes."
+      },
+      "cpu": {
+        "title": "Install the processor",
+        "body": "With the motherboard still outside the case, lift the socket's retention arm, line up the small triangle on the processor with the marker on the socket, lower it without pressure, then close the arm.",
+        "mistake": "Forcing the processor in, or touching the contact pins or pads."
+      },
+      "memory": {
+        "title": "Install the memory",
+        "body": "Open the clips on the memory slots, line up the notch on the module with the slot, and press down evenly until both clips click.",
+        "mistake": "Not pressing hard enough, so a module is only half seated and the PC does not start."
+      },
+      "m2": {
+        "title": "Install M.2 storage",
+        "body": "Remove the slot's heatsink cover if there is one, peel the film off any thermal pad, slide the drive in at an angle, press it flat and fix it with the small screw.",
+        "mistake": "Forgetting the screw or leaving the plastic film on the thermal pad."
+      },
+      "airCooler": {
+        "title": "Install the air cooler",
+        "body": "Fit the mounting bracket for your socket, add a small amount of thermal paste if the cooler does not come with it applied, and tighten the cooler in small steps, working in a cross pattern.",
+        "mistake": "Leaving the protective plastic film on the cooler base."
+      },
+      "psu": {
+        "title": "Install the power supply",
+        "body": "Slide the power supply into its place at the bottom of the case and fasten it with four screws. Face the fan toward a vent if the case has one.",
+        "mistake": "Fastening it the wrong way round so the cables do not reach, or leaving out a screw."
+      },
+      "board": {
+        "title": "Install the motherboard",
+        "body": "Check that the standoffs in the case match the board size, then lower the motherboard with everything already on it into the case and fasten it with screws.",
+        "mistake": "Leaving a standoff in a position the board does not use, or forgetting the rear port cover if your case or board needs one."
+      },
+      "gpu": {
+        "title": "Install the graphics card and add-in cards",
+        "body": "Remove the matching slot covers on the back of the case. Press the card firmly into the top long slot until the latch clicks, then fasten it to the case.",
+        "mistake": "Not seating the card or its power cable fully."
+      },
+      "drives": {
+        "title": "Install 2.5 inch and 3.5 inch drives",
+        "body": "Fix each drive in its tray or bracket, then connect one data cable and one power cable to each drive.",
+        "mistake": "Connecting the data cable but forgetting the power cable."
+      },
+      "liquidFans": {
+        "title": "Install the radiator and case fans",
+        "body": "Mount the radiator with its fans at the front or top, then fit the pump head to the processor. Fit the case fans in the positions you chose. Front fans normally bring air in. Rear and top fans normally push air out.",
+        "mistake": "Fitting a fan the wrong way round. The frame shows the airflow direction."
+      },
+      "cables": {
+        "title": "Connect the cables",
+        "body": "Connect power and fan cables according to the list below. Select a row to see the part it connects to.",
+        "mistake": "Leaving a power connector half inserted."
+      },
+      "finish": {
+        "title": "Tidy up, close the case and first start",
+        "body": "Tie loose cables out of the fan paths, fit the side panel, then connect the monitor to the graphics card, not to the motherboard, if you have a graphics card.",
+        "mistake": "Plugging the monitor into the motherboard while a graphics card is installed."
+      }
+    },
+    "note": {
+      "boardFormFactor": "Your motherboard is {{formFactor}}.",
+      "caseName": "Case: {{name}}.",
+      "cpuSocket": "{{cpu}} uses the {{socket}} socket.",
+      "cpuPinsOnChip": "On {{socket}} the contact pins are on the processor, so handle it by the edges.",
+      "cpuPinsOnBoard": "On {{socket}} the contact pins are in the motherboard socket. Do not touch them, and never lift the processor out once the retention arm is closed.",
+      "memoryKit": "{{modules}} {{type}} module(s) to install.",
+      "memoryOrder": "With fewer modules than slots, motherboard makers usually advise slot number(s) {{first}} counting from the processor. Check your motherboard manual.",
+      "memoryTooMany": "This build has {{modules}} modules but the motherboard has {{slots}} slots.",
+      "m2Count": "{{count}} M.2 drive(s) to install.",
+      "m2TooMany": "This build has {{count}} M.2 drives but the motherboard lists {{slots}} M.2 slot(s).",
+      "airCoolerName": "Installing {{cooler}}.",
+      "psuForm": "{{form}} power supply, {{watts}} W.",
+      "psuModular": "This power supply is {{modular}} modular. Connect only the cables you need.",
+      "standoffs": "Use the standoffs for a {{formFactor}} board.",
+      "gpuConnectors": "{{gpu}} power connectors listed in the catalog: {{connectors}}.",
+      "gpuAdapter": "{{gpu}} lists a 12-pin or 16-pin connector but this power supply is not listed with a native cable. Check which cable or adapter comes with the card or supply.",
+      "accessories": "{{count}} add-in card(s) go into the lower long slots.",
+      "bayDrives": "{{count}} drive(s) with SATA cables.",
+      "radiator": "Radiator size {{size}} mm, position {{zone}}.",
+      "fanDirections": "{{count}} case fan(s). Check the direction of each one.",
+      "cableCount": "{{count}} connection(s) to make.",
+      "firstBoot": "At first start, open the firmware setup and check that the processor and memory are detected."
+    }
+  },
+  "print": {
+    "back": "Back to builder",
+    "print": "Print",
+    "generated": "Prepared {{date}}",
+    "title": {
+      "shopping": "Shopping list: {{name}}",
+      "checklist": "Assembly checklist: {{name}}"
+    },
+    "empty": "This build has no parts yet.",
+    "bought": "Bought",
+    "part": "Part",
+    "category": "Category",
+    "price": "Price",
+    "total": "Estimated total",
+    "priceKind": {
+      "user": "Your price",
+      "collected": "Collected price",
+      "reference": "Illustrative estimate",
+      "unknown": "No price"
+    },
+    "priceNote": "Prices come from your entries, collected data or illustrative estimates. They are not live retailer prices. Check with retailers before buying.",
+    "skip": "nothing in this build"
+  },
+  "glossary": {
+    "title": "Glossary",
+    "summary": "Plain-language meanings of the terms on a spec sheet.",
+    "intro": "Short explanations of terms you meet when choosing PC parts.",
+    "search": "Search terms",
+    "none": "No terms match your search.",
+    "open": "Open the full glossary",
+    "hintsTitle": "Terms for this part",
+    "hintsSummary": "Explain {{count}} terms",
+    "terms": {
+      "socket": {
+        "name": "Socket",
+        "def": "The connector on the motherboard that holds the processor. A processor only fits a motherboard with the same socket."
+      },
+      "chipset": {
+        "name": "Chipset",
+        "def": "A group of controllers on the motherboard. It decides features such as how many fast drives and USB ports the board offers, and which processor generations it accepts."
+      },
+      "formFactor": {
+        "name": "Form factor",
+        "def": "The standard size of a board, case or power supply, such as ATX, Micro-ATX, Mini-ITX or SFX. A smaller board fits in a larger case, but a larger board does not fit in a smaller case."
+      },
+      "tdp": {
+        "name": "TDP (thermal design power)",
+        "def": "A manufacturer rating, in watts, of how much heat the cooler is meant to handle. It is not the exact power the part draws, and the real draw can be higher under heavy load."
+      },
+      "ddr": {
+        "name": "DDR4 and DDR5",
+        "def": "Generations of memory. They are not interchangeable: a motherboard accepts only one of them, and the memory kit must match."
+      },
+      "memoryProfile": {
+        "name": "XMP and EXPO",
+        "def": "Settings stored on a memory kit that let the motherboard run it faster than the default speed once you switch them on in the firmware setup. Whether the faster speed is stable depends on the board and processor."
+      },
+      "nvme": {
+        "name": "NVMe",
+        "def": "A fast way for a drive to talk to the processor over PCIe. Most M.2 solid-state drives use it."
+      },
+      "sata": {
+        "name": "SATA",
+        "def": "An older drive connection used by 2.5 inch solid-state drives and hard drives. It is slower than NVMe and needs a data cable and a power cable."
+      },
+      "m2": {
+        "name": "M.2",
+        "def": "A small stick-shaped drive format that plugs straight into the motherboard. Some M.2 slots take only NVMe or only SATA drives, so check the board's manual."
+      },
+      "pcie": {
+        "name": "PCIe",
+        "def": "The connection for graphics cards and add-in cards. Generations 3, 4 and 5 are progressively faster. A card also works in a slot of another generation, at the slower of the two speeds."
+      },
+      "vram": {
+        "name": "Video memory (VRAM)",
+        "def": "Memory on the graphics card itself. It is separate from the memory in the computer, and it holds textures and other graphics data."
+      },
+      "igpu": {
+        "name": "Integrated graphics",
+        "def": "A basic graphics unit inside some processors. It is enough for desktop use without a graphics card, but not every processor has one."
+      },
+      "psuRating": {
+        "name": "80 Plus rating",
+        "def": "Shows how efficiently a power supply turns wall power into the power the PC uses. It does not tell you how many watts the supply can deliver."
+      },
+      "modular": {
+        "name": "Modular cables",
+        "def": "On a fully modular power supply every cable detaches, so you fit only the ones you need. Semi-modular supplies keep the main cables fixed. Non-modular supplies have all cables attached."
+      },
+      "highPowerConnector": {
+        "name": "12-pin and 16-pin connector",
+        "def": "A single power connector used by some graphics cards, also called 12VHPWR or 12V-2x6. It must be pushed in fully, and some power supplies need an adapter to provide it."
+      },
+      "aio": {
+        "name": "AIO liquid cooler",
+        "def": "All-in-one liquid cooler. A pump block sits on the processor and tubes carry the heat to a radiator with fans, which is mounted in the case."
+      },
+      "radiator": {
+        "name": "Radiator size",
+        "def": "The size of a liquid cooler's radiator, such as 240 or 360 mm, follows the number of fans it carries. The case must have a place for that size."
+      },
+      "airflow": {
+        "name": "Airflow",
+        "def": "How air moves through the case. Intake fans bring cool air in, usually at the front, and exhaust fans push warm air out, usually at the rear and top."
+      },
+      "thermalPaste": {
+        "name": "Thermal paste",
+        "def": "A thin layer between the processor and the cooler that fills tiny gaps so heat passes across. Many coolers come with it already applied."
+      },
+      "bios": {
+        "name": "BIOS and firmware",
+        "def": "The small program built into the motherboard that starts the PC. Some boards need a firmware update before they can start a newer processor."
+      },
+      "standoff": {
+        "name": "Standoff",
+        "def": "A small post that lifts the motherboard off the case tray so its underside does not touch the metal. The positions must match the board size."
+      },
+      "clearance": {
+        "name": "Clearance",
+        "def": "The free space a part has. For example, a graphics card must be no longer than the case allows, and a tower cooler must be no taller than the side panel allows."
+      }
+    }
+  },
+  "replace": {
+    "title": "Replacement options",
+    "swap": "Swap",
+    "warnings": "{{count}} new warning(s)",
+    "note": "Parts the compatibility engine accepts in this build, listed by price closeness. Not ranked by speed."
   }
 }

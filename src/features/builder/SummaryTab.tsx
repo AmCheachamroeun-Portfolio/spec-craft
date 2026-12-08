@@ -2,6 +2,7 @@ import { Check, ChevronDown, Download, Link2, Save } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import { suggestReplacements } from '@/features/compat/candidates'
 import type { Issue } from '@/features/compat/engine'
@@ -266,6 +267,7 @@ function Actions() {
   const { t } = useTranslation()
   const { build } = useAnalysis()
   const actions = useExportActions()
+  const navigate = useNavigate()
   const [saved, setSaved] = useState(false)
 
   const save = () => {
@@ -301,6 +303,9 @@ function Actions() {
             <DropdownMenu.Item className={item} onSelect={actions.csv}>{t('export.csv')}</DropdownMenu.Item>
             <DropdownMenu.Item className={item} onSelect={actions.image}>{t('export.image')}</DropdownMenu.Item>
             <DropdownMenu.Item className={item} onSelect={() => void actions.copy()}>{t('export.copy')}</DropdownMenu.Item>
+            <DropdownMenu.Separator className="my-1 h-px bg-line" />
+            <DropdownMenu.Item className={item} onSelect={() => navigate('/print/shopping')}>{t('export.printShopping')}</DropdownMenu.Item>
+            <DropdownMenu.Item className={item} onSelect={() => navigate('/print/checklist')}>{t('export.printChecklist')}</DropdownMenu.Item>
             <DropdownMenu.Separator className="my-1 h-px bg-line" />
             <DropdownMenu.Item className={item} onSelect={() => void actions.share()}>
               <Link2 size={14} />

@@ -78,6 +78,7 @@ export function specRows(item: CatalogItem): SpecRow[] {
         { key: 'efficiency', value: item.efficiency },
         { key: 'modular', value: item.modular },
         { key: 'native16Pin', value: item.native16Pin ? 'yes' : 'no' },
+        ...(item.lengthMm ? [{ key: 'psuLength', value: `${n(item.lengthMm)} mm` }] : []),
       ]
     case 'case':
       return [
@@ -86,6 +87,7 @@ export function specRows(item: CatalogItem): SpecRow[] {
         { key: 'dimensions', value: `${n(item.widthMm)} × ${n(item.heightMm)} × ${n(item.depthMm)} mm` },
         { key: 'maxGpuLength', value: `${n(item.maxGpuLengthMm)} mm` },
         { key: 'maxCoolerHeight', value: `${n(item.maxCoolerHeightMm)} mm` },
+        ...(item.maxPsuLengthMm ? [{ key: 'maxPsuLength', value: `${n(item.maxPsuLengthMm)} mm` }] : []),
         { key: 'expansionSlots', value: String(item.expansionSlots) },
         { key: 'bays', value: `${item.bays35} × 3.5″ · ${item.bays25} × 2.5″` },
       ]

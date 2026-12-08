@@ -5,7 +5,7 @@
 ## Schedule and safety
 
 - Every day at 19:00 UTC, which is 02:00 in Cambodia (UTC+7, no daylight saving). GitHub can start scheduled runs a few minutes late. Also runnable by hand with **Run workflow**, which has a `dry_run` option.
-- GitHub-hosted `ubuntu-latest`, 20-minute timeout.
+- GitHub-hosted `ubuntu-latest`, 30-minute timeout.
 - `concurrency: update-prices` with no cancellation, so runs never overlap and a running one is not cut off halfway.
 - Workflow-level `permissions: {}`; only the one job gets `contents: write`. No secrets are used today.
 - Actions are pinned to major versions. The commit step stages only `prices.json` and fails if any other file changed.

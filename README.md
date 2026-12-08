@@ -31,7 +31,7 @@ Requires Node 22.18+ and pnpm 10+ (the price scripts run TypeScript directly).
 
 Build and compare: 3D builder, compatibility engine, price and budget tracking, power estimate, presets, saved builds, comparison, JSON/CSV/PDF/image export, share links, English and Khmer, light and dark themes.
 
-Added since: collected-price display with freshness and availability, a deterministic build planner and upgrade path, a "Not checked" list, clearances and a connections guide, and security headers. Earlier: undo and redo, a step-by-step build checklist, deterministic upgrade ideas, and budget-aware preset ranking. See [docs/features.md](docs/features.md).
+Added since: collected-price display with freshness and availability, a deterministic build planner and upgrade path, a "Not checked" list, clearances and a connections guide, and security headers. Earlier: undo and redo, a step-by-step build checklist, deterministic upgrade ideas, and budget-aware preset ranking. Latest round: catalog verification status and custom parts, Explorer filters, favorites, recent parts and part comparison; 16 planner profiles with requirements, locking, replacement options and before/after build diffs; a 12-step 3D assembly guide with clearance view, isolation and fan-spin controls; saved-build favorites, categories, notes and search; printable shopping list and assembly checklist; a 22-term glossary with per-part explanations. See [docs/features.md](docs/features.md).
 
 ## Documentation
 
@@ -45,6 +45,7 @@ Added since: collected-price display with freshness and availability, a determin
 - [Recommendation methodology](docs/recommendation-methodology.md)
 - [Power estimation](docs/power-estimation.md)
 - [3D model conventions](docs/3d-model-conventions.md)
+- [Assembly mode](docs/assembly-mode.md)
 - [Asset licensing](docs/asset-licensing.md)
 - [Testing](docs/testing.md)
 - [Known limitations](docs/known-limitations.md)

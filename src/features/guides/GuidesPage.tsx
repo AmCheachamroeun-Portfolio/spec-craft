@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { CATEGORY_ICON } from '@/features/builder/categories'
+import { Glossary } from './GlossaryPage'
 import { GUIDE_SECTIONS, GUIDES } from './guides'
 
 function Index() {
@@ -31,6 +32,18 @@ function Index() {
             </li>
           )
         })}
+        <li>
+          <Link
+            to="/guides/glossary"
+            className="flex h-full flex-col rounded-panel border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+          >
+            <span className="flex items-center gap-2 text-fg-subtle">
+              <BookOpen size={16} aria-hidden />
+            </span>
+            <span className="mt-3 text-[15px] font-semibold leading-snug">{t('glossary.title')}</span>
+            <span className="mt-1 text-[13px] text-fg-muted">{t('glossary.summary')}</span>
+          </Link>
+        </li>
       </ul>
     </div>
   )
@@ -96,5 +109,5 @@ function Article({ slug }: { slug: string }) {
 
 export default function GuidesPage() {
   const { slug } = useParams()
-  return <div className="h-full overflow-y-auto">{slug ? <Article slug={slug} /> : <Index />}</div>
+  return <div className="h-full overflow-y-auto">{slug === 'glossary' ? <Glossary /> : slug ? <Article slug={slug} /> : <Index />}</div>
 }

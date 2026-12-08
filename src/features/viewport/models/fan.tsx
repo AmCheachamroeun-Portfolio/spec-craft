@@ -26,8 +26,8 @@ const BLADE_PITCH = 0.5
 export function FanModel({ size, thickness = 25, rgb = false, target = 'fans', slot, blades = 9 }: FanProps) {
   const rotor = useRef<Group>(null)
   useFrame(({ invalidate }, dt) => {
-    const mode = useView.getState().mode
-    if ((mode === 'airflow' || mode === 'showcase') && rotor.current) {
+    const { mode, spinFans } = useView.getState()
+    if ((mode === 'airflow' || mode === 'showcase' || spinFans) && rotor.current) {
       rotor.current.rotation.z += dt * 7
       invalidate()
     }

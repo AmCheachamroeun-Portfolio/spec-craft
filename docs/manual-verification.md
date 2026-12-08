@@ -37,6 +37,16 @@ Run `pnpm build && pnpm preview` and test in Chrome, plus Safari or Firefox, and
 - [ ] Browser with WebGL disabled: a clear message instead of a blank page.
 - [ ] Switch tabs or sleep the device: the scene recovers.
 
+## New in this round (not yet looked at in a browser)
+
+- [ ] Assembly guide: Assemble tab, all 12 steps with a full build and with a build missing a processor or motherboard. Parts slide in at the right step; the board and its parts start beside the case and move in at step 7; the camera focuses each step's part; the last step closes the panel; ending the guide restores the earlier view.
+- [ ] Toolbar on the right of the 3D view: auto-rotate, fan spin, clearance view (select a graphics card and an air cooler), isolate and hide, "show hidden". Check it does not cover the mode bar or the clearance panel on a phone.
+- [ ] Explorer: filters, favorites, recently viewed, compare up to three, add a custom part, edit and delete it, reload (custom parts remain).
+- [ ] Planner: each of the 16 profiles, requirements form, locked parts, preference effects, "compare with your current build" table, upgrade path before/after.
+- [ ] Saved builds: favorite, category, notes (type, click away, reload), search, sort, favorites filter, last-opened line.
+- [ ] Printable shopping list and checklist: from Summary > Export, then the browser print preview (no header, footer or cut-off content; Khmer text prints).
+- [ ] Glossary page and the "Terms for this part" section in English and Khmer; Replacement options swap a part and can be undone.
+
 ## Layout and accessibility
 
 - [ ] Desktop, tablet and phone widths: no horizontal scroll, panels reachable, the viewport is large.

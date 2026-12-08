@@ -1,4 +1,4 @@
-import { Copy, Cpu, FilePlus2, Pencil, Trash2, Upload } from 'lucide-react'
+import { Copy, Cpu, FilePlus2, Pencil, Star, Trash2, Upload } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -12,11 +12,12 @@ import { matchPresetsToBudget } from '@/features/recommend/recommend'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm'
-import { TextInput } from '@/shared/ui/field'
+import { Select, TextInput } from '@/shared/ui/field'
 import { StatusLabel } from '@/shared/ui/status'
 import { notify } from '@/shared/ui/toast'
-import { useLibrary, type SavedBuild } from '@/stores/library'
+import { BUILD_CATEGORIES, MAX_NOTES_CHARS, useLibrary, type BuildCategory, type SavedBuild } from '@/stores/library'
 import { useSettings } from '@/stores/settings'
+import { BUILD_SORTS, DEFAULT_BUILD_FILTER, filterBuilds, type BuildFilter } from './filter'
 import { useOpenBuild } from './useOpenBuild'
 
 const MAX_COMPARE = 3
@@ -78,6 +79,8 @@ function SavedCard({
   const { t, i18n } = useTranslation()
   const rename = useLibrary((s) => s.rename)
   const duplicate = useLibrary((s) => s.duplicate)
+  const setMeta = useLibrary((s) => s.setMeta)
+  const [notesDraft, setNotesDraft] = useState(entry.notes ?? '')
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(entry.build.name)
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(entry.build.updatedAt))
@@ -115,6 +118,16 @@ function SavedCard({
             <p className="text-xs text-fg-subtle">{t('builds.updated', { date })}</p>
           </div>
         )}
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-pressed={Boolean(entry.favorite)}
+          aria-label={entry.favorite ? t('builds.unfavorite') : t('builds.favorite')}
+          title={entry.favorite ? t('builds.unfavorite') : t('builds.favorite')}
+          onClick={() => setMeta(entry.build.id, { favorite: !entry.favorite })}
+        >
+          <Star size={15} className={entry.favorite ? 'fill-current text-warn' : ''} />
+        </Button>
         <label className="flex shrink-0 items-center gap-1.5 text-xs text-fg-muted">
           <input
             type="checkbox"
@@ -127,6 +140,40 @@ function SavedCard({
         </label>
       </div>
       <Facts build={entry.build} />
+      <div className="mt-2">
+        <label className="sr-only" htmlFor={`category-${entry.build.id}`}>
+          {t('builds.category')}
+        </label>
+        <Select
+          id={`category-${entry.build.id}`}
+          value={entry.category ?? ''}
+          onChange={(e) => setMeta(entry.build.id, { category: (e.target.value || null) as BuildCategory | null })}
+        >
+          <option value="">{t('builds.noCategory')}</option>
+          {BUILD_CATEGORIES.map((id) => (
+            <option key={id} value={id}>
+              {t(`builds.categories.${id}`)}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <details className="mt-2 text-[13px]">
+        <summary className="cursor-pointer text-fg-muted hover:text-fg">{entry.notes ? t('builds.notesFilled') : t('builds.notes')}</summary>
+        <textarea
+          aria-label={t('builds.notes')}
+          className="mt-1.5 min-h-20 w-full rounded-control border border-line bg-surface-2 p-2 text-[13px]"
+          maxLength={MAX_NOTES_CHARS}
+          placeholder={t('builds.notesPlaceholder')}
+          value={notesDraft}
+          onChange={(e) => setNotesDraft(e.target.value)}
+          onBlur={() => notesDraft !== (entry.notes ?? '') && setMeta(entry.build.id, { notes: notesDraft })}
+        />
+      </details>
+      {entry.lastOpenedAt ? (
+        <p className="mt-1.5 text-xs text-fg-subtle">
+          {t('builds.lastOpened', { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(entry.lastOpenedAt)) })}
+        </p>
+      ) : null}
       <div className="mt-3 flex items-center gap-1.5">
         <Button variant="primary" size="sm" className="flex-1" onClick={onOpen}>
           {t('builds.open')}
@@ -178,6 +225,8 @@ export default function BuildsPage() {
   const remove = useLibrary((s) => s.remove)
   const { open, dialog } = useOpenBuild()
   const [selected, setSelected] = useState<string[]>([])
+  const [filter, setFilter] = useState<BuildFilter>(DEFAULT_BUILD_FILTER)
+  const visibleBuilds = useMemo(() => filterBuilds(builds, filter), [builds, filter])
   const [deleting, setDeleting] = useState<SavedBuild | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const km = i18n.language === 'km'
@@ -273,6 +322,42 @@ export default function BuildsPage() {
         >
           {t('builds.savedHeading')} · {builds.length}
         </Heading>
+        {builds.length > 1 ? (
+          <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+            <TextInput
+              type="search"
+              aria-label={t('builds.search')}
+              placeholder={t('builds.search')}
+              value={filter.query}
+              onChange={(e) => setFilter({ ...filter, query: e.target.value })}
+            />
+            <Select
+              aria-label={t('builds.category')}
+              value={filter.category}
+              onChange={(e) => setFilter({ ...filter, category: e.target.value as BuildFilter['category'] })}
+            >
+              <option value="all">{t('builds.allCategories')}</option>
+              {BUILD_CATEGORIES.map((id) => (
+                <option key={id} value={id}>
+                  {t(`builds.categories.${id}`)}
+                </option>
+              ))}
+            </Select>
+            <Select aria-label={t('builds.sort')} value={filter.sort} onChange={(e) => setFilter({ ...filter, sort: e.target.value as BuildFilter['sort'] })}>
+              {BUILD_SORTS.map((id) => (
+                <option key={id} value={id}>
+                  {t(`builds.sorts.${id}`)}
+                </option>
+              ))}
+            </Select>
+            <Button variant={filter.favoritesOnly ? 'accent' : 'secondary'} aria-pressed={filter.favoritesOnly} onClick={() => setFilter({ ...filter, favoritesOnly: !filter.favoritesOnly })}>
+              <Star size={14} /> {t('builds.favoritesOnly')}
+            </Button>
+          </div>
+        ) : null}
+        {builds.length > 0 && visibleBuilds.length === 0 ? (
+          <p className="rounded-panel border border-dashed border-line-strong px-6 py-8 text-center text-[13px] text-fg-muted">{t('builds.noMatches')}</p>
+        ) : null}
         {builds.length === 0 ? (
           <div className="rounded-panel border border-dashed border-line-strong px-6 py-10 text-center">
             <p className="font-medium">{t('builds.emptyTitle')}</p>
@@ -280,14 +365,17 @@ export default function BuildsPage() {
           </div>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {builds.map((entry) => (
+            {visibleBuilds.map((entry) => (
               <SavedCard
                 key={entry.build.id}
                 entry={entry}
                 selected={selected.includes(entry.build.id)}
                 canSelect={selected.length < MAX_COMPARE}
                 onSelect={(checked) => toggle(entry.build.id, checked)}
-                onOpen={() => open(entry.build)}
+                onOpen={() => {
+                  useLibrary.getState().markOpened(entry.build.id)
+                  open(entry.build)
+                }}
                 onDelete={() => setDeleting(entry)}
               />
             ))}

@@ -28,6 +28,7 @@ Build status is the worst of: incompatible, then incomplete, then insufficient, 
 | `cooler-rating`, `cooler-ram`                | Rated TDP below CPU TDP warns; memory height versus cooler clearance (unknown height is `insufficient`)              |
 | `radiator`                                   | AIO radiator size supported by the chosen case zone; fans in the radiator's slots warn                               |
 | `psu-form-factor`                            | PSU form factor accepted (SFX in an ATX-only case warns about an adapter)                                            |
+| `psu-length`                                 | Power supply length versus the case limit, only when both numbers exist (else listed under Not checked)              |
 | `psu-power`, `psu-connector`                 | PSU below estimated load is incompatible; below headroom or the card's recommended wattage warns; 16-pin cable warns |
 | `storage-m2`, `storage-sata`, `storage-bays` | M.2 slots, SATA ports and 2.5/3.5-inch bays (a 2.5-inch drive in a free 3.5-inch bay warns about an adapter)         |
 | `fan-mount`                                  | Fan size supported by the zone and slot exists; mixed sizes in one zone                                              |

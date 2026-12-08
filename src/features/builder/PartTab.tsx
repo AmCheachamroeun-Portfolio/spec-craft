@@ -16,7 +16,10 @@ import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
 import { useView } from '@/stores/view'
 import { useAnalysis, useIssueText, useSpecText } from './analysis'
+import { VerificationNote } from '@/features/catalog/VerificationNote'
 import { CATEGORY_ICON } from './categories'
+import { TermHints } from '@/features/guides/TermHints'
+import { ReplacementOptions } from './ReplacementOptions'
 import { Clearances } from './Clearances'
 import { useBuilderUi } from './ui'
 
@@ -179,22 +182,34 @@ export function PartTab() {
         </dl>
       </Section>
 
+      <ReplacementOptions item={item} index={index} />
+
+      <TermHints item={item} />
+
       <Section title={t('part.price')}>
         <PriceEditor item={item} />
       </Section>
 
+      <Section title={t('verify.title')}>
+        <VerificationNote item={item} />
+      </Section>
+
       <Section title={t('part.about')}>
         <p className="text-xs text-fg-muted">{t('part.modelNote')}</p>
-        <a
-          href={item.referenceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline"
-        >
-          {item.referenceUrlKind === 'product' ? t('part.productPage') : t('part.manufacturerSite')}
-          <ExternalLink size={13} aria-hidden />
-        </a>
-        <p className="mt-1.5 text-xs text-fg-subtle">{t('part.linkNote')}</p>
+        {item.referenceUrl ? (
+          <>
+            <a
+              href={item.referenceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline"
+            >
+              {item.referenceUrlKind === 'product' ? t('part.productPage') : t('part.manufacturerSite')}
+              <ExternalLink size={13} aria-hidden />
+            </a>
+            <p className="mt-1.5 text-xs text-fg-subtle">{t('part.linkNote')}</p>
+          </>
+        ) : null}
       </Section>
     </div>
   )

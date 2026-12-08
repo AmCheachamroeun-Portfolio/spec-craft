@@ -12,6 +12,14 @@ export type CameraPreset = (typeof CAMERA_PRESETS)[number]
 
 export type MobileTab = 'parts' | 'details'
 
+export const ASSEMBLY_STEP_COUNT = 12
+
+export interface AssemblyState {
+  active: boolean
+  /** 0-based index of the step being shown. */
+  step: number
+}
+
 interface ViewState {
   selected: PartSlot | null
   hovered: PartSlot | null
@@ -26,7 +34,25 @@ interface ViewState {
   rightOpen: boolean
   mobileTab: MobileTab
   fullscreen: boolean
+  assembly: AssemblyState
+  /** Panel and mode to restore when assembly mode ends. */
+  beforeAssembly: { panel: PanelMode; mode: ViewMode } | null
+  /** When set, every other part is hidden so one part can be inspected alone. */
+  isolated: PartSlot | null
+  hiddenSlots: PartSlot[]
+  autoRotate: boolean
+  spinFans: boolean
+  clearanceView: boolean
 
+  startAssembly: () => void
+  stopAssembly: () => void
+  setAssemblyStep: (step: number) => void
+  isolate: (slot: PartSlot | null) => void
+  toggleHidden: (slot: PartSlot) => void
+  showAll: () => void
+  setAutoRotate: (value: boolean) => void
+  setSpinFans: (value: boolean) => void
+  setClearanceView: (value: boolean) => void
   select: (slot: PartSlot | null) => void
   hover: (slot: PartSlot | null) => void
   setMode: (mode: ViewMode) => void
@@ -53,7 +79,57 @@ export const useView = create<ViewState>()((set) => ({
   rightOpen: true,
   mobileTab: 'parts',
   fullscreen: false,
+  assembly: { active: false, step: 0 },
+  beforeAssembly: null,
+  isolated: null,
+  hiddenSlots: [],
+  autoRotate: false,
+  spinFans: false,
+  clearanceView: false,
 
+  startAssembly: () =>
+    set((state) =>
+      state.assembly.active
+        ? state
+        : {
+            assembly: { active: true, step: 0 },
+            beforeAssembly: { panel: state.panel, mode: state.mode },
+            mode: 'assembled',
+            panel: 'off',
+            isolated: null,
+            hiddenSlots: [],
+            selected: null,
+          },
+    ),
+  stopAssembly: () =>
+    set((state) => {
+      if (!state.assembly.active) return state
+      const before = state.beforeAssembly
+      return {
+        assembly: { active: false, step: 0 },
+        beforeAssembly: null,
+        mode: before?.mode ?? 'assembled',
+        panel: before?.panel ?? 'glass',
+        selected: null,
+      }
+    }),
+  setAssemblyStep: (step) =>
+    set((state) => {
+      const clamped = Math.max(0, Math.min(ASSEMBLY_STEP_COUNT - 1, Math.round(step)))
+      // The final step closes the case; earlier steps keep the side open.
+      return state.assembly.active
+        ? { assembly: { active: true, step: clamped }, panel: clamped === ASSEMBLY_STEP_COUNT - 1 ? 'glass' : 'off' }
+        : state
+    }),
+  isolate: (isolated) => set({ isolated }),
+  toggleHidden: (slot) =>
+    set((state) => ({
+      hiddenSlots: state.hiddenSlots.includes(slot) ? state.hiddenSlots.filter((s) => s !== slot) : [...state.hiddenSlots, slot],
+    })),
+  showAll: () => set({ isolated: null, hiddenSlots: [] }),
+  setAutoRotate: (autoRotate) => set({ autoRotate }),
+  setSpinFans: (spinFans) => set({ spinFans }),
+  setClearanceView: (clearanceView) => set({ clearanceView }),
   select: (selected) => set({ selected }),
   hover: (hovered) => set({ hovered }),
   setMode: (mode) =>

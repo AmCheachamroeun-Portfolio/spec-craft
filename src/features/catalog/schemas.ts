@@ -50,12 +50,32 @@ const modelSchema = z.object({
   params: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).default({}),
 })
 
+export const VERIFICATION_STATUSES = ['verified', 'partial', 'unverified'] as const
+export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number]
+
+/** Where the specifications of a part come from. Absent means no source has been recorded. */
+const specSourceSchema = z.object({
+  label: z.string().min(2),
+  url: z.url(),
+})
+
 const baseShape = {
   id: idSchema,
   name: z.string().min(2),
   manufacturer: z.string().min(2),
+  /** Exact manufacturer model or part number. `null` means it has not been recorded; it is never guessed. */
+  modelNumber: z.string().min(2).nullable().default(null),
   description: z.string().min(8),
   price: priceSchema,
+  /**
+   * `verified`: every specification was checked against `specSource` on `lastVerified`.
+   * `partial`: some, but not all, were checked. `unverified`: nothing was checked (the default).
+   */
+  verification: z.enum(VERIFICATION_STATUSES).default('unverified'),
+  specSource: specSourceSchema.nullable().default(null),
+  lastVerified: z.iso.date().nullable().default(null),
+  /** True for parts the person entered themselves. They are stored on this device only. */
+  custom: z.boolean().default(false),
   /** Optional deep link; when absent the loader falls back to the manufacturer website. */
   productUrl: z.url().nullable().default(null),
   model: modelSchema,
@@ -155,6 +175,8 @@ export const psuSchema = z.object({
   modular: z.enum(['full', 'semi', 'none']),
   /** True when the PSU ships with a native 16-pin (12VHPWR / 12V-2x6) cable. */
   native16Pin: z.boolean(),
+  /** Housing length. Absent when no verified length is recorded; the case check is then skipped. */
+  lengthMm: positive.optional(),
 })
 
 const fanSizeSchema = z.union([z.literal(120), z.literal(140)])
@@ -184,6 +206,8 @@ export const caseSchema = z.object({
   depthMm: positive,
   maxGpuLengthMm: positive,
   maxCoolerHeightMm: positive,
+  /** Longest power supply the case lists. Absent means the limit has not been recorded. */
+  maxPsuLengthMm: positive.optional(),
   expansionSlots: z.number().int().positive(),
   bays35: z.number().int().nonnegative(),
   bays25: z.number().int().nonnegative(),

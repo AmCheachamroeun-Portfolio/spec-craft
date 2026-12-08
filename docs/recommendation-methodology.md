@@ -4,7 +4,7 @@ Everything on this page is deterministic: the same inputs give the same answer, 
 
 ## Use cases
 
-`src/features/recommend/useCases.ts` defines four profiles: gaming, office and study, software development, and content creation. Each has weights (how much processor, graphics, memory and storage matter for that work) and targets (a size that counts as enough, for example 32 GB of memory or 12 GB of graphics memory for gaming). These are plain rules of thumb chosen for the app, written out in the file so they can be reviewed and changed.
+`src/features/recommend/useCases.ts` defines 16 profiles (general, office, development, budget gaming, 1080p, 1440p and 4K gaming, streaming, video editing, graphic design, 3D rendering, AI/ML workstation, compact, quiet, energy-efficient, home server). Older saved ids (`gaming`, `content`) are mapped by `normalizeUseCase`. Each profile has weights (how much processor, graphics, memory and storage matter for that work) and targets (a size that counts as enough, for example 32 GB of memory or 12 GB of graphics memory for gaming). These are plain rules of thumb chosen for the app, written out in the file so they can be reviewed and changed.
 
 A part scores by the share of its target its published specification meets, capped at 100%, so money is not rewarded beyond what the use case asks for:
 
@@ -12,6 +12,10 @@ A part scores by the share of its target its published specification meets, capp
 - graphics: graphics memory; a processor with built-in graphics earns a stated share of the target instead, which is high for office and development and low for gaming;
 - memory: total capacity;
 - storage: total capacity, lower if there is no SSD.
+
+## Requirements and preferences
+
+`requirements.ts` holds the strict requirements (memory, storage, case size; builds that miss them are rejected) and the soft preferences (processor and graphics maker, cooling type, RGB, noise, efficiency, upgrade flexibility). Preferences add a bounded number of points to the ranking only; the displayed fit score is never changed by them. Noise and efficiency preferences are rules of thumb on published specifications (cooler size, estimated power), not measurements. Each plan reports how many parts are `unverified`, how many compatibility checks could not be made, and specification fit per 100 USD. `build/diff.ts` builds the before/after table (parts, cost, estimated power, memory, storage, graphics memory, threads, cores) and never predicts frame rates or bottlenecks.
 
 ## Build planner (`planner.ts`)
 

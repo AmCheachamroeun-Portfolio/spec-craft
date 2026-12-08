@@ -18,7 +18,7 @@ const base = () =>
 const request = (over: Partial<UpgradePathRequest> = {}): UpgradePathRequest => ({
   build: base(),
   extraBudgetUsd: 400,
-  useCase: 'gaming',
+  useCase: 'gaming-1080p',
   headroomPercent: 25,
   now: NOW,
   ...over,

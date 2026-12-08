@@ -12,6 +12,7 @@ import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
 import { useAnalysis, useMoney } from './analysis'
 import type { UseCaseId } from '@/features/recommend/useCases'
+import { BuildDiff } from './BuildDiff'
 
 /** Keeps identity, fans, appearance and prices; takes only the upgraded parts. */
 function applyParts(current: Build, planned: Build): Build {
@@ -113,6 +114,12 @@ export function UpgradePathPanel({ useCase }: { useCase: UseCaseId }) {
             <p className="mt-2 text-xs text-fg-subtle">
               {t('upgradePath.skipped', { count: path.skippedUnknownPrice })}
             </p>
+          ) : null}
+          {last ? (
+            <details className="mt-3 text-xs">
+              <summary className="cursor-pointer text-fg-muted hover:text-fg">{t('upgradePath.compare')}</summary>
+              <BuildDiff before={build} after={applyParts(build, last.build)} beforeLabel={t('diff.current')} afterLabel={t('diff.upgraded')} />
+            </details>
           ) : null}
           <Button
             className="mt-3"

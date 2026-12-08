@@ -1,29 +1,34 @@
-import { ArrowLeft, ExternalLink, GitCompareArrows, Plus, Search } from 'lucide-react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { ArrowLeft, ExternalLink, GitCompareArrows, Heart, ListFilter, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CATEGORY_ICON, SLOT_ORDER } from '@/features/builder/categories'
 import { useMoney, useSpecText } from '@/features/builder/analysis'
-import { catalog, getItem, listItems, type CatalogItem } from '@/features/catalog/catalog'
+import { catalog, deleteCustomItem, getAnyItem, getItem, listAllItems, type CatalogItem } from '@/features/catalog/catalog'
+import { useCustomVersion } from '@/features/catalog/useCustomParts'
+import { VerificationNote } from '@/features/catalog/VerificationNote'
 import { CATEGORIES, type Category } from '@/features/catalog/schemas'
 import { specRows, specSummary } from '@/features/catalog/specs'
 import { evaluateCandidate } from '@/features/compat/candidates'
 import { useIssueText } from '@/features/builder/analysis'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
-import { Select, TextInput } from '@/shared/ui/field'
+import { Field, Select, TextInput } from '@/shared/ui/field'
 import { KeyValue } from '@/shared/ui/section'
 import { StatusLabel } from '@/shared/ui/status'
 import { notify } from '@/shared/ui/toast'
 import { CollectedPriceNote } from '@/features/pricing/PriceNote'
-import { resolvePrice } from '@/features/pricing/pricing'
+import { displayToUsd, resolvePrice } from '@/features/pricing/pricing'
+import { useCollection } from '@/stores/collection'
+import { CustomPartForm } from './CustomPartForm'
+import { FILTERS, matchesFilters, selectOptions, SPEC_SORT, type FilterValues } from './filters'
 import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
 
 const PartPreview = lazy(() => import('@/features/viewport/PartPreview'))
 
 const MAX_COMPARE = 3
-type Sort = 'name' | 'priceAsc' | 'priceDesc'
+type Sort = 'name' | 'priceAsc' | 'priceDesc' | 'specDesc' | 'specAsc'
 
 function isCategory(value: string | null): value is Category {
   return value !== null && (CATEGORIES as readonly string[]).includes(value)
@@ -46,27 +51,29 @@ export default function ExplorerPage() {
   const [maker, setMaker] = useState('all')
   const [sort, setSort] = useState<Sort>('name')
   const [compare, setCompare] = useState<string[]>([])
+  const [filters, setFilters] = useState<FilterValues>({})
+  const [priceMin, setPriceMin] = useState('')
+  const [priceMax, setPriceMax] = useState('')
+  const [onlyFits, setOnlyFits] = useState(false)
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [onlyVerified, setOnlyVerified] = useState(false)
+  const [showFilters, setShowFilters] = useState(false)
+  const [form, setForm] = useState<{ template?: CatalogItem; editing?: CatalogItem } | null>(null)
+  const currency = useSettings((s) => s.currency)
+  const khrRate = useSettings((s) => s.khrRate)
+  const favorites = useCollection((s) => s.favorites)
+  const recent = useCollection((s) => s.recent)
+  const customVersion = useCustomVersion()
 
-  const items = useMemo(() => [...listItems(category)] as CatalogItem[], [category])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => [...listAllItems(category)] as CatalogItem[], [category, customVersion])
   const makers = useMemo(() => [...new Set(items.map((i) => i.manufacturer))].sort(), [items])
-
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const list = items.filter(
-      (item) =>
-        (maker === 'all' || item.manufacturer === maker) &&
-        (q === '' || `${item.name} ${item.manufacturer}`.toLowerCase().includes(q)),
-    )
-    const price = listPrice
-    return list.sort((a, b) => {
-      if (sort === 'name') return a.name.localeCompare(b.name)
-      const pa = price(a)
-      const pb = price(b)
-      if (pa === null) return 1
-      if (pb === null) return -1
-      return sort === 'priceAsc' ? pa - pb : pb - pa
-    })
-  }, [items, query, maker, sort])
+  const filterDefs = FILTERS[category]
+  const specSort = SPEC_SORT[category]
+  const activeFilterCount =
+    Object.values(filters).filter(Boolean).length +
+    [priceMin, priceMax].filter((v) => v.trim() !== '').length +
+    [onlyFits, onlyFavorites, onlyVerified].filter(Boolean).length
 
   const fits = useMemo(() => {
     const map = new Map<string, ReturnType<typeof evaluateCandidate>>()
@@ -75,14 +82,68 @@ export default function ExplorerPage() {
     return map
   }, [items, build, headroom, category])
 
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const toUsd = (text: string): number | null => {
+      if (text.trim() === '') return null
+      const value = Number(text)
+      return Number.isFinite(value) && value >= 0 ? displayToUsd(value, currency, khrRate) : null
+    }
+    const minUsd = toUsd(priceMin)
+    const maxUsd = toUsd(priceMax)
+    const list = items.filter((item) => {
+      if (maker !== 'all' && item.manufacturer !== maker) return false
+      if (q !== '' && !`${item.name} ${item.manufacturer} ${item.modelNumber ?? ''}`.toLowerCase().includes(q)) return false
+      if (!matchesFilters(item, filterDefs, filters)) return false
+      const price = listPrice(item)
+      if ((minUsd !== null || maxUsd !== null) && price === null) return false
+      if (minUsd !== null && price !== null && price < minUsd) return false
+      if (maxUsd !== null && price !== null && price > maxUsd) return false
+      if (onlyFits && fits.get(item.id)?.severity === 'incompatible') return false
+      if (onlyFavorites && !favorites.includes(item.id)) return false
+      if (onlyVerified && item.verification === 'unverified') return false
+      return true
+    })
+    const byNumber = (a: number | null, b: number | null, dir: 1 | -1) => (a === null ? 1 : b === null ? -1 : (a - b) * dir)
+    return list.sort((a, b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name)
+      if (sort === 'specDesc' || sort === 'specAsc')
+        return specSort ? byNumber(specSort.read(a), specSort.read(b), sort === 'specAsc' ? 1 : -1) : 0
+      return byNumber(listPrice(a), listPrice(b), sort === 'priceAsc' ? 1 : -1)
+    })
+  }, [items, query, maker, sort, filters, filterDefs, priceMin, priceMax, onlyFits, onlyFavorites, onlyVerified, fits, favorites, currency, khrRate, specSort])
+
+  const recentItems = useMemo(
+    () => recent.map((id) => getAnyItem(id)).filter((item): item is CatalogItem => Boolean(item)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [recent, customVersion],
+  )
+
   const selected = selectedId ? (getItem(category, selectedId) as CatalogItem | undefined) : undefined
   const selectedPrice = selected ? resolvePrice(selected, {}) : null
+  const markViewed = useCollection((s) => s.markViewed)
+  useEffect(() => {
+    if (selected) markViewed(selected.id)
+  }, [selected, markViewed])
 
   const setCategory = (next: Category) => {
     setParams({ c: next })
     setCompare([])
     setMaker('all')
     setQuery('')
+    setFilters({})
+    setPriceMin('')
+    setPriceMax('')
+    setForm(null)
+  }
+  const clearFilters = () => {
+    setFilters({})
+    setPriceMin('')
+    setPriceMax('')
+    setOnlyFits(false)
+    setOnlyFavorites(false)
+    setOnlyVerified(false)
+    setMaker('all')
   }
   const select = (id: string | null) => {
     const next = new URLSearchParams(params)
@@ -148,8 +209,86 @@ export default function ExplorerPage() {
             <option value="name">{t('picker.sortName')}</option>
             <option value="priceAsc">{t('picker.sortPriceAsc')}</option>
             <option value="priceDesc">{t('picker.sortPriceDesc')}</option>
+            {specSort ? <option value="specDesc">{t('picker.sortSpecDesc', { spec: t(`spec.${specSort.key}`) })}</option> : null}
+            {specSort ? <option value="specAsc">{t('picker.sortSpecAsc', { spec: t(`spec.${specSort.key}`) })}</option> : null}
           </Select>
+          <Button variant="secondary" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
+            <ListFilter size={15} aria-hidden />
+            {t('explorer.filters')}
+            {activeFilterCount > 0 ? <span className="tabular rounded-full bg-accent-soft px-1.5 text-xs">{activeFilterCount}</span> : null}
+          </Button>
+          <Button variant="secondary" onClick={() => setForm({})}>
+            <Plus size={15} aria-hidden />
+            {t('custom.add')}
+          </Button>
         </div>
+        {showFilters ? (
+          <div className="grid gap-3 border-b border-line bg-surface-2 p-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label={t('explorer.filters')}>
+            {filterDefs.map((def) =>
+              def.kind === 'select' ? (
+                <Field key={def.key} label={t(`spec.${def.key}`)}>
+                  {(id) => (
+                    <Select id={id} value={filters[def.key] ?? ''} onChange={(e) => setFilters((f) => ({ ...f, [def.key]: e.target.value }))}>
+                      <option value="">{t('explorer.any')}</option>
+                      {selectOptions(items, def).map((o) => (
+                        <option key={o} value={o}>
+                          {specText(def.key, o)}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              ) : (
+                <Field key={def.key} label={t(def.kind === 'min' ? 'explorer.atLeast' : 'explorer.atMost', { spec: t(`spec.${def.key}`) }) + (def.unit ? ` (${def.unit})` : '')}>
+                  {(id) => <TextInput id={id} inputMode="decimal" value={filters[def.key] ?? ''} onChange={(e) => setFilters((f) => ({ ...f, [def.key]: e.target.value }))} />}
+                </Field>
+              ),
+            )}
+            <Field label={`${t('explorer.priceMin')} (${currency})`}>{(id) => <TextInput id={id} inputMode="decimal" value={priceMin} onChange={(e) => setPriceMin(e.target.value)} />}</Field>
+            <Field label={`${t('explorer.priceMax')} (${currency})`}>{(id) => <TextInput id={id} inputMode="decimal" value={priceMax} onChange={(e) => setPriceMax(e.target.value)} />}</Field>
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-2 sm:col-span-2">
+              {category !== 'fan' ? (
+                <label className="flex items-center gap-1.5 text-[13px]">
+                  <input type="checkbox" className="size-3.5 accent-[var(--color-accent-strong)]" checked={onlyFits} onChange={(e) => setOnlyFits(e.target.checked)} />
+                  {t('picker.onlyCompatible')}
+                </label>
+              ) : null}
+              <label className="flex items-center gap-1.5 text-[13px]">
+                <input type="checkbox" className="size-3.5 accent-[var(--color-accent-strong)]" checked={onlyFavorites} onChange={(e) => setOnlyFavorites(e.target.checked)} />
+                {t('explorer.onlyFavorites')}
+              </label>
+              <label className="flex items-center gap-1.5 text-[13px]">
+                <input type="checkbox" className="size-3.5 accent-[var(--color-accent-strong)]" checked={onlyVerified} onChange={(e) => setOnlyVerified(e.target.checked)} />
+                {t('explorer.onlyVerified')}
+              </label>
+              <Button variant="ghost" size="sm" onClick={clearFilters} disabled={activeFilterCount === 0 && maker === 'all'}>
+                <X size={14} aria-hidden />
+                {t('explorer.clearFilters')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+        {recentItems.length > 0 ? (
+          <div className="flex items-center gap-2 overflow-x-auto border-b border-line px-3 py-2" aria-label={t('explorer.recent')} role="group">
+            <span className="eyebrow shrink-0">{t('explorer.recent')}</span>
+            {recentItems.slice(0, 8).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setParams({ c: item.category, item: item.id })
+                  setForm(null)
+                }}
+                className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs text-fg-muted hover:border-line-strong hover:text-fg"
+              >
+                {item.name}
+              </button>
+            ))}
+            <button type="button" onClick={() => useCollection.getState().clearRecent()} className="shrink-0 text-xs text-fg-subtle hover:text-fg">
+              {t('explorer.clearRecent')}
+            </button>
+          </div>
+        ) : null}
         <p className="px-4 pt-3 text-xs text-fg-subtle" aria-live="polite">
           {t('picker.results', { count: visible.length })}
         </p>
@@ -161,8 +300,11 @@ export default function ExplorerPage() {
             const inCompare = compare.includes(item.id)
             return (
               <li key={item.id} className={cn('rounded-panel border bg-surface transition-colors', active ? 'border-accent-strong' : 'border-line hover:border-line-strong')}>
-                <button type="button" onClick={() => select(item.id)} className="block w-full p-3 text-left" aria-pressed={active}>
-                  <span className="eyebrow block">{item.manufacturer}</span>
+                <button type="button" onClick={() => { setForm(null); select(item.id) }} className="block w-full p-3 text-left" aria-pressed={active}>
+                  <span className="eyebrow block">
+                    {item.manufacturer}
+                    {item.custom ? ` · ${t('custom.tag')}` : ''}
+                  </span>
                   <span className="mt-0.5 block text-sm font-semibold leading-snug">{item.name}</span>
                   <span className="tabular mt-1 block text-xs text-fg-muted">{specSummary(item)}</span>
                   <span className="mt-2 flex items-center justify-between gap-2">
@@ -172,7 +314,7 @@ export default function ExplorerPage() {
                     {fit && fit.severity !== 'compatible' ? <StatusLabel status={fit.severity} className="text-xs" /> : fit ? <StatusLabel status="compatible" className="text-xs" /> : null}
                   </span>
                 </button>
-                <div className="border-t border-line px-3 py-1.5">
+                <div className="flex items-center justify-between border-t border-line px-3 py-1.5">
                   <label className="flex items-center gap-1.5 text-xs text-fg-muted">
                     <input
                       type="checkbox"
@@ -183,6 +325,15 @@ export default function ExplorerPage() {
                     />
                     {t('builds.compare')}
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => useCollection.getState().toggleFavorite(item.id)}
+                    aria-pressed={favorites.includes(item.id)}
+                    aria-label={favorites.includes(item.id) ? t('explorer.unfavorite', { name: item.name }) : t('explorer.favorite', { name: item.name })}
+                    className={cn('rounded p-1 hover:bg-surface-2', favorites.includes(item.id) ? 'text-accent' : 'text-fg-subtle')}
+                  >
+                    <Heart size={14} aria-hidden fill={favorites.includes(item.id) ? 'currentColor' : 'none'} />
+                  </button>
                 </div>
               </li>
             )
@@ -203,7 +354,20 @@ export default function ExplorerPage() {
       </section>
 
       {/* Detail: side panel on large screens, full overlay on small ones */}
-      {selected ? (
+      {form ? (
+        <aside aria-label={t('custom.title')} className="fixed inset-x-0 bottom-0 top-12 z-30 overflow-y-auto bg-bg lg:static lg:z-auto lg:w-[26rem] lg:shrink-0 lg:border-l lg:border-line lg:bg-surface">
+          <CustomPartForm
+            category={category}
+            template={form.template}
+            editing={form.editing}
+            onCancel={() => setForm(null)}
+            onDone={(id) => {
+              setForm(null)
+              select(id)
+            }}
+          />
+        </aside>
+      ) : selected ? (
         <aside
           aria-label={t('explorer.details')}
           className="fixed inset-x-0 bottom-0 top-12 z-30 flex flex-col overflow-y-auto bg-bg lg:static lg:z-auto lg:w-[26rem] lg:shrink-0 lg:border-l lg:border-line lg:bg-surface"
@@ -225,6 +389,40 @@ export default function ExplorerPage() {
               <h2 className="mt-1 text-lg font-semibold leading-snug">{selected.name}</h2>
               <p className="text-[13px] text-fg-muted">{selected.manufacturer}</p>
               <p className="mt-2 text-[13px] text-fg-muted">{selected.description}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button size="sm" aria-pressed={favorites.includes(selected.id)} onClick={() => useCollection.getState().toggleFavorite(selected.id)}>
+                  <Heart size={14} aria-hidden fill={favorites.includes(selected.id) ? 'currentColor' : 'none'} />
+                  {favorites.includes(selected.id) ? t('explorer.favorited') : t('explorer.addFavorite')}
+                </Button>
+                <Button size="sm" onClick={() => setForm({ template: selected })}>
+                  {t('custom.duplicate')}
+                </Button>
+                {selected.custom ? (
+                  <>
+                    <Button size="sm" onClick={() => setForm({ editing: selected })}>
+                      <Pencil size={14} aria-hidden />
+                      {t('custom.edit')}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => {
+                        deleteCustomItem(selected.id)
+                        select(null)
+                        notify(t('custom.deleted', { name: selected.name }))
+                      }}
+                    >
+                      <Trash2 size={14} aria-hidden />
+                      {t('parts.remove')}
+                    </Button>
+                  </>
+                ) : null}
+              </div>
+            </div>
+
+            <div>
+              <p className="eyebrow mb-1.5">{t('verify.title')}</p>
+              <VerificationNote item={selected} />
             </div>
 
             {fits.get(selected.id) ? (
@@ -278,15 +476,17 @@ export default function ExplorerPage() {
             </div>
 
             <div>
-              <a
-                href={selected.referenceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline"
-              >
-                {selected.referenceUrlKind === 'product' ? t('part.productPage') : t('part.manufacturerSite')}
-                <ExternalLink size={13} aria-hidden />
-              </a>
+              {selected.referenceUrl ? (
+                <a
+                  href={selected.referenceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline"
+                >
+                  {selected.referenceUrlKind === 'product' ? t('part.productPage') : t('part.manufacturerSite')}
+                  <ExternalLink size={13} aria-hidden />
+                </a>
+              ) : null}
               <p className="mt-1.5 text-xs text-fg-subtle">{t('part.modelNote')}</p>
             </div>
           </div>

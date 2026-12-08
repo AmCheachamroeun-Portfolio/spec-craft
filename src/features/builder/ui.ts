@@ -11,7 +11,7 @@ export interface PickerTarget {
   fillZone?: boolean
 }
 
-export type RightTab = 'summary' | 'part' | 'look'
+export type RightTab = 'summary' | 'part' | 'look' | 'assemble'
 
 interface BuilderUi {
   picker: PickerTarget | null

@@ -10,7 +10,7 @@ import { planBuilds, type PlanRequest } from './planner'
 const NOW = Date.parse('2026-12-08T00:00:00Z')
 const request = (over: Partial<PlanRequest> = {}): PlanRequest => ({
   budgetUsd: 1500,
-  useCase: 'gaming',
+  useCase: 'gaming-1080p',
   headroomPercent: 25,
   now: NOW,
   ...over,
@@ -18,7 +18,7 @@ const request = (over: Partial<PlanRequest> = {}): PlanRequest => ({
 
 describe('planBuilds', () => {
   it('returns complete, compatible builds inside the budget for every use case', () => {
-    for (const useCase of ['gaming', 'office', 'development', 'content'] as const) {
+    for (const useCase of ['gaming-1080p', 'office', 'development', 'video-editing'] as const) {
       const plan = planBuilds(request({ useCase, budgetUsd: 1800 }))
       expect(plan.status, useCase).toBe('ok')
       expect(plan.options.length).toBeGreaterThan(0)
@@ -62,7 +62,7 @@ describe('planBuilds', () => {
   })
 
   it('spends more of a bigger budget on the graphics card for gaming than for office work', () => {
-    const gaming = planBuilds(request({ useCase: 'gaming', budgetUsd: 2500 })).options.find((o) =>
+    const gaming = planBuilds(request({ useCase: 'gaming-1080p', budgetUsd: 2500 })).options.find((o) =>
       o.kinds.includes('best-fit'),
     )!
     const office = planBuilds(request({ useCase: 'office', budgetUsd: 2500 })).options.find((o) =>
@@ -159,14 +159,14 @@ describe('planBuilds', () => {
     })
 
     it('flags outdated prices, or skips them on request', () => {
-      const baseline = planBuilds(request({ budgetUsd: 3000 }))
+      const baseline = planBuilds(request({ useCase: 'gaming-1440p', budgetUsd: 3000 }))
       const gpu = baseline.options.find((o) => o.kinds.includes('best-fit'))!.build.gpuId!
       const prices = catalogOf({
         [gpu]: entry({ checkedAt: '2026-10-01T00:00:00Z', priceUsd: 450 }),
       })
-      const flagged = planBuilds(request({ budgetUsd: 3000, prices }))
+      const flagged = planBuilds(request({ useCase: 'gaming-1440p', budgetUsd: 3000, prices }))
       expect(flagged.options.some((o) => o.build.gpuId === gpu && o.outdatedCount === 1)).toBe(true)
-      const skipped = planBuilds(request({ budgetUsd: 3000, prices, excludeOutdated: true }))
+      const skipped = planBuilds(request({ useCase: 'gaming-1440p', budgetUsd: 3000, prices, excludeOutdated: true }))
       expect(skipped.options.every((o) => o.build.gpuId !== gpu)).toBe(true)
       expect(skipped.diagnostics.excluded.gpu?.outdated).toBe(1)
     })

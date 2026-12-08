@@ -1,7 +1,8 @@
 import { ArrowLeft, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getItem, listItems, type CatalogItem } from '@/features/catalog/catalog'
+import { getItem, listAllItems, type CatalogItem } from '@/features/catalog/catalog'
+import { useCustomVersion } from '@/features/catalog/useCustomParts'
 import { specSummary } from '@/features/catalog/specs'
 import type { Category } from '@/features/catalog/schemas'
 import { evaluateCandidate } from '@/features/compat/candidates'
@@ -46,6 +47,7 @@ export function PartPicker() {
   const [maker, setMaker] = useState('all')
   const [sort, setSort] = useState<Sort>('recommended')
   const [onlyOk, setOnlyOk] = useState(false)
+  const customVersion = useCustomVersion()
 
   const category: Category | null = picker?.category ?? null
   const fanSlot = picker?.fanSlot
@@ -54,7 +56,7 @@ export function PartPicker() {
   const rows = useMemo<Row[]>(() => {
     if (!category) return []
     const caseItem = getItem('case', build.caseId)
-    let items = [...listItems(category)] as CatalogItem[]
+    let items = [...listAllItems(category)] as CatalogItem[]
     if (category === 'fan' && fanSlot && caseItem) {
       const zone = slotZone(fanSlot)
       const sizes = caseItem.fanZones[zone]?.sizes ?? []
@@ -79,7 +81,7 @@ export function PartPicker() {
     })
     // issueText changes identity each render but is pure on language; build/headroom drive the result.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, build, headroom, fanSlot, replaceIndex])
+  }, [category, build, headroom, fanSlot, replaceIndex, customVersion])
 
   const makers = useMemo(() => [...new Set(rows.map((r) => r.item.manufacturer))].sort(), [rows])
 

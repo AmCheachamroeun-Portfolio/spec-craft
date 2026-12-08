@@ -1,8 +1,10 @@
-import { Camera, Eye, Maximize2, Minimize2, RotateCcw, Tag } from 'lucide-react'
+import { Camera, Eye, EyeOff, Fan, Focus, Maximize2, Minimize2, Rotate3d, RotateCcw, Ruler, Tag, Wrench } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from '@/shared/ui/icon-button'
 import { Segmented } from '@/shared/ui/segmented'
 import { notify } from '@/shared/ui/toast'
+import { ClearanceHud } from '@/features/builder/ClearanceHud'
+import { useBuilderUi } from '@/features/builder/ui'
 import { CAMERA_PRESETS, captureViewport, PANEL_MODES, useView, VIEW_MODES } from '@/stores/view'
 
 /** Floating controls over the 3D view: view mode, camera presets, glass panel, labels and capture. */
@@ -13,6 +15,13 @@ export function ViewportToolbar() {
   const camera = useView((s) => s.cameraPreset)
   const labels = useView((s) => s.labels)
   const fullscreen = useView((s) => s.fullscreen)
+  const assemblyActive = useView((s) => s.assembly.active)
+  const autoRotate = useView((s) => s.autoRotate)
+  const spinFans = useView((s) => s.spinFans)
+  const clearanceView = useView((s) => s.clearanceView)
+  const selected = useView((s) => s.selected)
+  const isolated = useView((s) => s.isolated)
+  const hiddenCount = useView((s) => s.hiddenSlots.length)
   const view = useView.getState
 
   const screenshot = () => {
@@ -38,6 +47,58 @@ export function ViewportToolbar() {
             onChange={(next) => view().setMode(next)}
             options={VIEW_MODES.map((value) => ({ value, label: t(`viewport.modes.${value}`) }))}
           />
+        </div>
+      </div>
+
+      <ClearanceHud />
+
+      <div className="pointer-events-none absolute right-3 top-14 z-10">
+        <div className="glass pointer-events-auto flex flex-col items-center gap-0.5 rounded-xl p-1 shadow-float">
+          <IconButton
+            label={assemblyActive ? t('viewport.assemblyStop') : t('viewport.assemblyStart')}
+            tipSide="left"
+            pressed={assemblyActive}
+            onClick={() => {
+              if (assemblyActive) view().stopAssembly()
+              else {
+                view().startAssembly()
+                useBuilderUi.getState().setRightTab('assemble')
+                useView.setState({ rightOpen: true, mobileTab: 'details' })
+              }
+            }}
+          >
+            <Wrench size={16} />
+          </IconButton>
+          <IconButton label={t('viewport.autoRotate')} tipSide="left" pressed={autoRotate} onClick={() => view().setAutoRotate(!autoRotate)}>
+            <Rotate3d size={16} />
+          </IconButton>
+          <IconButton label={t('viewport.spinFans')} tipSide="left" pressed={spinFans} onClick={() => view().setSpinFans(!spinFans)}>
+            <Fan size={16} />
+          </IconButton>
+          <IconButton label={t('viewport.clearanceView')} tipSide="left" pressed={clearanceView} onClick={() => view().setClearanceView(!clearanceView)}>
+            <Ruler size={16} />
+          </IconButton>
+          <IconButton
+            label={isolated ? t('viewport.isolateOff') : t('viewport.isolate')}
+            tipSide="left"
+            pressed={Boolean(isolated)}
+            disabled={!selected && !isolated}
+            onClick={() => view().isolate(isolated ? null : selected)}
+          >
+            <Focus size={16} />
+          </IconButton>
+          <IconButton
+            label={hiddenCount > 0 ? t('viewport.showAll', { count: hiddenCount }) : t('viewport.hidePart')}
+            tipSide="left"
+            pressed={hiddenCount > 0}
+            disabled={!selected && hiddenCount === 0}
+            onClick={() => {
+              if (hiddenCount > 0 && (!selected || view().hiddenSlots.includes(selected))) view().showAll()
+              else if (selected) view().toggleHidden(selected)
+            }}
+          >
+            <EyeOff size={16} />
+          </IconButton>
         </div>
       </div>
 
