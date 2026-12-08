@@ -1,0 +1,90 @@
+name: Update hardware prices
+
+# Collects reference prices from the sources enabled in data/price-sources.json (plus any hand-entered
+# prices in data/manual-prices.json) and commits src/features/pricing/data/prices.json when, and only
+# when, validated prices changed. See docs/pricing-sources.md.
+
+on:
+  schedule:
+    # 19:00 UTC every day is 02:00 in Cambodia (UTC+7, no daylight saving).
+    # GitHub may start scheduled runs several minutes late.
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report what would change without committing anything
+        type: boolean
+        default: false
+
+# One run at a time. A run that is still going is allowed to finish rather than being cancelled halfway.
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+# Nothing by default; the single job below asks for exactly what it needs.
+permissions: {}
+
+jobs:
+  update:
+    name: Update prices
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # push the price file; nothing else (no packages, issues, pull requests or deployments)
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate price configuration
+        run: pnpm prices:check
+
+      - name: Update prices
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          # Feed sources that need a token read it from an environment variable named in
+          # data/price-sources.json (tokenEnv). Add each one here from a repository secret, for example:
+          # EXAMPLE_RETAILER_FEED_TOKEN: ${{ secrets.EXAMPLE_RETAILER_FEED_TOKEN }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            pnpm prices:update --dry-run
+          else
+            pnpm prices:update
+          fi
+
+      - name: Confirm the catalog and price file still validate
+        run: pnpm exec vitest run scripts src/features/pricing src/features/catalog
+
+      - name: Commit changed prices
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          changed="$(git status --porcelain)"
+          if [ -z "$changed" ]; then
+            echo "No price changes; nothing to commit."
+            exit 0
+          fi
+          # Only the price file may change. Anything else means something went wrong.
+          other="$(git status --porcelain | grep -v ' src/features/pricing/data/prices.json$' || true)"
+          if [ -n "$other" ]; then
+            echo "Unexpected changes outside the price file:"
+            echo "$other"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/features/pricing/data/prices.json
+          git commit -m "chore(prices): update hardware prices"
+          git push

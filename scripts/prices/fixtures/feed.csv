@@ -1,0 +1,4 @@
+title,mpn,price,currency,availability,url
+"AMD Ryzen 5 7600 Processor, boxed",100-100001015BOX,189.00,USD,in stock,https://shop.example/p/7600
+"Quoted ""Name"" with
+newline",ABC-123,10.00,USD,sold out,https://shop.example/p/other

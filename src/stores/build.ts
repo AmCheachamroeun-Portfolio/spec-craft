@@ -28,6 +28,8 @@ interface BuildState {
   storageError: string | null
 
   install: (item: CatalogItem) => void
+  /** Replaces the whole build as one undoable step, e.g. when applying a planned build. */
+  replaceBuild: (build: Build) => void
   /** Replaces the item at an index of a multi-slot category. */
   replaceAt: (category: 'ram' | 'storage' | 'accessory', index: number, item: CatalogItem) => void
   remove: (slot: PartSlot) => void
@@ -70,6 +72,7 @@ export const useBuild = create<BuildState>()((set) => {
     storageError: null,
 
     install: (item) => apply((b) => installItem(b, item)),
+    replaceBuild: (build) => apply(() => build),
     replaceAt: (category, index, item) => apply((b) => replaceMulti(b, category, index, item)),
     remove: (slot) => apply((b) => removeSlot(b, slot)),
     setFanSlot: (slotId, fan) => apply((b) => setFan(b, slotId, fan)),

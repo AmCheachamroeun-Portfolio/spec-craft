@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "requestDelayMs": 2500,
+    "timeoutMs": 15000,
+    "maxRetries": 2,
+    "userAgent": "SpecCraftPriceBot/1.0 (+https://github.com/AmCheachamroeun-Portfolio/spec-craft)"
+  },
+  "sources": []
+}

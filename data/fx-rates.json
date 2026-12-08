@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-08",
+  "note": "Units per one US dollar. A fixed planning table maintained by hand, not a live feed; update it when you add a source that prices in another currency.",
+  "perUsd": {
+    "USD": 1,
+    "KHR": 4100
+  }
+}

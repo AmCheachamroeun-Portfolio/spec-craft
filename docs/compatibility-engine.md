@@ -38,6 +38,18 @@ Build status is the worst of: incompatible, then incomplete, then insufficient, 
 
 Each issue has a translation key and parameters, rendered in the user's language. `suggestReplacements` (in `candidates.ts`) simulates every catalog part of the issue's category and returns up to three that remove the issue without adding new ones, ranked by price closeness. The part picker uses `evaluateCandidate` to mark parts that would conflict before they are installed.
 
+## What was not checked
+
+Every report carries a `notChecked` list: checks SpecCraft cannot make because the catalog has no verified data for them, listed only for parts that are installed (power supply length against the case, the number of cables a supply provides, lane sharing between M.2 and SATA, and the board maker's tested-memory list). The Summary tab shows them under "Not checked". A "compatible" result covers the rules above and nothing else.
+
+## Clearances
+
+`compat/clearances.ts` lists, for a selected graphics card or air cooler, the published dimension next to the published limit of the installed case or cooler: card length, expansion slots, cooler height and memory height under the cooler. A missing number is shown as "Not in the catalog", never estimated.
+
+## Issue ids
+
+Rules create issues without shared state. `evaluateBuild` numbers repeats within one report (`rule:message:n`), so ids are unique per report and identical for identical builds.
+
 ## Not covered
 
 Shared resource conflicts such as M.2 slots that disable SATA ports or lane sharing are not modelled: the catalog has no verified per-board data for them, and SpecCraft does not guess. BIOS requirements are expressed per CPU family, not per BIOS version. Cable length, front-panel connectors, RAM profile support and cooler mounting-kit variants are not checked.

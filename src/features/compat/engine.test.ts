@@ -169,3 +169,36 @@ describe('compatibility engine', () => {
     expect(suggestions.length).toBeGreaterThan(0)
   })
 })
+
+describe('report honesty', () => {
+  const full = () =>
+    assemble({
+      case: 'corsair-4000d-airflow',
+      motherboard: 'msi-b550m-pro-vdh-wifi',
+      cpu: 'amd-ryzen-5-5600',
+      gpu: 'nvidia-geforce-rtx-3060-ti-fe',
+      ram: ['corsair-vengeance-lpx-16gb-ddr4-3200'],
+      storage: ['crucial-mx500-500gb'],
+      psu: 'corsair-rm750e',
+      cooler: 'thermalright-peerless-assassin-120-se',
+    })
+
+  it('lists the checks it cannot make, and only for parts that are installed', () => {
+    const report = evaluateBuild(full(), 25)
+    expect(report.notChecked.map((n) => n.id).sort()).toEqual(['memory-support-list', 'psu-cables', 'psu-dimensions', 'storage-lanes'])
+    expect(evaluateBuild(createEmptyBuild('Empty'), 25).notChecked).toEqual([])
+  })
+
+  it('gives every issue a unique id within one report, with no state shared between reports', () => {
+    const b = assemble({
+      case: 'cooler-master-masterbox-q300l',
+      motherboard: 'msi-b550m-pro-vdh-wifi',
+      cpu: 'amd-ryzen-5-7600',
+      ram: ['kingston-fury-beast-16gb-ddr5-5600', 'kingston-fury-beast-32gb-ddr5-5600'],
+    })
+    const first = evaluateBuild(b, 25)
+    const ids = first.issues.map((i) => i.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(evaluateBuild(b, 25).issues.map((i) => i.id)).toEqual(ids)
+  })
+})

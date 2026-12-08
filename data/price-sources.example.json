@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "requestDelayMs": 2500,
+    "timeoutMs": 15000,
+    "maxRetries": 2,
+    "userAgent": "SpecCraftPriceBot/1.0 (+https://github.com/AmCheachamroeun-Portfolio/spec-craft)"
+  },
+  "sources": [
+    {
+      "id": "example-retailer-feed",
+      "name": "Example Retailer (product feed)",
+      "enabled": false,
+      "kind": "feed",
+      "homepage": "https://retailer.example/",
+      "permission": {
+        "basis": "product-feed",
+        "evidenceUrl": "https://retailer.example/developers/terms",
+        "verifiedOn": "2026-01-01",
+        "notes": "PLACEHOLDER. Replace with where the retailer says this feed may be used, and what you read there."
+      },
+      "feed": {
+        "url": "https://retailer.example/feeds/products.json",
+        "format": "json",
+        "itemsPath": "products",
+        "tokenEnv": "EXAMPLE_RETAILER_FEED_TOKEN",
+        "fields": {
+          "title": "name",
+          "mpn": "mpn",
+          "price": "price",
+          "currency": "currency",
+          "availability": "stock",
+          "url": "link"
+        }
+      },
+      "products": {
+        "amd-ryzen-5-7600": { "mpn": "REPLACE-WITH-THE-REAL-MPN" }
+      }
+    },
+    {
+      "id": "example-retailer-pages",
+      "name": "Example Retailer (product pages)",
+      "enabled": false,
+      "kind": "product-pages",
+      "homepage": "https://retailer.example/",
+      "permission": {
+        "basis": "written-permission",
+        "evidenceUrl": "https://retailer.example/permission-letter",
+        "verifiedOn": "2026-01-01",
+        "notes": "PLACEHOLDER. Product pages are only read with the owner's written permission and while robots.txt allows them."
+      },
+      "products": {
+        "noctua-nh-d15": {
+          "mpn": "REPLACE-WITH-THE-REAL-MPN",
+          "url": "https://retailer.example/products/example-page"
+        }
+      }
+    }
+  ]
+}

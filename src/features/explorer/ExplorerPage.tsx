@@ -15,6 +15,8 @@ import { Select, TextInput } from '@/shared/ui/field'
 import { KeyValue } from '@/shared/ui/section'
 import { StatusLabel } from '@/shared/ui/status'
 import { notify } from '@/shared/ui/toast'
+import { CollectedPriceNote } from '@/features/pricing/PriceNote'
+import { resolvePrice } from '@/features/pricing/pricing'
 import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
 
@@ -26,6 +28,8 @@ type Sort = 'name' | 'priceAsc' | 'priceDesc'
 function isCategory(value: string | null): value is Category {
   return value !== null && (CATEGORIES as readonly string[]).includes(value)
 }
+
+const listPrice = (item: CatalogItem): number | null => resolvePrice(item, {}).unitUsd
 
 export default function ExplorerPage() {
   const { t } = useTranslation()
@@ -53,7 +57,7 @@ export default function ExplorerPage() {
         (maker === 'all' || item.manufacturer === maker) &&
         (q === '' || `${item.name} ${item.manufacturer}`.toLowerCase().includes(q)),
     )
-    const price = (i: CatalogItem) => i.price.amountUsd
+    const price = listPrice
     return list.sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name)
       const pa = price(a)
@@ -72,6 +76,7 @@ export default function ExplorerPage() {
   }, [items, build, headroom, category])
 
   const selected = selectedId ? (getItem(category, selectedId) as CatalogItem | undefined) : undefined
+  const selectedPrice = selected ? resolvePrice(selected, {}) : null
 
   const setCategory = (next: Category) => {
     setParams({ c: next })
@@ -162,7 +167,7 @@ export default function ExplorerPage() {
                   <span className="tabular mt-1 block text-xs text-fg-muted">{specSummary(item)}</span>
                   <span className="mt-2 flex items-center justify-between gap-2">
                     <span className="tabular text-[13px] font-medium">
-                      {item.price.amountUsd === null ? t('price.unknown') : money(item.price.amountUsd)}
+                      {listPrice(item) === null ? t('price.unknown') : money(listPrice(item)!)}
                     </span>
                     {fit && fit.severity !== 'compatible' ? <StatusLabel status={fit.severity} className="text-xs" /> : fit ? <StatusLabel status="compatible" className="text-xs" /> : null}
                   </span>
@@ -244,13 +249,16 @@ export default function ExplorerPage() {
 
             <div>
               <p className="tabular text-xl font-semibold">
-                {selected.price.amountUsd === null ? t('price.unknown') : money(selected.price.amountUsd)}
+                {selectedPrice?.unitUsd == null ? t('price.unknown') : money(selectedPrice.unitUsd)}
               </p>
               <p className="text-xs text-fg-subtle">
-                {selected.price.status === 'verified' && selected.price.referenceDate
-                  ? t('part.priceVerified', { date: selected.price.referenceDate })
-                  : t('part.priceIllustrative')}
+                {selectedPrice?.kind === 'collected'
+                  ? t('price.collectedShort')
+                  : selected.price.status === 'verified' && selected.price.referenceDate
+                    ? t('part.priceVerified', { date: selected.price.referenceDate })
+                    : t('part.priceIllustrative')}
               </p>
+              {selectedPrice ? <CollectedPriceNote info={selectedPrice} /> : null}
             </div>
 
             <div className="flex flex-wrap gap-2">

@@ -23,3 +23,16 @@ Shared physically based materials in `viewport/materials.ts` (metal, glass, PCB)
 ## Adding a model
 
 Add a key to `catalog/modelBuilders.ts`, implement it in `viewport/models/`, register it in `registry.tsx` (the registry is typed `Record<ModelBuilderKey, ...>`, so a missing implementation fails type-checking), then reference the key from the catalog item.
+
+## Representative models, not retail scans
+
+Every model is a procedural shape built from catalog dimensions (`representative: true` in the schema). Dimensions that drive fit checks come from the catalog and say where they come from (`dimensionBasis` for graphics cards). A shape never claims to be the exact retail product, and the Part tab says so. Case clearance numbers are shown as text in the Part tab (see [compatibility-engine.md](compatibility-engine.md)); the scene does not draw measurement overlays.
+
+## Connections guide
+
+The Summary tab lists which cables normally join the installed parts (`build/cables.ts`). It is a checklist, not a 3D cable simulation. SpecCraft draws no cables and makes no airflow or thermal simulation: the airflow arrows only show fan direction.
+
+## Not implemented
+
+Clickable information hotspots, a drawn cable-routing view, a step-by-step 3D assembly mode and measurement overlays in the scene were not built: without a browser to look at the result in this review they could not be checked, and a wrong overlay is worse than none. The checklist and the connections guide cover the same ground in text.
+

@@ -23,3 +23,7 @@ All production dependencies are MIT, ISC, Apache-2.0, OFL-1.1 or Zlib (`postproc
 ## Missing asset
 
 `index.html` references `/og-image.png` for social previews. That file does not exist yet; it is a marketing asset and was intentionally not generated.
+
+## Added in the pricing and planning work
+
+No fonts, images, models or other assets were added. New dependencies: `cheerio` (MIT, dev-only, used by the price scripts and not bundled into the app). Collected price data is not licensed content: only a number, a link and a date are stored, and only from sources that have recorded permission (see [pricing-sources.md](pricing-sources.md)).

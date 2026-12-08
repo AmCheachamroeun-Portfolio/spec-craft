@@ -6,7 +6,8 @@ import type { Severity } from '@/features/compat/engine'
 import { FAN_DEFAULT_DIRECTION, type PartSlot } from '@/features/build/types'
 import { MAX_ACCESSORIES, MAX_RAM_KITS, MAX_STORAGE } from '@/features/build/model'
 import { zoneMaxSlots } from '@/features/build/mounting'
-import { unitPrice } from '@/features/pricing/pricing'
+import { isUnavailable, resolvePrice } from '@/features/pricing/pricing'
+import { AvailabilityLabel, OutdatedTag } from '@/features/pricing/PriceNote'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { IconButton } from '@/shared/ui/icon-button'
@@ -31,7 +32,9 @@ function PartRow({ category, slot, item, status, index }: RowProps) {
   const build = useBuild((s) => s.build)
   const selected = useView((s) => s.selected === slot)
   const Icon = CATEGORY_ICON[category]
-  const { unitUsd } = unitPrice(item, build.priceOverrides)
+  const { unitUsd, kind, freshness, availability } = resolvePrice(item, build.priceOverrides)
+  const outdated = kind === 'collected' && freshness === 'outdated'
+  const unavailable = isUnavailable(availability)
   return (
     <li className={cn('group relative flex items-center gap-1 rounded-panel pr-1 transition-colors', selected ? 'bg-accent-soft' : 'hover:bg-surface-2')}>
       <button
@@ -50,7 +53,11 @@ function PartRow({ category, slot, item, status, index }: RowProps) {
           <span className="eyebrow block">{t(`categories.${category}`)}</span>
           <span className="block truncate text-[13px] font-medium">{item.name}</span>
         </span>
-        <span className="tabular shrink-0 text-xs text-fg-muted">{unitUsd === null ? '—' : money(unitUsd)}</span>
+        <span className="shrink-0 text-right">
+          <span className="tabular block text-xs text-fg-muted">{unitUsd === null ? '—' : money(unitUsd)}</span>
+          {outdated ? <OutdatedTag className="mt-0.5 inline-block" /> : null}
+          {unavailable ? <AvailabilityLabel availability={availability} className="block" /> : null}
+        </span>
         <StatusIcon status={status} />
       </button>
       <span className="flex shrink-0 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">

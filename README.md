@@ -2,7 +2,7 @@
 
 A frontend-only interactive 3D PC builder and hardware compatibility checker. Pick a case, board, processor, memory, storage, graphics card, power supply and cooling, watch the build assemble in 3D, and see compatibility, price and power estimates update as you go.
 
-Everything runs in the browser. There is no backend, database, account, paid API or live price feed. Builds live in `localStorage` and can be exported, imported or shared as a link.
+Everything runs in the browser. There is no backend, database, account, paid API or live price feed. Prices can be collected periodically by a scheduled GitHub Actions job (no source is enabled yet) and are never described as live. Builds live in `localStorage` and can be exported, imported or shared as a link.
 
 ## Quick start
 
@@ -11,7 +11,7 @@ pnpm install
 pnpm dev            # http://localhost:5173
 ```
 
-Requires Node 22+ and pnpm 10+.
+Requires Node 22.18+ and pnpm 10+ (the price scripts run TypeScript directly).
 
 | Script              | What it does                                                        |
 | ------------------- | ------------------------------------------------------------------- |
@@ -23,12 +23,15 @@ Requires Node 22+ and pnpm 10+.
 | `pnpm test`         | Vitest unit and integration tests (jsdom)                           |
 | `pnpm test:e2e`     | Playwright end-to-end tests against the preview build               |
 | `pnpm format:check` | Prettier check (see [known limitations](docs/known-limitations.md)) |
+| `pnpm prices:check` | Validate the price source configuration (no network)                |
+| `pnpm prices:dry-run` | Run the price pipeline without writing anything                   |
+| `pnpm prices:update` | Run the price pipeline and update `prices.json`                    |
 
 ## Features
 
 Build and compare: 3D builder, compatibility engine, price and budget tracking, power estimate, presets, saved builds, comparison, JSON/CSV/PDF/image export, share links, English and Khmer, light and dark themes.
 
-Added in the latest review: undo and redo, a step-by-step build checklist, deterministic upgrade ideas, and budget-aware preset ranking. See [docs/features.md](docs/features.md).
+Added since: collected-price display with freshness and availability, a deterministic build planner and upgrade path, a "Not checked" list, clearances and a connections guide, and security headers. Earlier: undo and redo, a step-by-step build checklist, deterministic upgrade ideas, and budget-aware preset ranking. See [docs/features.md](docs/features.md).
 
 ## Documentation
 
@@ -37,6 +40,9 @@ Added in the latest review: undo and redo, a step-by-step build checklist, deter
 - [Hardware catalog](docs/hardware-catalog.md)
 - [Compatibility engine](docs/compatibility-engine.md)
 - [Pricing methodology](docs/pricing.md)
+- [Pricing sources](docs/pricing-sources.md)
+- [Price update workflow](docs/scraping-workflow.md)
+- [Recommendation methodology](docs/recommendation-methodology.md)
 - [Power estimation](docs/power-estimation.md)
 - [3D model conventions](docs/3d-model-conventions.md)
 - [Asset licensing](docs/asset-licensing.md)

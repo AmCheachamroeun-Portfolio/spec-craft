@@ -12,13 +12,14 @@ src/
     catalog/   hardware JSON + Zod schemas + validated lookup
     compat/    deterministic compatibility engine and replacement search
     power/     power estimate
-    pricing/   price summary and currency formatting
-    recommend/ budget presets and upgrade suggestions (pure)
+    pricing/   price resolution (your price, collected, reference), freshness, currency formatting, bundled prices.json
+    recommend/ budget presets, upgrade ideas, build planner, upgrade path (pure)
     presets/   complete reference builds
     export/    JSON / CSV / PDF / image export, import validation, share links
     viewport/  3D scene (R3F): models, materials, lighting, camera, airflow
     builder/   builder page: parts panel, picker, summary, part detail, look
     builds/ compare/ explorer/ guides/ settings/   other routes
+  scripts/prices/  Node-only price update pipeline (not part of the app bundle)
   stores/      build (with undo/redo), library, settings, view
   lib/         versioned localStorage, small utilities
   i18n/        locale files (en, km) with a key-parity test
@@ -44,3 +45,8 @@ All stored data is wrapped in `{ v, data }` and read through `readVersioned`: co
 The canvas uses `frameloop="demand"`, so an idle scene costs no GPU time. Quality profiles (low/medium/high) set DPR cap, shadows, bloom, environment resolution and geometry segments; in `auto` mode drei's `PerformanceMonitor` steps quality down when frames are slow. Geometries are cached by dimensions and materials are shared. WebGL availability is detected before mounting the canvas, and context loss shows an overlay and invalidates the scene on restore.
 
 Routes are lazy-loaded; the 3D viewport, PDF export and the engine are separate chunks.
+
+## Price data
+
+`scripts/prices/` is a separate Node program, run by `.github/workflows/update-prices.yml`, that writes `src/features/pricing/data/prices.json`. The app imports that file at build time, so there is still no server. The zod schema in `pricing/priceSchema.ts` is shared by the script (before writing) and the app (before using), and the app drops any entry that does not validate. `cheerio` is a dev dependency used by the script only. See [scraping-workflow.md](scraping-workflow.md).
+

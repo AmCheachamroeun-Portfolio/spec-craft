@@ -18,6 +18,16 @@ Run `pnpm build && pnpm preview` and test in Chrome, plus Safari or Firefox, and
 - [ ] Upgrade ideas appear for a complete build; Swap installs the part; a swap past the budget is marked over budget.
 - [ ] My builds: entering a budget ranks and dims presets; clearing it restores the normal order.
 
+## Pricing and planning
+
+- [ ] Summary shows "No collected prices yet" with the shipped empty price file, and totals use reference estimates.
+- [ ] Put a hand-made entry in a copy of `prices.json` (with a recent `checkedAt`): the part shows the collected price, source link and date. Set `checkedAt` older than 14 days: an Outdated tag appears in the part detail, parts list and picker. Set availability to out of stock: the label appears and the planner skips the part.
+- [ ] Type your own price for that part: it wins, and survives reload and export.
+- [ ] Plan a build with a budget and each use case; apply one and use Undo. Keep a part and plan again. Try a budget far too low.
+- [ ] Upgrade path with an extra budget; apply all steps; Undo.
+- [ ] Summary: "Not checked" and "Connections to make" open and read sensibly in English and Khmer. Part tab "Clearances" matches the catalog numbers.
+- [ ] Open the site with the browser console open and check for `Content-Security-Policy-Report-Only` violations on every page, including 3D and PDF export. If there are none, change the header in `vercel.json` to `Content-Security-Policy`.
+
 ## 3D view
 
 - [ ] Modes: assembled, panel off, exploded, airflow, showcase. Glass, ghost, off.

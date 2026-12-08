@@ -62,6 +62,36 @@ export interface CompatReport {
   power: PowerEstimate
   /** Number of the seven required slots that are filled (plus a GPU when needed). */
   completion: { filled: number; total: number }
+  /**
+   * Checks SpecCraft cannot make because the catalog holds no verified data for them. A build with
+   * none of these still is not proven to fit: they are the gaps behind a "compatible" result.
+   */
+  notChecked: NotChecked[]
+}
+
+export type NotCheckedId = 'psu-dimensions' | 'psu-cables' | 'storage-lanes' | 'memory-support-list'
+
+export interface NotChecked {
+  id: NotCheckedId
+  categories: Category[]
+  messageKey: string
+}
+
+function notCheckedFor(parts: ResolvedParts): NotChecked[] {
+  const out: NotChecked[] = []
+  if (parts.psu && parts.case) {
+    out.push({ id: 'psu-dimensions', categories: ['psu', 'case'], messageKey: 'compat.notChecked.psuDimensions' })
+  }
+  if (parts.psu && (parts.gpu || parts.storages.length > 0)) {
+    out.push({ id: 'psu-cables', categories: ['psu'], messageKey: 'compat.notChecked.psuCables' })
+  }
+  if (parts.motherboard && parts.storages.length > 0) {
+    out.push({ id: 'storage-lanes', categories: ['motherboard', 'storage'], messageKey: 'compat.notChecked.storageLanes' })
+  }
+  if (parts.motherboard && parts.rams.length > 0) {
+    out.push({ id: 'memory-support-list', categories: ['motherboard', 'ram'], messageKey: 'compat.notChecked.memorySupportList' })
+  }
+  return out
 }
 
 const SEVERITY_RANK: Record<Severity, number> = {
@@ -87,7 +117,6 @@ interface Ctx {
 
 type Rule = (ctx: Ctx) => Issue[]
 
-let counter = 0
 function issue(
   rule: RuleId,
   severity: IssueSeverity,
@@ -95,8 +124,8 @@ function issue(
   messageKey: string,
   params: IssueParams = {},
 ): Issue {
-  counter += 1
-  return { id: `${rule}:${messageKey}:${counter}`, rule, severity, categories, messageKey, params }
+  // The id is finished in evaluateBuild, which numbers repeats within one report. No shared state.
+  return { id: `${rule}:${messageKey}`, rule, severity, categories, messageKey, params }
 }
 
 const TIGHT_MARGIN_MM = 10
@@ -584,13 +613,19 @@ export function evaluateBuild(build: Build, headroomPercent?: number): CompatRep
   const parts = resolveParts(build)
   const power = estimatePower(parts, headroomPercent)
   const ctx: Ctx = { build, parts, power }
-  counter = 0
   const issues = RULES.flatMap((rule) => rule(ctx))
 
   const required = requiredCategories(parts)
   const missing = required.filter((entry) => !entry.present).map((entry) => entry.category)
   for (const category of missing) {
     issues.push(issue('required-part', 'incomplete', [category], 'compat.missingPart', { part: category }))
+  }
+
+  const seen = new Map<string, number>()
+  for (const entry of issues) {
+    const n = (seen.get(entry.id) ?? 0) + 1
+    seen.set(entry.id, n)
+    entry.id = `${entry.id}:${n}`
   }
 
   const byCategory: Partial<Record<Category, Severity>> = {}
@@ -627,6 +662,7 @@ export function evaluateBuild(build: Build, headroomPercent?: number): CompatRep
     missing,
     power,
     completion: { filled: required.length - missing.length, total: required.length },
+    notChecked: notCheckedFor(parts),
   }
 }
 

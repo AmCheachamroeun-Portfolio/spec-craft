@@ -203,7 +203,9 @@
     "showSuggestions": "Show alternatives",
     "hideSuggestions": "Hide alternatives",
     "noSuggestions": "No compatible replacement found in the catalog.",
-    "use": "Use"
+    "use": "Use",
+    "notCheckedTitle": "Not checked",
+    "notCheckedIntro": "A compatible result only covers the checks SpecCraft has verified data for. These are not covered:"
   },
   "power": {
     "title": "Power",
@@ -233,7 +235,28 @@
     "noBudget": "No budget set",
     "over": "{{amount}} over budget",
     "remaining": "{{amount}} remaining",
-    "breakdown": "Price breakdown"
+    "breakdown": "Price breakdown",
+    "source": "Source: {{name}}",
+    "checked": "Last checked {{date}}",
+    "viewSource": "View source",
+    "collectedNote": "Collected periodically from a retailer. Not a live price.",
+    "outdated": "Outdated",
+    "outdatedHint": "Not refreshed in over {{days}} days. Check with the retailer before relying on it.",
+    "availability": {
+      "in-stock": "In stock",
+      "out-of-stock": "Out of stock",
+      "discontinued": "Discontinued",
+      "unknown": "Stock status unknown",
+      "low-stock": "Low stock",
+      "preorder": "Pre-order"
+    },
+    "lastCollected": "Prices last collected {{date}}",
+    "noneCollected": "No collected prices yet. Showing illustrative estimates.",
+    "outdatedCount": "Outdated prices: {{count}}",
+    "unavailableCount": "Out of stock or discontinued: {{count}}",
+    "yours": "Your price",
+    "reference": "Illustrative estimate",
+    "collectedShort": "Collected price"
   },
   "builds": {
     "save": "Save build",
@@ -402,7 +425,13 @@
     "fanMixedSizes": "Fans in the {{zone}} zone must all be the same size.",
     "itxSinglePcie": "{{board}} has a single PCIe slot, used by the graphics card.",
     "expansionSlots": "The build needs {{used}} expansion slots, but the case has {{available}}.",
-    "missingPart": "Choose a {{part}} to complete the build."
+    "missingPart": "Choose a {{part}} to complete the build.",
+    "notChecked": {
+      "psuDimensions": "The power supply's length against the case is not checked. The catalog has no verified supply dimensions.",
+      "psuCables": "The number of power cables the supply provides (graphics-card and drive connectors) is not checked.",
+      "storageLanes": "Shared lanes are not checked: on some boards, using certain M.2 slots disables SATA ports or PCIe slots.",
+      "memorySupportList": "The board maker's tested-memory list is not checked. Memory type, slots and capacity are."
+    }
   },
   "spec": {
     "socket": "Socket",
@@ -780,5 +809,105 @@
       "storageCapacity": "{{from}} GB → {{to}} GB capacity"
     },
     "empty": "No compatible step-up found in the catalog."
+  },
+  "plan": {
+    "title": "Plan a build",
+    "intro": "Choose what the PC is for. SpecCraft searches the catalog for compatible builds inside your budget. Fit scores compare specifications with simple targets. They are not performance figures.",
+    "useCase": "Use case",
+    "useCases": {
+      "gaming": "Gaming",
+      "office": "Office and study",
+      "development": "Software development",
+      "content": "Content creation"
+    },
+    "needBudget": "Set a budget in the price section to plan builds.",
+    "keep": "Keep these parts",
+    "keepNone": "Nothing installed yet.",
+    "skipOutdated": "Skip parts with outdated prices",
+    "run": "Plan builds",
+    "running": "Planning…",
+    "status": {
+      "budget-too-low": "No compatible build fits this budget. The cheapest compatible build found costs about {{minimum}}.",
+      "locked-incompatible": "The parts you kept do not work together, so no plan was made.",
+      "locked-over-budget": "The parts you kept already cost {{total}}, which is more than the budget.",
+      "no-valid-configuration": "No compatible build could be assembled around those parts. Nothing suitable was left for: {{category}}."
+    },
+    "kind": {
+      "best-fit": "Best fit",
+      "balanced": "Balanced",
+      "lowest-cost": "Lowest cost"
+    },
+    "total": "{{total}} total, {{remaining}} left",
+    "score": "Specification fit {{score}} of 100",
+    "parts": "Parts in this build",
+    "apply": "Use this build",
+    "applied": "Build updated. Undo restores the previous one.",
+    "warnings": "{{count}} compatibility warning(s) to review.",
+    "unknownPrice": "{{count}} kept part(s) have no price and are not in the total.",
+    "note": "Prices come from collected data or illustrative estimates and are not live. Plans only include parts the compatibility engine can verify.",
+    "reason": {
+      "locked": "Kept {{count}} part(s) you chose.",
+      "platform": "{{cpu}} on {{board}} ({{socket}} socket).",
+      "gpu": "{{gpu}} has {{gb}} GB of graphics memory (target for this use: {{target}} GB).",
+      "integratedGraphics": "{{cpu}} has built-in graphics, so no separate graphics card is needed.",
+      "ram": "{{gb}} GB of memory (target: {{target}} GB).",
+      "storage": "{{gb}} GB of storage (target: {{target}} GB).",
+      "psu": "{{watts}} W power supply for an estimated {{estimate}} W peak load.",
+      "remaining": "{{amount}} left in the budget."
+    }
+  },
+  "upgradePath": {
+    "title": "Upgrade path",
+    "intro": "Enter how much more you can spend. SpecCraft lists upgrade steps one at a time, each checked for compatibility, until the extra budget runs out.",
+    "extra": "Extra budget ({{currency}})",
+    "run": "Find upgrades",
+    "useCase": "Planned for: {{useCase}}",
+    "status": {
+      "build-incompatible": "Fix the compatibility problems in this build first. Upgrades are only planned from a build without them.",
+      "no-budget": "Enter an extra budget above zero.",
+      "nothing-to-upgrade": "No compatible upgrade fits that budget."
+    },
+    "step": "Step {{n}}: {{from}} → {{to}}",
+    "withPsu": "Includes a new power supply: {{psu}}",
+    "cost": "Costs {{cost}} · {{remaining}} left",
+    "gain": "Specification fit {{before}} → {{after}} of 100",
+    "warnings": "Adds {{count}} compatibility warning(s).",
+    "skipped": "{{count}} swap(s) were skipped because a price was unknown.",
+    "apply": "Apply all steps",
+    "applied": "Upgrades applied. Undo restores the previous build.",
+    "note": "Steps compare specifications only. SpecCraft does not predict performance."
+  },
+  "clearance": {
+    "title": "Clearances",
+    "note": "Published dimensions compared with the case and cooler limits.",
+    "fits": "{{margin}} mm to spare",
+    "fitsSlots": "{{margin}} slot(s) to spare",
+    "exact": "Exact fit",
+    "over": "{{margin}} mm too large",
+    "overSlots": "{{margin}} slot(s) too many",
+    "unknown": "Not in the catalog",
+    "line": "{{value}} of {{limit}} {{unit}}",
+    "gpu-length": "Graphics card length",
+    "gpu-slots": "Expansion slots used",
+    "cooler-height": "Cooler height",
+    "cooler-ram": "Memory height under the cooler",
+    "units": {
+      "mm": "mm",
+      "slots": "slots"
+    }
+  },
+  "cables": {
+    "title": "Connections to make",
+    "intro": "The cables that normally join the parts you have installed. Check each part's manual for exact connectors.",
+    "note": "SpecCraft does not model cable lengths, routing or how many cables a supply includes.",
+    "steps": {
+      "motherboard-power": "Main motherboard power from the power supply (the large connector).",
+      "cpu-power": "Processor power connector(s) near the top edge of the board.",
+      "gpu-power": "{{gpu}}: power connector(s) listed by the catalog: {{connectors}}.",
+      "sata-drives": "{{count}} SATA drive(s): one data cable each, plus power from the supply.",
+      "cooler-header": "{{cooler}}: fan cable to the CPU fan header on the board.",
+      "aio-pump": "{{cooler}}: pump cable to the pump or CPU header, and radiator fans to fan headers.",
+      "case-fans": "{{count}} case fan(s): connect each to a fan header on the board."
+    }
   }
 }

@@ -9,7 +9,7 @@ import { catalog, listItems, type CatalogItem } from '@/features/catalog/catalog
 import { CATEGORIES, type Category } from '@/features/catalog/schemas'
 import { specRows } from '@/features/catalog/specs'
 import { evaluateBuild } from '@/features/compat/engine'
-import { summarizePrices } from '@/features/pricing/pricing'
+import { resolvePrice, summarizePrices } from '@/features/pricing/pricing'
 import { buildFromPreset, PRESETS } from '@/features/presets/presets'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -95,7 +95,10 @@ function PartsCompare({ category, selected, setParams }: { category: Category; s
       const cells = perItem.map((m) => (m.has(key) ? specText(key, m.get(key)!) : '—'))
       return { label: t(`spec.${key}`), cells, differs: new Set(cells).size > 1 }
     })
-    const priceCells = selected.map((i) => (i.price.amountUsd === null ? t('price.unknown') : money(i.price.amountUsd)))
+    const priceCells = selected.map((i) => {
+      const { unitUsd } = resolvePrice(i, {})
+      return unitUsd === null ? t('price.unknown') : money(unitUsd)
+    })
     return [{ label: t('part.price'), cells: priceCells, differs: new Set(priceCells).size > 1 }, ...specs]
     
   }, [selected, money, t, specText])

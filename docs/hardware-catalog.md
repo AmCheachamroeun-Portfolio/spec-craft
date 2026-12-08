@@ -33,3 +33,5 @@ JSON files in `src/features/catalog/data/`, one per category, each `{ "schemaVer
 2. Choose a `model.builder` from `catalog/modelBuilders.ts` (the 3D shape used).
 3. Run `pnpm test`: the catalog, geometry and engine tests will reject inconsistent data, and the geometry test checks the part against every case.
 4. Add a product link in `productUrl` only if you have verified it; otherwise the manufacturer site from `manufacturers.json` is used.
+
+Collected prices are not stored in the catalog. They live in `src/features/pricing/data/prices.json`, keyed by catalog id, so the catalog stays a record of specifications. `price.amountUsd` in the catalog is the illustrative reference estimate.

@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import { suggestReplacements } from '@/features/compat/candidates'
 import type { Issue } from '@/features/compat/engine'
-import { displayToUsd, usdToDisplay } from '@/features/pricing/pricing'
+import { priceCatalog } from '@/features/pricing/priceCatalog'
+import { OutdatedTag } from '@/features/pricing/PriceNote'
+import { useShortDate } from '@/features/pricing/useShortDate'
+import { displayToUsd, isUnavailable, usdToDisplay } from '@/features/pricing/pricing'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { TextInput } from '@/shared/ui/field'
@@ -19,6 +22,8 @@ import { captureViewport } from '@/stores/view'
 import { useAnalysis, useIssueText, useMoney } from './analysis'
 import { Checklist } from './Checklist'
 import { useExportActions } from './exportActions'
+import { cableGuide } from '@/features/build/cables'
+import { Planner } from './Planner'
 import { Upgrades } from './Upgrades'
 
 function Suggestions({ issue }: { issue: Issue }) {
@@ -94,6 +99,50 @@ function Issues() {
   )
 }
 
+function NotCheckedList() {
+  const { t } = useTranslation()
+  const { report } = useAnalysis()
+  if (report.notChecked.length === 0) return null
+  return (
+    <Section title={t('issues.notCheckedTitle')}>
+      <details className="text-[13px]">
+        <summary className="cursor-pointer text-fg-muted hover:text-fg">
+          {t('issues.notCheckedTitle')} · {report.notChecked.length}
+        </summary>
+        <p className="mt-1.5 text-xs text-fg-subtle">{t('issues.notCheckedIntro')}</p>
+        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+          {report.notChecked.map((entry) => (
+            <li key={entry.id}>{t(entry.messageKey)}</li>
+          ))}
+        </ul>
+      </details>
+    </Section>
+  )
+}
+
+function CableGuide() {
+  const { t } = useTranslation()
+  const { parts } = useAnalysis()
+  const steps = cableGuide(parts)
+  if (steps.length === 0) return null
+  return (
+    <Section title={t('cables.title')}>
+      <details className="text-[13px]">
+        <summary className="cursor-pointer text-fg-muted hover:text-fg">
+          {t('cables.title')} · {steps.length}
+        </summary>
+        <p className="mt-1.5 text-xs text-fg-subtle">{t('cables.intro')}</p>
+        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-fg-muted">
+          {steps.map((step) => (
+            <li key={step.id}>{t(`cables.steps.${step.id}`, step.params)}</li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-xs text-fg-subtle">{t('cables.note')}</p>
+      </details>
+    </Section>
+  )
+}
+
 function Power() {
   const { t } = useTranslation()
   const { report, parts } = useAnalysis()
@@ -139,6 +188,8 @@ function Price() {
   const money = useMoney()
   const currency = useSettings((s) => s.currency)
   const khrRate = useSettings((s) => s.khrRate)
+  const shortDate = useShortDate()
+  const lastRun = priceCatalog.lastSuccessfulRunAt
   const [draft, setDraft] = useState<string | null>(null)
   const budgetShown = build.budgetUsd === null ? '' : String(Math.round(usdToDisplay(build.budgetUsd, currency, khrRate) * 100) / 100)
 
@@ -156,6 +207,15 @@ function Price() {
         {prices.unknownCount > 0 ? <span className="text-xs text-warn">{t('price.unknownCount', { count: prices.unknownCount })}</span> : null}
       </div>
       <p className="mt-1 text-xs text-fg-subtle">{t('price.disclaimer')}</p>
+      <p className="mt-0.5 text-xs text-fg-subtle">
+        {lastRun ? t('price.lastCollected', { date: shortDate(lastRun) }) : t('price.noneCollected')}
+      </p>
+      {prices.outdatedCount > 0 ? (
+        <p className="mt-1 text-xs font-medium text-warn">{t('price.outdatedCount', { count: prices.outdatedCount })}</p>
+      ) : null}
+      {prices.unavailableCount > 0 ? (
+        <p className="mt-1 text-xs font-medium text-bad">{t('price.unavailableCount', { count: prices.unavailableCount })}</p>
+      ) : null}
       <div className="mt-3 grid grid-cols-[1fr_auto] items-end gap-2">
         <div>
           <label htmlFor="budget" className="mb-1 block text-xs font-medium text-fg-muted">
@@ -189,7 +249,9 @@ function Price() {
                 </span>
                 <span className="tabular shrink-0 text-fg-muted">
                   {line.subtotalUsd === null ? t('price.unknown') : money(line.subtotalUsd)}
-                  {line.kind === 'user' ? <span className="ml-1 text-accent">·</span> : null}
+                  {line.kind === 'user' ? <span className="ml-1 text-accent" title={t('price.yours')}>·</span> : null}
+                  {line.kind === 'collected' && line.freshness === 'outdated' ? <OutdatedTag className="ml-1.5" /> : null}
+                  {isUnavailable(line.availability) ? <span className="ml-1.5 text-[11px] font-medium text-bad">{t(`price.availability.${line.availability}`)}</span> : null}
                 </span>
               </li>
             ))}
@@ -274,9 +336,12 @@ export function SummaryTab() {
         </Section>
         <Checklist />
         <Issues />
+        <NotCheckedList />
         <Price />
         <Power />
+        <CableGuide />
         <Upgrades />
+        <Planner />
       </div>
       <Actions />
     </div>

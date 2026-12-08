@@ -23,6 +23,18 @@ Summary tab. Steps follow assembly order: case, motherboard, processor, cooler, 
 
 Compatible / warning / incompatible / insufficient data / incomplete. Each issue explains itself, and "Show alternatives" lists catalog parts that clear it without making the build worse. See [compatibility-engine.md](compatibility-engine.md).
 
+## Collected prices
+
+Prices can be collected periodically by a scheduled GitHub Actions job and shown with their source, link, last-checked date, availability and an Outdated tag. They are never described as live. Your own prices always win. With no source enabled (the shipped state) the app shows reference estimates. See [pricing.md](pricing.md).
+
+## Plan a build and upgrade path
+
+Summary tab. Choose a use case, keep any installed parts you want, and get up to three verified compatible builds inside the budget (best fit, balanced, lowest cost) with the reasons. An upgrade path lists compatible upgrade steps one at a time within an extra budget. Both are deterministic and compare specifications only. See [recommendation-methodology.md](recommendation-methodology.md).
+
+## Not checked, clearances and connections
+
+The Summary lists checks SpecCraft could not make for lack of data, plus a connections checklist for the installed parts. The Part tab shows clearances for graphics cards and air coolers from catalog dimensions.
+
 ## Pricing and budget
 
 Reference price per part, per-part custom price, total, budget in USD or KHR with remaining/over amount, configurable KHR rate. See [pricing.md](pricing.md).
@@ -49,4 +61,4 @@ Browse the catalog by category with a 3D preview and a "fits your build" indicat
 
 ## Not implemented
 
-Custom hardware entries, per-part information hotspots in the 3D view, an animated cable-routing visualisation and a before/after build diff were considered and left out. See [known-limitations.md](known-limitations.md).
+Custom hardware entries, per-part information hotspots, 3D measurement overlays, a drawn cable-routing view and a before/after build diff were considered and left out. See [known-limitations.md](known-limitations.md).

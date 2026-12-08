@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { specRows } from '@/features/catalog/specs'
 import { FAN_DEFAULT_DIRECTION, type PartSlot } from '@/features/build/types'
 import { slotZone } from '@/features/build/mounting'
-import { displayToUsd, unitPrice, usdToDisplay } from '@/features/pricing/pricing'
+import { displayToUsd, resolvePrice, usdToDisplay } from '@/features/pricing/pricing'
+import { CollectedPriceNote } from '@/features/pricing/PriceNote'
+import type { CatalogItem } from '@/features/catalog/catalog'
 import { itemForSlot } from '@/features/viewport/labels'
 import { Button } from '@/shared/ui/button'
 import { TextInput } from '@/shared/ui/field'
@@ -15,16 +17,22 @@ import { useSettings } from '@/stores/settings'
 import { useView } from '@/stores/view'
 import { useAnalysis, useIssueText, useSpecText } from './analysis'
 import { CATEGORY_ICON } from './categories'
+import { Clearances } from './Clearances'
 import { useBuilderUi } from './ui'
 
-function PriceEditor({ id, referenceUsd, status, source, date }: { id: string; referenceUsd: number | null; status: string; source: string; date: string | null }) {
+function PriceEditor({ item }: { item: CatalogItem }) {
   const { t } = useTranslation()
+  const { id, price } = item
+  const { status, source, referenceDate: date } = price
   const currency = useSettings((s) => s.currency)
   const khrRate = useSettings((s) => s.khrRate)
   const override = useBuild((s) => s.build.priceOverrides[id])
+  const info = resolvePrice(item, {})
   const [draft, setDraft] = useState<string | null>(null)
   const shown = override === undefined ? '' : String(Math.round(usdToDisplay(override, currency, khrRate) * 100) / 100)
-  const reference = referenceUsd === null ? t('price.unknown') : `${Math.round(usdToDisplay(referenceUsd, currency, khrRate) * 100) / 100} ${currency}`
+  const baseUsd = info.unitUsd
+  const reference = baseUsd === null ? t('price.unknown') : `${Math.round(usdToDisplay(baseUsd, currency, khrRate) * 100) / 100} ${currency}`
+  const collected = info.kind === 'collected'
 
   const commit = (text: string) => {
     setDraft(null)
@@ -55,9 +63,16 @@ function PriceEditor({ id, referenceUsd, status, source, date }: { id: string; r
         ) : null}
       </div>
       <p className="mt-1.5 text-xs text-fg-subtle">
-        {override !== undefined ? t('part.priceYours') : status === 'verified' ? t('part.priceVerified', { date: date ?? '' }) : t('part.priceIllustrative')}
-        {override === undefined ? ` ${source}` : ''}
+        {override !== undefined
+          ? t('part.priceYours')
+          : collected
+            ? t('price.collectedShort')
+            : status === 'verified'
+              ? t('part.priceVerified', { date: date ?? '' })
+              : t('part.priceIllustrative')}
+        {override === undefined && !collected ? ` ${source}` : ''}
       </p>
+      <CollectedPriceNote info={info} />
     </div>
   )
 }
@@ -84,8 +99,6 @@ export function PartTab() {
   const Icon = CATEGORY_ICON[item.category]
   const related = report.issues.filter((i) => i.severity !== 'incomplete' && i.categories.includes(item.category))
   const status = report.byCategory[item.category] ?? 'compatible'
-  const { unitUsd } = unitPrice(item, build.priceOverrides)
-  void unitUsd
   const rows = specRows(item)
 
   const [, indexText] = selected.split(':')
@@ -154,6 +167,8 @@ export function PartTab() {
         ) : null}
       </Section>
 
+      <Clearances item={item} />
+
       <Section title={t('part.specs')}>
         <dl>
           {rows.map((row) => (
@@ -165,7 +180,7 @@ export function PartTab() {
       </Section>
 
       <Section title={t('part.price')}>
-        <PriceEditor id={item.id} referenceUsd={item.price.amountUsd} status={item.price.status} source={item.price.source} date={item.price.referenceDate} />
+        <PriceEditor item={item} />
       </Section>
 
       <Section title={t('part.about')}>

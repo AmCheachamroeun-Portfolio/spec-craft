@@ -3,7 +3,7 @@ import { specSummary } from '../catalog/specs'
 import type { CompatReport } from '../compat/engine'
 import type { ResolvedParts } from '../build/parts'
 import type { Build } from '../build/types'
-import type { PriceSummary } from '../pricing/pricing'
+import type { PriceKind, PriceSummary } from '../pricing/pricing'
 import { fileSlug } from './serialize'
 
 export interface ReportLine {
@@ -13,7 +13,7 @@ export interface ReportLine {
   quantity: number
   spec: string
   unitUsd: number | null
-  priceKind: 'reference' | 'user' | 'unknown'
+  priceKind: PriceKind
   subtotalUsd: number | null
 }
 

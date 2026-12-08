@@ -1,0 +1,11 @@
+{
+  "generated": "2026-12-01",
+  "products": [
+    { "name": "AMD Ryzen 5 7600 Processor", "mpn": "100-100001015BOX", "price": "189.00", "currency": "USD", "stock": "in_stock", "link": "https://shop.example/p/7600" },
+    { "name": "AMD Ryzen 5 7600X Processor", "mpn": "100-100000593WOF", "price": "239.00", "currency": "USD", "stock": "in_stock", "link": "https://shop.example/p/7600x" },
+    { "name": "Corsair RM750e (2023)", "mpn": "CP-9020248-NA", "price": "0", "currency": "USD", "stock": "in_stock", "link": "https://shop.example/p/rm750e" },
+    { "name": "Kingston NV2 1TB", "mpn": "SNV2S/1000G", "price": "1,299.00", "currency": "USD", "stock": "out_of_stock", "link": "https://shop.example/p/nv2" },
+    { "name": "Samsung 980 PRO 1TB", "mpn": "MZ-V8P1T0BW", "price": "400000", "currency": "KHR", "stock": "limited", "link": "https://shop.example/p/980pro" },
+    { "name": "Crucial MX500 500GB", "mpn": "CT500MX500SSD1", "price": "free", "currency": "USD", "stock": "in_stock", "link": "https://shop.example/p/mx500" }
+  ]
+}

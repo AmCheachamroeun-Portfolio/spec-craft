@@ -7,7 +7,9 @@ import type { Category } from '@/features/catalog/schemas'
 import { evaluateCandidate } from '@/features/compat/candidates'
 import { setFan } from '@/features/build/model'
 import { evaluateBuild, worstSeverity, type Severity } from '@/features/compat/engine'
-import { unitPrice } from '@/features/pricing/pricing'
+import { resolvePrice } from '@/features/pricing/pricing'
+import { AvailabilityLabel, OutdatedTag } from '@/features/pricing/PriceNote'
+import type { Availability } from '@/features/pricing/priceSchema'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Select, TextInput } from '@/shared/ui/field'
@@ -27,6 +29,8 @@ interface Row {
   severity: Severity
   reason: string | null
   price: number | null
+  outdated: boolean
+  availability: Availability
 }
 
 /** Chooser for one category. Every candidate is checked against the current build before it is shown. */
@@ -70,7 +74,8 @@ export function PartPicker() {
         const first = result.issues.find((i) => i.severity === result.severity)
         reason = first ? issueText(first) : null
       }
-      return { item, severity, reason, price: unitPrice(item, build.priceOverrides).unitUsd }
+      const priced = resolvePrice(item, build.priceOverrides)
+      return { item, severity, reason, price: priced.unitUsd, outdated: priced.kind === 'collected' && priced.freshness === 'outdated', availability: priced.availability }
     })
     // issueText changes identity each render but is pure on language; build/headroom drive the result.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -177,7 +182,7 @@ export function PartPicker() {
 
       <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto" aria-label={t('picker.results')}>
         {visible.length === 0 ? <li className="px-4 py-10 text-center text-sm text-fg-muted">{t('picker.empty')}</li> : null}
-        {visible.map(({ item, severity, reason, price }) => {
+        {visible.map(({ item, severity, reason, price, outdated, availability }) => {
           const installed = currentIds.has(item.id)
           return (
             <li key={item.id}>
@@ -194,7 +199,11 @@ export function PartPicker() {
                   <span className="block truncate text-xs text-fg-muted">{specSummary(item)}</span>
                   {reason ? <span className="mt-1 block text-xs text-fg-subtle">{reason}</span> : null}
                 </span>
-                <span className="tabular shrink-0 text-[13px] text-fg-muted">{price === null ? t('price.unknown') : money(price)}</span>
+                <span className="shrink-0 text-right">
+                  <span className="tabular block text-[13px] text-fg-muted">{price === null ? t('price.unknown') : money(price)}</span>
+                  {outdated ? <OutdatedTag className="mt-0.5 inline-block" /> : null}
+                  <AvailabilityLabel availability={availability} className="block" />
+                </span>
               </button>
             </li>
           )
