@@ -15,10 +15,11 @@ export function ClearanceHud() {
   const { t } = useTranslation()
   const enabled = useView((s) => s.clearanceView)
   const selected = useView((s) => s.selected)
-  const { parts } = useBuildAnalysis(useDisplayedBuild())
+  const displayed = useDisplayedBuild()
+  const { parts } = useBuildAnalysis(displayed)
   if (!enabled) return null
   const item = selected ? itemForSlot(parts, selected) : undefined
-  const rows = item ? clearancesFor(item, parts) : []
+  const rows = item ? clearancesFor(item, parts, displayed.appearance.studio?.gpu?.mount) : []
   const measurements = item ? specRows(item).filter(({ key }) =>
     ['dimensions', 'length', 'height', 'slotWidth', 'radiator', 'radiatorThickness', 'psuLength', 'size', 'thickness'].includes(key),
   ) : []

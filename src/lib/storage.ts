@@ -8,6 +8,8 @@ export const STORAGE_KEYS = {
   customParts: 'speccraft:v1:custom-parts',
   collection: 'speccraft:v1:collection',
   lightingPresets: 'speccraft:v1:lighting-presets',
+  recentColors: 'speccraft:v1:recent-colors',
+  lightingFavorites: 'speccraft:v1:lighting-favorites',
 } as const
 
 export interface Envelope<T> {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   APPEARANCE_PRESETS,
@@ -9,6 +9,7 @@ import {
   copyCompatibleAppearance,
   DEFAULT_CABLES,
   DEFAULT_COOLING,
+  DEFAULT_DISPLAY,
   FINISHES,
   globalLight,
   independentLight,
@@ -16,18 +17,22 @@ import {
   lightingZones,
   lampKind,
 } from '@/features/build/customization'
+import { getItem } from '@/features/catalog/catalog'
 import { itemForSlot, resolveParts } from '@/features/build/parts'
 import {
   FAN_DEFAULT_DIRECTION,
+  DISPLAY_MODES,
+  GPU_MOUNTS,
   LIGHTING_PRESETS,
   RGB_TARGETS,
   type Appearance,
   type PartSlot,
 } from '@/features/build/types'
+import { deleteImage, newImageId, saveImage, type ImageError } from '@/lib/imageStore'
 import { FAN_ZONES } from '@/features/catalog/schemas'
-import { zoneSupportsRadiator } from '@/features/build/mounting'
+import { effectiveGpuMount, verticalGpuFit, zoneSupportsRadiator } from '@/features/build/mounting'
 import { Button } from '@/shared/ui/button'
-import { Field, Select } from '@/shared/ui/field'
+import { Field, Select, TextInput } from '@/shared/ui/field'
 import { Section } from '@/shared/ui/section'
 import { Segmented } from '@/shared/ui/segmented'
 import { notify } from '@/shared/ui/toast'
@@ -47,8 +52,14 @@ import { FanSection } from './PartsPanel'
 import { WarningLinks } from './WarningLinks'
 import { useAnalysis, useIssueText } from './analysis'
 
-const TABS = ['lighting', 'appearance', 'cooling', 'cables', 'scene'] as const
+const TABS = ['lighting', 'appearance', 'cooling', 'cables', 'display', 'scene'] as const
 let copied: Appearance | null = null
+
+const CABLE_SWATCHES = [
+  { id: 'black', primary: '#292c32', accent: '#292c32' },
+  { id: 'white', primary: '#eef0f4', accent: '#eef0f4' },
+  { id: 'twoTone', primary: '#292c32', accent: '#e6e8eb' },
+] as const
 
 function without<T>(map: Record<string, T> | undefined, key: string) {
   return Object.fromEntries(Object.entries(map ?? {}).filter(([entry]) => entry !== key))
@@ -246,6 +257,8 @@ function AppearancePanel() {
   const appearance = build.appearance
   const studio = appearance.studio
   const finish = active ? studio?.finishes?.[active] : undefined
+  const fit = parts.case && parts.gpu ? verticalGpuFit(parts.case, parts.gpu) : null
+  const gpuMount = effectiveGpuMount(studio?.gpu?.mount, parts.case, parts.gpu)
   return (
     <>
       <Section title={t('look.presets')}>
@@ -351,6 +364,48 @@ function AppearancePanel() {
           ) : null}
         </div>
       </Section>
+      {parts.gpu ? (
+        <Section title={t('studio.gpuMount')}>
+          <div className="space-y-2">
+            <p className="text-xs text-fg-subtle">{t('studio.gpuMountNote')}</p>
+            <Field label={t('studio.gpuOrientation')}>
+              {(id) => (
+                <Select
+                  id={id}
+                  value={gpuMount}
+                  onChange={(event) => {
+                    const mount = GPU_MOUNTS.find((value) => value === event.currentTarget.value)
+                    if (mount) updateStudio((state) => ({ ...state, gpu: { ...state.gpu, mount } }))
+                  }}
+                >
+                  <option value="horizontal">{t('studio.gpuHorizontal')}</option>
+                  <option value="vertical" disabled={!parts.case || (fit?.margin ?? 0) < 0}>
+                    {t('studio.gpuVertical')}
+                  </option>
+                </Select>
+              )}
+            </Field>
+            {fit ? (
+              <p className={fit.margin < 0 ? 'text-xs text-bad' : 'text-xs text-fg-muted'}>
+                {t(fit.margin < 0 ? 'studio.gpuVerticalNoFit' : 'studio.gpuVerticalFit', {
+                  required: fit.required,
+                  available: fit.available,
+                })}
+              </p>
+            ) : null}
+            {gpuMount === 'horizontal' && parts.case ? (
+              <Toggle
+                checked={Boolean(studio?.gpu?.support)}
+                onChange={(support) =>
+                  updateStudio((state) => ({ ...state, gpu: { mount: state.gpu?.mount ?? 'horizontal', support } }))
+                }
+              >
+                {t('studio.gpuSupport')}
+              </Toggle>
+            ) : null}
+          </div>
+        </Section>
+      ) : null}
       <Section title={t('studio.finishes')}>
         <p className="mb-2 text-xs text-fg-subtle">{t('studio.finishNote')}</p>
         {active && item ? (
@@ -608,6 +663,22 @@ function CablesPanel() {
         <Toggle checked={cables.visible} onChange={(visible) => patch({ visible })}>
           {t('studio.showCables')}
         </Toggle>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('studio.cableQuick')}>
+          {CABLE_SWATCHES.map((swatch) => (
+            <Button
+              key={swatch.id}
+              size="sm"
+              onClick={() => patch({ primary: swatch.primary, accent: swatch.accent, visible: true })}
+            >
+              <span
+                aria-hidden
+                className="mr-1.5 inline-block size-3 rounded-full border border-line-strong"
+                style={{ background: `linear-gradient(90deg, ${swatch.primary} 50%, ${swatch.accent} 50%)` }}
+              />
+              {t(`studio.cableLooks.${swatch.id}`)}
+            </Button>
+          ))}
+        </div>
         <ColorControl
           label={t('studio.cablePrimary')}
           value={cables.primary}
@@ -626,10 +697,147 @@ function CablesPanel() {
   )
 }
 
+function DisplayPanel() {
+  const { t } = useTranslation()
+  const build = useBuild((s) => s.build)
+  const display = build.appearance.studio?.display ?? DEFAULT_DISPLAY
+  const input = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState<ImageError | null>(null)
+  const [busy, setBusy] = useState(false)
+  const patch = (change: Partial<typeof display>) =>
+    updateStudio((state) => ({ ...state, display: { ...(state.display ?? DEFAULT_DISPLAY), ...change } }))
+
+  async function upload(file: File) {
+    setBusy(true)
+    setError(null)
+    const id = newImageId(build.id)
+    const result = await saveImage(id, file)
+    setBusy(false)
+    if (!result.ok) return setError(result.error)
+    const previous = useBuild.getState().build.appearance.studio?.display?.imageId
+    patch({ mode: 'image', imageId: id, enabled: true })
+    if (previous) void deleteImage(previous)
+  }
+  function clearImage() {
+    if (display.imageId) void deleteImage(display.imageId)
+    setError(null)
+    updateStudio((state) => ({
+      ...state,
+      display: { ...(state.display ?? DEFAULT_DISPLAY), imageId: undefined, mode: 'clock' },
+    }))
+  }
+
+  return (
+    <Section title={t('studio.display')}>
+      <div className="space-y-3">
+        <p className="text-xs text-fg-subtle">{t('studio.displayNote')}</p>
+        <Toggle checked={display.enabled} onChange={(enabled) => patch({ enabled })}>
+          {t('studio.displayOn')}
+        </Toggle>
+        <Segmented
+          label={t('studio.displayMode')}
+          size="sm"
+          className="w-full"
+          value={display.mode}
+          onChange={(mode) => patch({ mode })}
+          options={DISPLAY_MODES.map((value) => ({ value, label: t(`studio.displayModes.${value}`) }))}
+        />
+        {display.mode === 'clock' ? (
+          <>
+            <Toggle checked={Boolean(display.hour12)} onChange={(hour12) => patch({ hour12 })}>
+              {t('studio.displayHour12')}
+            </Toggle>
+            <p className="text-xs text-fg-subtle">{t('studio.displayClockNote')}</p>
+          </>
+        ) : null}
+        {display.mode === 'text' ? (
+          <Field label={t('studio.displayText')}>
+            {(id) => (
+              <TextInput
+                id={id}
+                maxLength={24}
+                value={display.text}
+                onChange={(event) => patch({ text: event.currentTarget.value })}
+              />
+            )}
+          </Field>
+        ) : null}
+        {display.mode === 'image' ? (
+          <div className="space-y-2">
+            <input
+              ref={input}
+              type="file"
+              hidden
+              accept="image/png,image/jpeg,image/webp"
+              aria-label={t('studio.displayUpload')}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                event.currentTarget.value = ''
+                if (file) void upload(file)
+              }}
+            />
+            <div className="flex flex-wrap gap-1.5">
+              <Button size="sm" disabled={busy} onClick={() => input.current?.click()}>
+                {t(display.imageId ? 'studio.displayReplace' : 'studio.displayUpload')}
+              </Button>
+              {display.imageId ? (
+                <Button size="sm" variant="ghost" onClick={clearImage}>
+                  {t('studio.displayRemoveImage')}
+                </Button>
+              ) : null}
+            </div>
+            <p className="text-xs text-fg-subtle">{t('studio.displayImageNote')}</p>
+            {error ? (
+              <p role="alert" className="text-xs text-warn">
+                {t(`studio.displayError.${error}`)}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        <ColorControl
+          label={t('studio.displayBackground')}
+          value={display.background}
+          onChange={(background) => patch({ background })}
+        />
+        {display.mode !== 'image' ? (
+          <ColorControl
+            label={t('studio.displayTextColor')}
+            value={display.color}
+            onChange={(color) => patch({ color })}
+          />
+        ) : null}
+        <Percent
+          label={t('studio.displayBrightness')}
+          value={display.brightness}
+          min={10}
+          onChange={(brightness) => patch({ brightness })}
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            if (display.imageId) void deleteImage(display.imageId)
+            setError(null)
+            updateStudio((state) => ({ ...state, display: undefined }))
+          }}
+        >
+          {t('studio.displayReset')}
+        </Button>
+      </div>
+    </Section>
+  )
+}
+
 export function LookTab() {
   const { t } = useTranslation()
   const lightingStyle = useBuild((s) => s.build.appearance.lighting)
-  const [tab, setTab] = useState<(typeof TABS)[number]>('lighting')
+  const [requested, setTab] = useState<(typeof TABS)[number]>('lighting')
+  const hasAio = useBuild((s) => {
+    const cooler = s.build.coolerId ? getItem('cooler', s.build.coolerId) : undefined
+    return cooler?.coolerType === 'aio'
+  })
+  const visibleTabs = TABS.filter((value) => value !== 'display' || hasAio)
+  const tab = visibleTabs.includes(requested) ? requested : 'lighting'
   const [canPaste, setCanPaste] = useState(Boolean(copied))
   return (
     <div className="h-full overflow-y-auto">
@@ -640,13 +848,14 @@ export function LookTab() {
           className="w-full flex-wrap [&>*]:h-auto [&>*]:min-h-8 [&>*]:flex-1 [&>*]:px-1.5"
           value={tab}
           onChange={setTab}
-          options={TABS.map((value) => ({ value, label: t(`studio.${value}`) }))}
+          options={visibleTabs.map((value) => ({ value, label: t(`studio.${value}`) }))}
         />
       </div>
       {tab === 'lighting' ? <LightingPanel /> : null}
       {tab === 'appearance' ? <AppearancePanel /> : null}
       {tab === 'cooling' ? <CoolingPanel /> : null}
       {tab === 'cables' ? <CablesPanel /> : null}
+      {tab === 'display' ? <DisplayPanel /> : null}
       {tab === 'scene' ? (
         <Section title={t('studio.scene')}>
           <StudioSettings />

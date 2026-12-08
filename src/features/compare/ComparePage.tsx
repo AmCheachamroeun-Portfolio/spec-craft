@@ -3,6 +3,8 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { useMoney, useSpecText } from '@/features/builder/analysis'
+import { appearanceFacts, differingFacts, type AppearanceFactId } from '@/features/build/appearanceFacts'
+import { copyCompatibleAppearance } from '@/features/build/customization'
 import { resolveParts } from '@/features/build/parts'
 import type { Build } from '@/features/build/types'
 import { catalog, getAnyItem, listAllItems, type CatalogItem } from '@/features/catalog/catalog'
@@ -14,6 +16,7 @@ import { buildFromPreset, PRESETS } from '@/features/presets/presets'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Select } from '@/shared/ui/field'
+import { notify } from '@/shared/ui/toast'
 import { Segmented } from '@/shared/ui/segmented'
 import { StatusLabel } from '@/shared/ui/status'
 import { useBuild } from '@/stores/build'
@@ -28,7 +31,7 @@ function ids(value: string | null): string[] {
 }
 
 /** A comparison table: first column labels, one column per compared thing. */
-function Table({ head, rows }: { head: { key: string; title: string; subtitle?: string; onRemove?: () => void }[]; rows: { label: string; cells: string[]; differs: boolean }[] }) {
+function Table({ head, rows }: { head: { key: string; title: string; subtitle?: string; thumbnail?: string; onRemove?: () => void }[]; rows: { label: string; cells: string[]; swatches?: string[][]; differs: boolean }[] }) {
   const { t } = useTranslation()
   return (
     <div className="overflow-x-auto rounded-panel border border-line bg-surface">
@@ -44,6 +47,7 @@ function Table({ head, rows }: { head: { key: string; title: string; subtitle?: 
                   <div className="min-w-0">
                     <div className="text-sm font-semibold leading-snug">{h.title}</div>
                     {h.subtitle ? <div className="mt-0.5 text-xs font-normal text-fg-muted">{h.subtitle}</div> : null}
+                    {h.thumbnail ? <img src={h.thumbnail} alt="" className="mt-2 aspect-[8/5] w-full max-w-48 rounded-control border border-line object-cover" /> : null}
                   </div>
                   {h.onRemove ? (
                     <Button size="iconSm" variant="ghost" aria-label={t('compare.remove', { name: h.title })} onClick={h.onRemove}>
@@ -64,6 +68,9 @@ function Table({ head, rows }: { head: { key: string; title: string; subtitle?: 
               </th>
               {row.cells.map((cell, i) => (
                 <td key={i} className="tabular p-3 align-top">
+                  {row.swatches?.[i]?.map((color) => (
+                    <span key={color} aria-hidden className="mr-1 inline-block size-3 rounded-full border border-line-strong align-middle" style={{ background: color }} />
+                  ))}
                   {cell}
                 </td>
               ))}
@@ -246,6 +253,15 @@ function BuildsCompare({ selectedKeys, setParams }: { selectedKeys: string[]; se
         />
       )}
       {chosen.length >= 2 ? (
+        <AppearanceCompare
+          items={chosen.map((c) => ({
+            key: c.key,
+            build: c.build,
+            thumbnail: saved.find((entry) => entry.build.id === c.key)?.thumbnail,
+          }))}
+        />
+      ) : null}
+      {chosen.length >= 2 ? (
         <div className="flex flex-wrap gap-4">
           {analysed.map((a) => (
             <div key={a.c.key} className="text-[13px]">
@@ -256,6 +272,76 @@ function BuildsCompare({ selectedKeys, setParams }: { selectedKeys: string[]; se
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** Appearance side by side: saved thumbnails (no extra renderers), a facts table and an apply action. */
+function AppearanceCompare({ items }: { items: { key: string; build: Build; thumbnail?: string }[] }) {
+  const { t } = useTranslation()
+  const facts = useMemo(() => items.map((entry) => appearanceFacts(entry.build.appearance)), [items])
+  const different = useMemo(() => differingFacts(facts), [facts])
+  const translate = (id: AppearanceFactId, value: string): string => {
+    switch (id) {
+      case 'effect':
+        return t(`look.effects.${value}`)
+      case 'glass':
+        return t(value === 'tinted' ? 'studio.tintedGlass' : 'studio.clearGlass')
+      case 'sidePanel':
+        return t(`viewport.panelStates.${value}`)
+      case 'cables':
+        return t(value === 'shown' ? 'compare.appearanceValue.shown' : 'compare.appearanceValue.hidden')
+      case 'gpuMount': {
+        const [mount, support] = value.split('+')
+        return `${t(mount === 'vertical' ? 'studio.gpuVertical' : 'studio.gpuHorizontal')}${support ? ` · ${t('studio.gpuSupport')}` : ''}`
+      }
+      case 'cooling':
+        return t(value === 'running' ? 'compare.appearanceValue.running' : 'compare.appearanceValue.stopped')
+      case 'display':
+        return value === 'off' ? t('compare.appearanceValue.off') : t(`studio.displayModes.${value}`)
+      case 'background':
+        return t(`look.backgrounds.${value}`)
+      case 'caseColor':
+        return value.toUpperCase()
+      case 'palette':
+        return value ? '' : '—'
+      default:
+        return value
+    }
+  }
+  const rows = facts[0]?.map((fact) => ({
+    label: t(`compare.appearanceFact.${fact.id}`),
+    cells: facts.map((list) => translate(fact.id, list.find((entry) => entry.id === fact.id)?.value ?? '')),
+    swatches: facts.map((list) => list.find((entry) => entry.id === fact.id)?.colors ?? []),
+    differs: different.has(fact.id),
+  })) ?? []
+  return (
+    <section className="space-y-3" aria-labelledby="appearance-compare">
+      <div>
+        <h2 id="appearance-compare" className="text-lg font-semibold tracking-tight">{t('compare.appearanceTitle')}</h2>
+        <p className="mt-1 text-[13px] text-fg-muted">{t('compare.appearanceNote')}</p>
+      </div>
+      <Table
+        head={items.map((entry) => ({ key: entry.key, title: entry.build.name, thumbnail: entry.thumbnail }))}
+        rows={rows}
+      />
+      <div className="flex flex-wrap gap-2">
+        {items
+          .filter((entry) => entry.key !== 'current')
+          .map((entry) => (
+            <Button
+              key={entry.key}
+              size="sm"
+              onClick={() => {
+                const state = useBuild.getState()
+                state.setAppearance(() => copyCompatibleAppearance(entry.build.appearance, state.build))
+                notify(t('compare.appearanceApplied', { name: entry.build.name }))
+              }}
+            >
+              {t('compare.applyAppearance', { name: entry.build.name })}
+            </Button>
+          ))}
+      </div>
+    </section>
   )
 }
 

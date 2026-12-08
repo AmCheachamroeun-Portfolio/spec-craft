@@ -8,6 +8,9 @@ import {
   SLOT_PITCH,
   boardPlacement,
   driveMounts,
+  effectiveGpuMount,
+  gpuThicknessMm,
+  VERTICAL_GPU_STANDOFF,
   zoneSupportsRadiator,
   psuPlacement,
   radiatorFanLayout,
@@ -35,7 +38,8 @@ import { AioPumpModel, AioRadiatorModel, AioTubes, AirCoolerModel, PUMP_PORTS, r
 import { BoardModel } from './models/board'
 import { CpuModel } from './models/cpu'
 import { FanModel } from './models/fan'
-import { GpuModel } from './models/gpu'
+import { GPU_Z0, GpuModel, GpuRiser, GpuSupportStand } from './models/gpu'
+import { HALF_PI } from './models/helpers'
 import { PcieCardModel } from './models/accessory'
 import { PsuModel } from './models/psu'
 import { RamModel } from './models/ram'
@@ -102,6 +106,7 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
     return !hiddenSlots.includes(slot)
   }
 
+  const gpuMount = hasBoard ? effectiveGpuMount(studio?.gpu?.mount, parts.case, parts.gpu) : 'horizontal'
   const instances: Instance[] = []
 
   // Staging row on the floor in front of the case for parts that have nothing to attach to yet.
@@ -238,7 +243,26 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
   if (parts.gpu) {
     const gpu = parts.gpu
     const [gx, gy] = toBoard(spec, 0, spec.pcieV)
-    boardPart('gpu', `gpu:${gpu.id}`, [gx, gy, P / 2], EXPLODE.gpu, <GpuModel item={gpu} />, gpu.lengthMm, 0)
+    if (gpuMount === 'vertical') {
+      // The card stands parallel to the side panel on a riser. Its lower edge sits near the board's lower edge.
+      const vy = toBoard(spec, 0, spec.height - 24)[1] - GPU_Z0
+      boardPart(
+        'gpu',
+        `gpu:${gpu.id}:vertical`,
+        [gx, vy, P / 2 + VERTICAL_GPU_STANDOFF],
+        EXPLODE.gpu,
+        <>
+          <group rotation={[-HALF_PI, 0, 0]}>
+            <GpuModel item={gpu} />
+          </group>
+          <GpuRiser standoff={VERTICAL_GPU_STANDOFF} slotY={gy - vy} />
+        </>,
+        gpu.lengthMm,
+        0,
+      )
+    } else {
+      boardPart('gpu', `gpu:${gpu.id}`, [gx, gy, P / 2], EXPLODE.gpu, <GpuModel item={gpu} />, gpu.lengthMm, 0)
+    }
   }
 
   // --- expansion cards -------------------------------------------------------------------
@@ -404,10 +428,27 @@ export function PcAssembly({ snapshot }: { snapshot?: Build }) {
     })
   }
 
+  let stand: { position: Vec3; length: number } | null = null
+  if (parts.case && parts.gpu && hasBoard && gpuMount === 'horizontal' && studio?.gpu?.support) {
+    const gpu = parts.gpu
+    const [gx, gy] = toBoard(spec, 0, spec.pcieV)
+    const underside = boardToCase(placement, [gx + gpu.lengthMm - 34, gy - gpuThicknessMm(gpu.slotWidth) - 2, P / 2 + GPU_Z0 + gpu.heightMm * 0.5])
+    const floorY = parts.case.shroudHeightMm + 1.3
+    // The shroud only covers the rear of the floor, so the stand sits on its front edge for long cards.
+    const shroudEnd = -parts.case.depthMm / 2 + 3 + 232 - 16
+    if (underside[1] - floorY > 8)
+      stand = { position: [underside[0], floorY, Math.min(underside[2], shroudEnd)], length: underside[1] - floorY - 3 }
+  }
+
   return (
     <PaintProvider color={build.appearance.caseColor}>
       {!parts.case ? <CaseOutline width={layoutCase.widthMm} height={layoutCase.heightMm} depth={layoutCase.depthMm} /> : null}
       {!assembly.active && mode !== 'exploded' && !isolated && hiddenSlots.length === 0 ? <CableSleeves parts={parts} appearance={build.appearance} /> : null}
+      {stand && !assembly.active && mode !== 'exploded' && !isolated && hiddenSlots.length === 0 ? (
+        <group position={stand.position}>
+          <GpuSupportStand length={stand.length} />
+        </group>
+      ) : null}
       <VisualAppearanceContext.Provider value={build.appearance}>
         <InstalledPartsContext.Provider value={parts}>
           <PresenceList instances={instances.map((i) => ({ ...i, render: (present: boolean) => i.render(present && visible(slotOfKey(i.key))) }))} />

@@ -47,6 +47,7 @@ export function CameraRig() {
   const preset = useView((s) => s.cameraPreset)
   const nonce = useView((s) => s.cameraNonce)
   const selected = useView((s) => s.selected)
+  const focusNonce = useView((s) => s.focusNonce)
   const follow = useSettings((s) => s.cameraFollowsSelection)
   const mode = useView((s) => s.mode)
   const autoRotate = useView((s) => s.autoRotate)
@@ -119,6 +120,20 @@ export function CameraRig() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, follow, assembly.active, assembly.step])
+
+  // Explicit focus request (keyboard shortcut), honoured even when following the selection is off.
+  useEffect(() => {
+    if (focusNonce === 0 || !selected || mode === 'showcase') return
+    const object = scene.getObjectByName(`part:${selected}`)
+    if (!object) return
+    box.setFromObject(object)
+    if (box.isEmpty()) return
+    box.getSize(size)
+    box.getCenter(centre)
+    const direction = camera.position.clone().sub(controls.current?.target ?? overview.target).normalize()
+    moveTo(direction, centre, MathUtils.clamp(Math.max(size.x, size.y, size.z) * 2.4 + 0.12, 0.28, overview.distance))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusNonce])
 
   // Exploded views spread parts out, so pull back; return to the normal framing afterwards.
   const previousMode = useRef(mode)

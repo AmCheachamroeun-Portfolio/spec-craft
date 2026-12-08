@@ -266,3 +266,43 @@ export const EXPLODE = {
   driveLift: 60,
   fanOut: 90,
 } as const
+
+/** Height of the card's lower edge above its mounting plane, in mm. */
+export const GPU_Z0 = 4
+
+/** Thickness of the cooler body in the graphics card model; shared with the 3D model. */
+export const gpuThicknessMm = (slotWidth: number) => Math.max(slotWidth * SLOT_PITCH - 6, 22)
+
+/** Distance the card floats above the board so it clears memory modules (tallest bundled kit is below 50 mm). */
+export const VERTICAL_GPU_STANDOFF = 62
+/** Backplate and glass-side margin added to the card thickness. */
+const VERTICAL_GPU_MARGIN = 8
+
+export interface VerticalGpuFit {
+  /** Standoff + card thickness + margin, in mm. */
+  required: number
+  /** Space from the board surface to the side panel, derived from the case's published cooler-height limit. */
+  available: number
+  margin: number
+}
+
+/**
+ * Vertical mounting is a conceptual configuration: no catalog case records a verified vertical bracket
+ * or riser. The depth check uses the same published limit as air-cooler clearance, so it is an
+ * approximation of the board-to-panel space, not a manufacturer fit statement.
+ */
+export function verticalGpuFit(pcCase: CatalogItem<'case'>, gpu: CatalogItem<'gpu'>): VerticalGpuFit {
+  const required = Math.round(VERTICAL_GPU_STANDOFF + gpuThicknessMm(gpu.slotWidth) + VERTICAL_GPU_MARGIN)
+  const available = pcCase.maxCoolerHeightMm + 4
+  return { required, available, margin: available - required }
+}
+
+/** The requested mount, or horizontal when the request cannot be represented. */
+export function effectiveGpuMount(
+  requested: 'horizontal' | 'vertical' | undefined,
+  pcCase: CatalogItem<'case'> | undefined,
+  gpu: CatalogItem<'gpu'> | undefined,
+): 'horizontal' | 'vertical' {
+  if (requested !== 'vertical' || !pcCase || !gpu) return 'horizontal'
+  return verticalGpuFit(pcCase, gpu).margin >= 0 ? 'vertical' : 'horizontal'
+}

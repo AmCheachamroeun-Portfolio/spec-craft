@@ -63,6 +63,16 @@ Catalog `led` metadata can record none, fixed-color, RGB, or addressable RGB, al
 The 3D workspace, thumbnails and Showcase use the existing renderer. Lighting and rotors update in the frame loop without React state changes. The studio reuses cabinet geometry, keeps emitter materials scoped to the scene, and disposes paint, mesh perforation clones and temporary finish materials. Rotor and lighting animations pause when reduced motion is active or the page is hidden. Capture uses a temporary bounded drawing-buffer size and the current camera projection, then restores the interactive dimensions.
 
 
+## Display, mounting and measurement architecture
+
+`appearance.studio.display` and `appearance.studio.gpu` are optional records, so builds saved before them still validate. The display image id (`lcd-...`) is validated by regex and resolved through `lib/imageStore.ts`, a small IndexedDB wrapper with its own database (`speccraft-images`). `viewport/lcd.tsx` owns one canvas texture per visible pump, redraws it when settings change or the minute changes (15 second timer, only for the clock mode and never for thumbnails), and disposes the texture, material and loaded bitmap on unmount. Thumbnails capture the pump with the same settings but never start timers or read IndexedDB.
+
+Vertical mounting math (`gpuThicknessMm`, `verticalGpuFit`, `effectiveGpuMount`) lives in `build/mounting.ts` beside the other placement data. `PcAssembly` rotates the unchanged card model by -90 degrees about the board X axis, floats it 62 mm above the board and adds a flat riser; `compat/clearances.ts` reports the depth row. The anti-sag stand is derived from the card underside and stops on the front edge of the PSU shroud.
+
+`viewport/dimensions.ts` computes measurement end points and values as plain data. `Measurements.tsx` draws them with drei `Line` and canvas-texture sprites that contain only a number and a unit, so no localized text is needed inside the Canvas. The legend is regular DOM in `SceneStatus`.
+
+Recent colors and favorite lighting presets are kept in `stores/recentColors.ts` under their own versioned keys. Appearance comparison reads `build/appearanceFacts.ts`, a pure summary function, and reuses saved thumbnails.
+
 ## Price data
 
 `scripts/prices/` is a separate Node program, run by `.github/workflows/update-prices.yml`, that writes `src/features/pricing/data/prices.json`. The app imports that file at build time, so there is still no server. The zod schema in `pricing/priceSchema.ts` is shared by the script (before writing) and the app (before using), and the app drops any entry that does not validate. `cheerio` is a dev dependency used by the script only. See [scraping-workflow.md](scraping-workflow.md).

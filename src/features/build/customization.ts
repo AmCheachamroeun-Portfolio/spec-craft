@@ -3,6 +3,7 @@ import { itemForSlot, resolveParts, type ResolvedParts } from './parts'
 import type {
   Appearance,
   AppearanceStudio,
+  DisplaySettings,
   Build,
   LightingProfile,
   PartSlot,
@@ -14,6 +15,14 @@ export const DEFAULT_COOLING: NonNullable<AppearanceStudio['cooling']> = {
   speed: 0.52,
 }
 export const DEFAULT_CABLES = { visible: false, primary: '#292c32', accent: '#292c32', combs: true }
+export const DEFAULT_DISPLAY: DisplaySettings = {
+  enabled: false,
+  mode: 'clock',
+  text: 'SpecCraft',
+  background: '#0b0d11',
+  color: '#e8f1ff',
+  brightness: 0.8,
+}
 export const DEFAULT_PRESENTATION: NonNullable<AppearanceStudio['presentation']> = {
   rotate: true,
   speed: 1,

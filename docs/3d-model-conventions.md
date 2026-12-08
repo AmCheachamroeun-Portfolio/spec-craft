@@ -26,11 +26,11 @@ Add a key to `catalog/modelBuilders.ts`, implement it in `viewport/models/`, reg
 
 ## Representative models, not retail scans
 
-Every model is a procedural shape built from catalog dimensions (`representative: true` in the schema). Dimensions that drive fit checks come from the catalog and say where they come from (`dimensionBasis` for graphics cards). A shape never claims to be the exact retail product, and the Part tab says so. Case clearance numbers are shown as text in the Part tab (see [compatibility-engine.md](compatibility-engine.md)); the scene does not draw measurement overlays.
+Every model is a procedural shape built from catalog dimensions (`representative: true` in the schema). Dimensions that drive fit checks come from the catalog and say where they come from (`dimensionBasis` for graphics cards). A shape never claims to be the exact retail product, and the Part tab says so. Case clearance numbers are shown as text in the Part tab (see [compatibility-engine.md](compatibility-engine.md)); the View menu's Measurements mode draws dimension lines that distinguish catalog values from model estimates.
 
 ## Connections guide
 
-The Summary tab lists which cables normally join the installed parts (`build/cables.ts`). It is a checklist, not a 3D cable simulation. SpecCraft draws no cables and makes no airflow or thermal simulation: the airflow arrows only show fan direction.
+The Summary tab lists which cables normally join the installed parts (`build/cables.ts`). It is a checklist. Customize > Cables draws representative sleeved paths, not a cable simulation. SpecCraft makes no airflow or thermal simulation: the airflow arrows only show fan direction.
 
 ## Assembly mode
 
@@ -38,5 +38,4 @@ The Summary tab lists which cables normally join the installed parts (`build/cab
 
 ## Not implemented
 
-Clickable information hotspots, a drawn cable-routing view and 3D measurement rulers in the scene were not built: without a browser to look at the result they could not be checked, and a wrong overlay is worse than none. The clearance bar view, the connections guide and the assembly guide cover the same ground without drawing in the scene.
-
+Clickable information hotspots were not built. Cable sleeves, airflow arrows and the measurement lines are illustrative overlays, not simulations. See [known-limitations.md](known-limitations.md).

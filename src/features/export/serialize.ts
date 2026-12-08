@@ -28,8 +28,27 @@ export interface ImportFail {
   error: ImportError
 }
 
+/**
+ * Display images live in this browser's IndexedDB, so a copy of the build that leaves the device (or
+ * arrives from elsewhere) cannot refer to one. The display settings themselves are kept.
+ */
+export function withoutLocalImage(build: Build): Build {
+  const display = build.appearance.studio?.display
+  if (!display?.imageId) return build
+  return {
+    ...build,
+    appearance: {
+      ...build.appearance,
+      studio: {
+        ...build.appearance.studio,
+        display: { ...display, imageId: undefined, mode: display.mode === 'image' ? 'clock' : display.mode },
+      },
+    },
+  }
+}
+
 export function toExportJson(build: Build): string {
-  return JSON.stringify({ app: EXPORT_APP, schema: EXPORT_SCHEMA, build }, null, 2)
+  return JSON.stringify({ app: EXPORT_APP, schema: EXPORT_SCHEMA, build: withoutLocalImage(build) }, null, 2)
 }
 
 /** Removes ids that are not in the catalog, so a build from a different catalog version still opens. */
@@ -85,7 +104,7 @@ export function parseBuildJson(text: string): ImportOk | ImportFail {
     return { ok: false, error: 'newerVersion' }
   const parsed = envelopeSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, error: 'invalid' }
-  const { build, dropped } = reconcile(parsed.data.build)
+  const { build, dropped } = reconcile(withoutLocalImage(parsed.data.build))
   const now = new Date().toISOString()
   return {
     ok: true,
@@ -123,7 +142,7 @@ const compactLighting = z.object({
 
 /** Compact share payload: the build without ids, timestamps or price overrides. */
 export function encodeShare(build: Build): string | null {
-  const { id: _id, createdAt: _c, updatedAt: _u, priceOverrides: _p, ...rest } = build
+  const { id: _id, createdAt: _c, updatedAt: _u, priceOverrides: _p, ...rest } = withoutLocalImage(build)
   void _id
   void _c
   void _u
@@ -204,7 +223,7 @@ export function decodeShare(value: string): ImportOk | ImportFail {
   }
   const parsed = buildSchema.safeParse(candidate)
   if (!parsed.success) return { ok: false, error: 'invalid' }
-  const { build, dropped } = reconcile(parsed.data)
+  const { build, dropped } = reconcile(withoutLocalImage(parsed.data))
   return {
     ok: true,
     dropped,

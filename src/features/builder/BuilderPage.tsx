@@ -11,7 +11,8 @@ import { ViewportToolbar } from '@/features/viewport/ViewportToolbar'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { useBuild } from '@/stores/build'
-import { useView } from '@/stores/view'
+import { PANEL_MODES, useView } from '@/stores/view'
+import { setAppearancePanel } from './StudioControls'
 import { InfoPanel } from './InfoPanel'
 import { PartPicker } from './PartPicker'
 import { PartsPanel } from './PartsPanel'
@@ -73,7 +74,27 @@ export default function BuilderPage() {
           return
         }
       }
-      if (event.key !== 'Escape' || typing || event.defaultPrevented || target?.closest('[role=menu]')) return
+      if (typing || event.defaultPrevented || target?.closest('[role=menu],[role=dialog]')) return
+      if (!event.metaKey && !event.ctrlKey && !event.altKey && event.key.length === 1) {
+        const view = useView.getState()
+        const key = event.key.toLowerCase()
+        const handled = (() => {
+          if (key === 'r') view.resetCamera()
+          else if (key === 'f' && view.selected) view.focusSelected()
+          else if (key === 'p' && view.mode !== 'showcase') {
+            const side = useBuild.getState().build.appearance.studio?.sidePanel
+            const current = view.mode === 'assembled' && !view.assembly.active ? (side ?? view.panel) : view.panel
+            setAppearancePanel(PANEL_MODES[(PANEL_MODES.indexOf(current) + 1) % PANEL_MODES.length] ?? 'glass')
+          }
+          else if (key === 'h' && view.selected) view.toggleHidden(view.selected)
+          else if (key === 'm' && view.mode !== 'showcase') view.setMeasure(!view.measure)
+          else return false
+          return true
+        })()
+        if (handled) event.preventDefault()
+        return
+      }
+      if (event.key !== 'Escape') return
       const view = useView.getState()
       if (view.beforeShowcase) view.endShowcase()
       else if (view.fullscreen) view.setFullscreen(false)

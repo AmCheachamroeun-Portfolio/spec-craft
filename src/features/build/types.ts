@@ -30,6 +30,25 @@ export type AppearancePresetId = (typeof APPEARANCE_PRESET_IDS)[number]
 export const RGB_TARGETS = ['fans', 'ram', 'gpu', 'cooler'] as const
 export type RgbTarget = (typeof RGB_TARGETS)[number]
 
+export const DISPLAY_MODES = ['clock', 'text', 'image'] as const
+export type DisplayMode = (typeof DISPLAY_MODES)[number]
+
+/** Illustrative AIO pump display. Images live in IndexedDB under `imageId`, never in the build. */
+export const displaySchema = z.object({
+  enabled: z.boolean(),
+  mode: z.enum(DISPLAY_MODES),
+  text: z.string().max(24),
+  background: hex,
+  color: hex,
+  brightness: z.number().min(0.1).max(1),
+  hour12: z.boolean().optional(),
+  imageId: z.string().regex(/^lcd-[a-z0-9-]{1,64}$/).optional(),
+})
+export type DisplaySettings = z.infer<typeof displaySchema>
+
+export const GPU_MOUNTS = ['horizontal', 'vertical'] as const
+export type GpuMount = (typeof GPU_MOUNTS)[number]
+
 export const lightingProfileSchema = z.object({
   effect: z.enum(RGB_EFFECTS),
   palette: z.array(hex).min(1).max(4),
@@ -52,6 +71,9 @@ const appearanceStudioSchema = z.object({
   frontVisible: z.boolean().optional(),
   filterVisible: z.boolean().optional(),
   caseStrip: z.boolean().optional(),
+  display: displaySchema.optional(),
+  /** Vertical mounting is conceptual: no catalog case records a verified bracket or riser. */
+  gpu: z.object({ mount: z.enum(GPU_MOUNTS), support: z.boolean().optional() }).optional(),
   cables: z.object({ visible: z.boolean(), primary: hex, accent: hex, combs: z.boolean() }).optional(),
   cooling: z.object({
     running: z.boolean(),

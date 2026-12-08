@@ -1,13 +1,15 @@
 import { lampKind } from '@/features/build/customization'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import type { Vec3 } from '@/features/build/mounting'
 import { boxGeo, torusGeo } from '../core'
 import { mats } from '../materials'
+import { LcdScreen } from '../lcd'
 import { Glow } from '../rgb'
 import { CPU_TOP } from './cpu'
 import { FanModel } from './fan'
+import { VisualAppearanceContext, SnapshotAppearanceContext } from '../motion'
 import { Box, Cyl, HALF_PI } from './helpers'
 
 /**
@@ -92,6 +94,9 @@ export const PUMP_PORTS: readonly [Vec3, Vec3] = [
 ]
 
 export function AioPumpModel({ item }: { item: CatalogItem<'cooler'> }) {
+  const snapshot = useContext(SnapshotAppearanceContext)
+  const live = useContext(VisualAppearanceContext)
+  const screen = Boolean((snapshot ?? live)?.studio?.display?.enabled)
   return (
     <group>
       <Box size={[42, 42, 2.4]} position={[0, 0, BASE + 1.2]} material={mats.copper} cast={false} />
@@ -103,7 +108,10 @@ export function AioPumpModel({ item }: { item: CatalogItem<'cooler'> }) {
           <Glow geometry={torusGeo(15, 1, 48)} target="cooler" zone="pump" phase={0.3} position={[0, 0, BASE + 22.8]} />
         </>
       ) : null}
-      <Cyl radius={9} height={2} rotation={[HALF_PI, 0, 0]} position={[0, 0, BASE + 23]} material={mats.gunmetal} segments={28} />
+      <LcdScreen radius={26} position={[0, 0, BASE + 22.7]} />
+      {screen ? null : (
+        <Cyl radius={9} height={2} rotation={[HALF_PI, 0, 0]} position={[0, 0, BASE + 23]} material={mats.gunmetal} segments={28} />
+      )}
       {PUMP_PORTS.map((p, i) => (
         <Cyl key={i} radius={6.5} height={10} position={[p[0], 20 + 2, p[2] - 3]} material={mats.darkAlu} segments={16} />
       ))}

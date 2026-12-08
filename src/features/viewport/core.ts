@@ -1,7 +1,7 @@
 import type { BufferGeometry} from 'three';
 import { type Material } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Shape, TorusGeometry } from 'three'
+import { BoxGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Shape, TorusGeometry } from 'three'
 import type { Placement, Vec3 } from '@/features/build/mounting'
 
 /** Board frame -> case frame (see mounting.ts for the conventions). */
@@ -30,6 +30,9 @@ export const rboxGeo = (w: number, h: number, d: number, r: number, segments = 3
 
 export const cylGeo = (rTop: number, rBottom: number, h: number, segments = 32) =>
   memo(`cyl:${rTop}:${rBottom}:${h}:${segments}`, () => new CylinderGeometry(rTop, rBottom, h, segments))
+
+export const circleGeo = (radius: number, segments = 64) =>
+  memo(`circle:${radius}:${segments}`, () => new CircleGeometry(radius, segments))
 
 export const torusGeo = (radius: number, tube: number, segments = 48) =>
   memo(`torus:${radius}:${tube}:${segments}`, () => new TorusGeometry(radius, tube, 10, segments))

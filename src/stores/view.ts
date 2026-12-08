@@ -48,6 +48,8 @@ interface ViewState {
   autoRotate: boolean
   spinFans: boolean
   clearanceView: boolean
+  measure: boolean
+  focusNonce: number
 
   startAssembly: () => void
   stopAssembly: () => void
@@ -58,6 +60,8 @@ interface ViewState {
   setAutoRotate: (value: boolean) => void
   setSpinFans: (value: boolean) => void
   setClearanceView: (value: boolean) => void
+  setMeasure: (value: boolean) => void
+  focusSelected: () => void
   select: (slot: PartSlot | null) => void
   hover: (slot: PartSlot | null) => void
   setMode: (mode: ViewMode) => void
@@ -95,6 +99,8 @@ export const useView = create<ViewState>()((set, get) => ({
   autoRotate: false,
   spinFans: false,
   clearanceView: false,
+  measure: false,
+  focusNonce: 0,
 
   startAssembly: () =>
     set((state) =>
@@ -139,6 +145,8 @@ export const useView = create<ViewState>()((set, get) => ({
   setAutoRotate: (autoRotate) => set({ autoRotate }),
   setSpinFans: (spinFans) => set({ spinFans }),
   setClearanceView: (clearanceView) => set({ clearanceView }),
+  setMeasure: (measure) => set({ measure }),
+  focusSelected: () => set((state) => (state.selected ? { focusNonce: state.focusNonce + 1 } : state)),
   select: (selected) => set({ selected }),
   hover: (hovered) => set({ hovered }),
   setMode: (mode) => {

@@ -1,3 +1,4 @@
+import { GPU_Z0, gpuThicknessMm } from '@/features/build/mounting'
 import { lampKind } from '@/features/build/customization'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import { bladeGeo, boxGeo } from '../core'
@@ -16,7 +17,8 @@ import { Box, Cyl, HALF_PI } from './helpers'
  */
 
 const SLOT = 20.32
-const Z0 = 4
+export { GPU_Z0 }
+const Z0 = GPU_Z0
 
 function GpuFan({ diameter, x, z, y, blades = 9 }: { diameter: number; x: number; z: number; y: number; blades?: number }) {
   const { rotor, reverse } = useFanRotor()
@@ -50,7 +52,7 @@ export function GpuModel({ item }: { item: CatalogItem<'gpu'> }) {
   const kind = item.model.builder
   const L = item.lengthMm
   const H = item.heightMm
-  const T = Math.max(item.slotWidth * SLOT - 6, 22)
+  const T = gpuThicknessMm(item.slotWidth)
   const fans = Number(item.model.params['fans'] ?? 2)
   const fanD = Number(item.model.params['fanDiameter'] ?? Math.min(96, (L - 40) / fans - 4))
   const founders = kind === 'gpu-founders'
@@ -90,6 +92,35 @@ export function GpuModel({ item }: { item: CatalogItem<'gpu'> }) {
           ))}
         </>
       ) : null}
+    </group>
+  )
+}
+
+/**
+ * Riser for a vertically mounted card, in the card's mount frame (origin: where the card's slot
+ * edge would sit when mounted vertically). Two flat ribbons: one rising from the board slot, one
+ * running along the card's connector edge. Illustrative, not a specific riser product.
+ */
+export function GpuRiser({ standoff, slotY }: { standoff: number; slotY: number }) {
+  const run = Math.max(standoff - 6.8, 8)
+  const span = Math.max(slotY - 3.5, 4)
+  return (
+    <group>
+      <Box size={[92, 6, 6]} position={[58, slotY, -standoff + 3]} material={mats.chip} cast={false} />
+      <Box size={[89, 1.6, run]} position={[58, slotY, -standoff + 6 + run / 2]} material={mats.softBlack} cast={false} />
+      <Box size={[89, span, 1.6]} position={[58, 3.5 + span / 2, -0.8]} material={mats.softBlack} cast={false} />
+      <Box size={[92, 5, 5]} position={[58, 3.5, -2.5]} material={mats.chip} cast={false} />
+    </group>
+  )
+}
+
+/** Anti-sag stand: a rubber-capped pillar from the case floor shelf to the card's underside. */
+export function GpuSupportStand({ length }: { length: number }) {
+  return (
+    <group>
+      <Cyl radius={13} height={3} position={[0, 1.5, 0]} material={mats.darkAlu} />
+      <Cyl radius={3.2} height={length} position={[0, length / 2, 0]} material={mats.gunmetal} segments={16} />
+      <Cyl radius={7} height={3} position={[0, length + 1.5, 0]} material={mats.rubber} segments={20} />
     </group>
   )
 }

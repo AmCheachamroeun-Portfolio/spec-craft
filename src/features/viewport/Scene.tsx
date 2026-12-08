@@ -9,6 +9,7 @@ import { Airflow } from './Airflow'
 import { CameraRig } from './CameraRig'
 import { LIGHTING } from './lighting'
 import { ExplodeProvider } from './motion'
+import { Measurements } from './Measurements'
 import { PcAssembly } from './PcAssembly'
 import { useQualityProfile } from './quality'
 import { SelectionOverlay } from './SelectionOverlay'
@@ -76,6 +77,7 @@ export function Scene({ restoreCount }: { restoreCount: number }) {
   const lightingId = appearance.lighting
   const floor = (appearance.studio?.presentation ?? DEFAULT_PRESENTATION).floor
   const mode = useView((s) => s.mode)
+  const measure = useView((s) => s.measure && s.mode !== 'showcase')
   const light = LIGHTING[lightingId]
 
   return (
@@ -120,6 +122,7 @@ export function Scene({ restoreCount }: { restoreCount: number }) {
         <group scale={0.001}>
           <PcAssembly />
           {mode === 'airflow' ? <Airflow /> : null}
+          {measure ? <Measurements /> : null}
         </group>
       </ExplodeProvider>
 

@@ -25,8 +25,8 @@ function describe(row: ClearanceRow, t: TFunction) {
 /** Dimensions of the selected part against the limits of the installed case, straight from the catalog. */
 export function Clearances({ item }: { item: CatalogItem }) {
   const { t } = useTranslation()
-  const { parts } = useAnalysis()
-  const rows = clearancesFor(item, parts)
+  const { parts, build } = useAnalysis()
+  const rows = clearancesFor(item, parts, build.appearance.studio?.gpu?.mount)
   if (rows.length === 0) return null
   return (
     <Section title={t('clearance.title')}>

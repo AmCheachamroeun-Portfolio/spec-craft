@@ -144,7 +144,9 @@
     "isolate": "Isolate selected part",
     "isolateOff": "Show all parts",
     "hidePart": "Hide selected part",
-    "showAll": "Show {{count}} hidden part(s)"
+    "showAll": "Show {{count}} hidden part(s)",
+    "measure": "Measurements",
+    "shortcutsHint": "Shortcuts: R reset camera · F focus part · P side panel · H hide part · M measurements · Esc leave Showcase"
   },
   "layout": {
     "expandWorkspace": "Expand workspace panel",
@@ -626,7 +628,31 @@
     "total": "Total price",
     "load": "Estimated load",
     "recommendedPsu": "Recommended power supply",
-    "issues": "Issues"
+    "issues": "Issues",
+    "appearanceTitle": "Appearance",
+    "appearanceNote": "Lighting, finishes, cables, graphics card mounting and cooling shown side by side. Thumbnails are the saved previews; nothing is rendered live here. Applying copies only the parts of the appearance that fit the current build, and Undo restores the previous look.",
+    "applyAppearance": "Apply appearance from {{name}}",
+    "appearanceApplied": "Applied the appearance from {{name}}. Undo to go back.",
+    "appearanceValue": {
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "running": "Running",
+      "stopped": "Stopped",
+      "off": "Off"
+    },
+    "appearanceFact": {
+      "effect": "Lighting effect",
+      "palette": "Lighting colors",
+      "brightness": "Lighting brightness",
+      "caseColor": "Case color",
+      "glass": "Glass",
+      "sidePanel": "Side panel",
+      "cables": "Cables",
+      "gpuMount": "Graphics card mounting",
+      "cooling": "Fan animation",
+      "display": "Pump display",
+      "background": "Studio background"
+    }
   },
   "guides": {
     "inspectBuild": "See this in your build",
@@ -1080,7 +1106,8 @@
     },
     "hudTitle": "Clearance view",
     "hudSelect": "Select a graphics card or air cooler to compare its size with the case.",
-    "hudNone": "No size limits are checked for this part."
+    "hudNone": "No size limits are checked for this part.",
+    "gpu-vertical-depth": "Vertical card depth (approximate)"
   },
   "cables": {
     "stepCount": "{{count}} connection steps",
@@ -1510,6 +1537,62 @@
       "pastel": "Soft Pastel",
       "spectrum": "RGB Spectrum",
       "stealth": "Stealth"
+    },
+    "display": "Display",
+    "displayNote": "Illustrative AIO pump display. The selected cooler's own screen features are not verified; this only shows how a screen could look.",
+    "displayOn": "Show pump display",
+    "displayMode": "Display content",
+    "displayModes": {
+      "clock": "Clock",
+      "text": "Text",
+      "image": "Image"
+    },
+    "displayHour12": "12-hour clock",
+    "displayClockNote": "Shows your device's local time. It is not hardware telemetry.",
+    "displayText": "Display text",
+    "displayUpload": "Choose image",
+    "displayReplace": "Replace image",
+    "displayRemoveImage": "Remove image",
+    "displayImageNote": "PNG, JPEG or WebP up to 4 MB. The image is resized and stored only in this browser, and is not included in exports or share links.",
+    "displayError": {
+      "type": "Use a PNG, JPEG or WebP image.",
+      "size": "This image is larger than 4 MB.",
+      "decode": "This image could not be read.",
+      "storage": "This browser could not store the image."
+    },
+    "displayBackground": "Display background",
+    "displayTextColor": "Text color",
+    "displayBrightness": "Display brightness",
+    "displayReset": "Reset display",
+    "gpuMount": "Graphics card mounting",
+    "gpuMountNote": "Conceptual. No bundled case lists a verified vertical bracket or riser, so vertical mounting is shown with a generic riser and an approximate depth check.",
+    "gpuOrientation": "Orientation",
+    "gpuHorizontal": "Horizontal (on the motherboard)",
+    "gpuVertical": "Vertical (on a riser)",
+    "gpuVerticalFit": "Approximate depth: {{required}} mm needed, about {{available}} mm available.",
+    "gpuVerticalNoFit": "Vertical mounting does not fit this case: {{required}} mm needed, about {{available}} mm available.",
+    "gpuSupport": "Anti-sag support stand",
+    "recentColors": "Recently used colors",
+    "favoritePresets": "Favorites",
+    "allPresets": "All presets",
+    "favoritePreset": "Add to favorites",
+    "unfavoritePreset": "Remove from favorites",
+    "cableQuick": "Cable looks",
+    "cableLooks": {
+      "black": "Black",
+      "white": "White",
+      "twoTone": "Two-tone"
     }
+  },
+  "measure": {
+    "note": "Cyan lines use catalog dimensions. Amber lines marked ≈ are read from the representative model and are approximate.",
+    "gpu-length": "Card length",
+    "gpu-thickness": "Card thickness",
+    "cooler-height": "Cooler height",
+    "radiator": "Radiator",
+    "fan": "Fan size",
+    "limit": "Case limit {{limit}} mm",
+    "within": "(case limit {{limit}} mm)",
+    "over": "(over the {{limit}} mm case limit)"
   }
 }

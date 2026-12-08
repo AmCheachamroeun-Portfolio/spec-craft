@@ -13,7 +13,7 @@
 - The currency table for foreign-currency sources is static and dated, not fetched.
 - The planner chooses one memory kit and one drive and ignores fans and accessories. Scores compare specifications with rules-of-thumb targets, never performance.
 - The compatibility engine checks power supply length only when both the supply length and the case limit are in the catalog. It does not check cable counts, lane sharing or board memory-support lists, or whether a radiator and graphics card collide. It lists these as "Not checked" instead.
-- The 3D scene has no information hotspots and no drawn cables. Clearances appear as a bar view of published numbers, not a 3D fit simulation. The assembly guide is educational; it does not model tool access or manufacturer-specific steps.
+- The 3D scene has no information hotspots. Cable sleeves are representative. Clearances appear as a bar view of published numbers, not a 3D fit simulation. The assembly guide is educational; it does not model tool access or manufacturer-specific steps.
 - Price history and multi-source comparison are not implemented. The price file stores one entry per part, and `prices.json` is still empty, so only reference estimates appear.
 - All 82 catalog parts are `unverified`. Exact model numbers, product-page URLs and manufacturer specification verification remain to be recorded. The bundled hardware previews are representative procedural geometry.
 - Notes, favorites and categories on saved builds are not part of JSON export or share links.
@@ -22,7 +22,7 @@
 ## Product limits
 
 - The catalog is small (82 parts) and covers four sockets. Prices are illustrative, not live.
-- Custom parts are stored in the browser only, are always unverified, and are not offered by the planner. There are no 3D information hotspots or cable-routing view.
+- Custom parts are stored in the browser only, are always unverified, and are not offered by the planner. There are no 3D information hotspots.
 - Compatibility does not model lane sharing between M.2 and SATA, BIOS versions, cable lengths, front-panel connectors, RAM profiles (XMP/EXPO speeds above a processor's official speed are not flagged) or cooler mounting-kit variants.
 - Upgrade ideas compare specifications only; they are not performance predictions.
 - Undo history is kept in memory for the open tab only.
@@ -33,6 +33,10 @@
 ## Customization and Showcase
 
 - Lighting zones and exterior finishes depict the procedural hardware. Exact retail finishes, verified manufacturer LED topology and model-specific lighting protocols have limited or missing catalog data.
-- The bundled cases currently describe front, top and rear mounts. Side and bottom positions require case-specific catalog data. GPU mounting remains horizontal because the catalog lacks verified vertical bracket and riser configurations.
+- The bundled cases currently describe front, top and rear mounts. Side and bottom positions require case-specific catalog data. Vertical GPU mounting is conceptual: the catalog lacks verified vertical bracket and riser data, so it uses a generic riser and an approximate depth check derived from the case's cooler-height limit. The anti-sag stand is a generic pillar.
 - Cable sleeves show representative visible paths and use a limited number of fan and drive leads. Check the actual component manuals for port locations, connector fit and cable routing. Airflow and rotor speed are educational visualization settings. They provide no measured fan telemetry or cooling predictions.
 - Showcase restores the live Builder orbit within the active session. The exported image uses a solid studio color or transparency. The interactive stage's CSS gradient is separate from the captured scene. Very large builds and tightly framed portrait captures still benefit from manual composition.
+- The AIO display is illustrative; no catalog cooler records whether it has a screen. Display images exist only in the browser that uploaded them and are not part of JSON exports, share links or duplicated-build sharing. Duplicated builds on the same device reference the same stored image, and removing it from one removes it from both.
+- Measurements show catalog dimensions and one model-derived estimate (card thickness, marked ≈). There is no ruler for case clearance in 3D beyond the card length and cooler height limits, and no measurement for components the model cannot place (a radiator with no mount).
+- Cable illumination, GPU support accessory catalog entries, and a Technical Blueprint studio background were not implemented. The vertical riser, anti-sag stand and measurement lines were written without being inspected in a running 3D view (see the session notes in manual-verification.md).
+- Appearance comparison uses saved thumbnails, which show a build as it looked when it was saved. Presets and the unsaved current build have no thumbnail.

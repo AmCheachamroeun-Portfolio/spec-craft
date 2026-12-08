@@ -69,3 +69,17 @@ Run `pnpm build && pnpm preview` and test in Chrome, plus Safari or Firefox, and
 - [ ] Try a valid and invalid fan mount, radiator changes, intake and exhaust, both blade styles, fan stop and restart, and all assembly transitions with a customized build.
 - [ ] Inspect dark and light studio settings across supported browsers. Check keyboard access, stronger system zoom, English and Khmer labels, reduced motion, and animation after backgrounding the tab.
 - [ ] Start Showcase after an orbit gesture, return with the explicit button and Escape, and verify camera framing and panel state. Exercise each preset, orbit direction, all PNG compositions, transparency, and high resolution on physical mobile GPUs.
+
+### AIO display, vertical GPU, measurements, comparison (written without a running 3D view)
+
+These items were implemented and type-checked in a session that could not open the app in a browser, so none has been seen yet. Check each at 1440, 768 and 375 px, in light and dark themes, in English and Khmer.
+
+- [ ] AIO display: with an AIO installed, Display appears in Customize. Clock, text and image modes render on the pump face (not mirrored, centered, inside the ring). Upload a valid image, a 5 MB image, a GIF and a renamed text file: only the valid one is accepted and errors read clearly. Reload: the image persists; export JSON and share link: it does not travel. Reset removes the stored image. Switching cooler to air hides the section.
+- [ ] Vertical GPU: choose Vertical with a 2-slot and a 3-slot card in each bundled case. The card should stand parallel to the glass, clear the RAM, with the riser meeting the PCIe slot and the card's gold edge. Check Panel off, Exploded, Assembly, Showcase, saved-build thumbnails and the clearance row. Confirm the option disables itself when a case is too shallow.
+- [ ] Anti-sag stand: horizontal card with the stand on; it should stand on the PSU shroud under the card, not float or pierce the card, for short and long cards.
+- [ ] Measurements: toggle with M or the View menu. Lines sit next to the card, cooler, radiator and fan, labels are readable on a phone and the legend does not crowd the viewport.
+- [ ] Keyboard shortcuts R, F, P, H, M, Escape, with menus, dialogs and text fields open (they should not trigger).
+- [ ] Recent colors and favorite presets persist across reloads; swatch chips and the preset menu stay in sync.
+- [ ] Compare > Builds > Appearance with saved builds that have thumbnails; Apply appearance, then Undo.
+- [ ] Run `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`. At the start of this session `tsc` already reported 8 errors in `LookTab.tsx`, `WarningLinks.tsx`, `ExplorerPage.tsx` and `Airflow.tsx`; the session added none.
+

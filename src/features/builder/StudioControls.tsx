@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import {
@@ -23,6 +23,7 @@ import { Field, Select, TextInput } from '@/shared/ui/field'
 import { Slider } from '@/shared/ui/slider'
 import { notify } from '@/shared/ui/toast'
 import { useBuild } from '@/stores/build'
+import { usePaletteMemory } from '@/stores/recentColors'
 import { useView } from '@/stores/view'
 
 export function updateStudio(update: (studio: AppearanceStudio) => AppearanceStudio) {
@@ -75,12 +76,24 @@ export function ColorControl({
   const id = useId()
   const [draft, setDraft] = useState<string | null>(null)
   const invalid = draft !== null && !/^#[a-f0-9]{6}$/i.test(draft)
+  const picker = useRef<HTMLInputElement>(null)
+  const recent = usePaletteMemory((state) => state.recent)
+  const remember = usePaletteMemory((state) => state.remember)
+  // Dragging inside the native picker fires many input events; the finished colour is the one worth keeping.
+  useEffect(() => {
+    const input = picker.current
+    if (!input) return
+    const done = () => remember(input.value)
+    input.addEventListener('change', done)
+    return () => input.removeEventListener('change', done)
+  }, [remember])
   return (
     <div className="grid grid-cols-[32px_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
       <label htmlFor={id} className="col-span-2 text-xs font-medium text-fg-muted">
         {label}
       </label>
       <input
+        ref={picker}
         type="color"
         aria-label={t('studio.colorPicker', { label })}
         value={value}
@@ -104,13 +117,34 @@ export function ColorControl({
           if (/^#[a-f0-9]{6}$/i.test(next)) onChange(next.toLowerCase())
         }}
         onBlur={() => {
-          if (!invalid) setDraft(null)
+          if (!invalid) {
+            if (draft) remember(draft)
+            setDraft(null)
+          }
         }}
       />
       {invalid ? (
         <p id={`${id}-error`} className="col-span-2 text-xs text-warn">
           {t('studio.hexError')}
         </p>
+      ) : null}
+      {recent.length > 0 ? (
+        <div className="col-span-2 flex flex-wrap gap-1" role="group" aria-label={t('studio.recentColors')}>
+          {recent.map((color) => (
+            <button
+              key={color}
+              type="button"
+              className="size-5 rounded-full border border-line-strong aria-pressed:ring-2 aria-pressed:ring-accent-strong"
+              style={{ background: color }}
+              aria-label={color.toUpperCase()}
+              aria-pressed={color === value.toLowerCase()}
+              onClick={() => {
+                setDraft(null)
+                onChange(color)
+              }}
+            />
+          ))}
+        </div>
       ) : null}
     </div>
   )
@@ -266,6 +300,20 @@ export function LightingPresets({ compact = false }: { compact?: boolean }) {
   const [selection, setSelection] = useState('')
   const [name, setName] = useState('')
   const selected = presets.find((preset) => preset.id === selection)
+  const favorites = usePaletteMemory((state) => state.favorites)
+  const toggleFavorite = usePaletteMemory((state) => state.toggleFavorite)
+  const builtIn = Object.keys(LIGHTING_PALETTES) as LightingPresetKey[]
+  const favoriteBuiltIn = builtIn.filter((key) => favorites.includes(key))
+  const favoriteCustom = presets.filter((preset) => favorites.includes(preset.id))
+  const applyKey = (key: string) => {
+    setSelection(key)
+    const custom = presets.find((preset) => preset.id === key)
+    setName(custom?.name ?? '')
+    if (custom) apply(custom.profile)
+    else if (Object.hasOwn(LIGHTING_PALETTES, key)) apply(lightingPreset(key as LightingPresetKey))
+  }
+  const swatch = (palette: readonly string[]) =>
+    palette.length > 1 ? `linear-gradient(135deg, ${palette.join(', ')})` : (palette[0] ?? '#ffffff')
 
   const apply = (profile: LightingProfile) =>
     updateStudio((studio) => ({
@@ -286,35 +334,58 @@ export function LightingPresets({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="space-y-2">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('studio.lightingPreset')}>
+        {builtIn.map((key) => (
+          <button
+            key={key}
+            type="button"
+            title={t(`studio.presets.${key}`)}
+            aria-label={t(`studio.presets.${key}`)}
+            aria-pressed={selection === key}
+            className="size-6 rounded-full border border-line-strong aria-pressed:ring-2 aria-pressed:ring-accent-strong"
+            style={{ background: swatch(LIGHTING_PALETTES[key]) }}
+            onClick={() => applyKey(key)}
+          />
+        ))}
+      </div>
       <Field label={t('studio.lightingPreset')}>
         {(id) => (
-          <Select
-            id={id}
-            value={selection}
-            onChange={(event) => {
-              const key = event.currentTarget.value
-              setSelection(key)
-              const custom = presets.find((preset) => preset.id === key)
-              setName(custom?.name ?? '')
-              if (custom) apply(custom.profile)
-              else if (Object.hasOwn(LIGHTING_PALETTES, key))
-                apply(lightingPreset(key as LightingPresetKey))
-            }}
-          >
+          <Select id={id} value={selection} onChange={(event) => applyKey(event.currentTarget.value)}>
             <option value="">{t('studio.selectPreset')}</option>
-            {Object.keys(LIGHTING_PALETTES).map((key) => (
-              <option key={key} value={key}>
-                {t(`studio.presets.${key}`)}
-              </option>
-            ))}
-            {presets.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.name}
-              </option>
-            ))}
+            {favoriteBuiltIn.length + favoriteCustom.length > 0 ? (
+              <optgroup label={t('studio.favoritePresets')}>
+                {favoriteBuiltIn.map((key) => (
+                  <option key={`fav-${key}`} value={key}>
+                    {t(`studio.presets.${key}`)}
+                  </option>
+                ))}
+                {favoriteCustom.map((preset) => (
+                  <option key={`fav-${preset.id}`} value={preset.id}>
+                    {preset.name}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+            <optgroup label={t('studio.allPresets')}>
+              {builtIn.map((key) => (
+                <option key={key} value={key}>
+                  {t(`studio.presets.${key}`)}
+                </option>
+              ))}
+              {presets.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.name}
+                </option>
+              ))}
+            </optgroup>
           </Select>
         )}
       </Field>
+      {selection ? (
+        <Button size="sm" variant="ghost" onClick={() => toggleFavorite(selection)}>
+          {t(favorites.includes(selection) ? 'studio.unfavoritePreset' : 'studio.favoritePreset')}
+        </Button>
+      ) : null}
       {!compact ? (
         <details className="text-[13px]">
           <summary className="cursor-pointer text-fg-muted">{t('studio.managePresets')}</summary>

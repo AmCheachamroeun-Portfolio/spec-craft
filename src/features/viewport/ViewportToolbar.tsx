@@ -32,6 +32,7 @@ export function ViewportToolbar() {
     autoRotate,
     spinFans,
     clearanceView,
+    measure,
     selected,
     isolated,
     hiddenSlots,
@@ -48,6 +49,7 @@ export function ViewportToolbar() {
       autoRotate: s.autoRotate,
       spinFans: s.spinFans,
       clearanceView: s.clearanceView,
+      measure: s.measure,
       selected: s.selected,
       isolated: s.isolated,
       hiddenSlots: s.hiddenSlots,
@@ -161,6 +163,7 @@ export function ViewportToolbar() {
                 ['autoRotate', autoRotate, view.setAutoRotate],
                 ['spinFans', spinFans, view.setSpinFans],
                 ['clearanceView', clearanceView, view.setClearanceView],
+                ['measure', measure, view.setMeasure],
               ] as const
             ).map(([key, checked, toggle]) => (
               <DropdownMenu.CheckboxItem
@@ -199,6 +202,10 @@ export function ViewportToolbar() {
             <DropdownMenu.Item className={item} onSelect={screenshot}>
               {t('viewport.screenshot')}
             </DropdownMenu.Item>
+            <DropdownMenu.Separator className="my-1 h-px bg-line" />
+            <DropdownMenu.Label className="px-3 py-1.5 text-xs leading-5 font-normal text-fg-subtle">
+              {t('viewport.shortcutsHint')}
+            </DropdownMenu.Label>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
