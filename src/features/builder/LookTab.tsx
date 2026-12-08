@@ -39,16 +39,8 @@ import { notify } from '@/shared/ui/toast'
 import { useBuild } from '@/stores/build'
 import { usePaletteMemory } from '@/stores/recentColors'
 import { PANEL_MODES, useView } from '@/stores/view'
-import {
-  ColorControl,
-  LightingEditor,
-  LightingPresets,
-  Percent,
-  StudioSettings,
-  setAppearancePanel,
-  Toggle,
-  updateStudio,
-} from './StudioControls'
+import { ColorControl, LightingEditor, LightingPresets, Percent, StudioSettings, Toggle } from './StudioControls'
+import { setAppearancePanel, updateStudio } from './studioActions'
 import { FanSection } from './PartsPanel'
 import { WarningLinks } from './WarningLinks'
 import { useAnalysis, useIssueText } from './analysis'
@@ -185,7 +177,7 @@ function LightingPanel() {
               <a
                 href={current.item.led.source.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="block text-xs text-accent underline-offset-2 hover:underline"
               >
                 {t('studio.lightingSource')}

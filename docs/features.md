@@ -77,7 +77,7 @@ Ten complete presets with no compatibility errors. On My builds, entering a budg
 
 ## Saved builds, comparison, import and export
 
-Save up to 50 builds with a compact 3D thumbnail when WebGL capture is available. Saved builds support list and grid layouts. You can compare parts or builds side by side; export JSON, CSV, PDF (English), image, or copy a text summary. Imports are size-limited, schema-validated and reconciled against the catalog (unknown ids are dropped and reported). Share links encode the build in the URL (`/builder?b=...`) without a server; price overrides are not shared.
+Save up to 50 builds with a compact 3D thumbnail when WebGL capture is available. Saved builds support list and grid layouts. You can compare parts or builds side by side; export JSON, CSV, PDF (English, screenshot keeps its proportions), image, or copy a text summary. Imports are size-limited, schema-validated and reconciled against the catalog (unknown ids are dropped and reported). Share links encode the build in the URL (`/builder?b=...`) without a server; price overrides are not shared.
 
 ## Explorer and guides
 
@@ -105,7 +105,7 @@ Saved builds can be marked as favorites, given one of six categories and free-te
 
 ## Touch devices and rendering efficiency
 
-On touch devices (`pointer: coarse`) buttons, tabs, segmented controls and color swatches grow to a 36 to 44 px hit area; desktop density is unchanged. The Explorer filter row puts the maker and sort menus two to a row on phones so their labels are not clipped. The studio shadows refresh only when the hardware changes, and fan and graphics-card rotors draw their blades as one mesh. See [architecture.md](architecture.md) and [refinement-session.md](refinement-session.md).
+On touch devices (`pointer: coarse`) buttons, tabs, segmented controls and color swatches grow to a 36 to 44 px hit area; desktop density is unchanged. The Explorer filter row puts the maker and sort menus two to a row on phones so their labels are not clipped. Small controls keep their look but have a larger invisible click area: Settings switches about 42x34 px and Explorer favourite buttons 26x26 px. The studio shadows refresh only when the hardware changes, and fan and graphics-card rotors draw their blades as one mesh. See [architecture.md](architecture.md) and [refinement-session.md](refinement-session.md).
 
 ## Not implemented
 

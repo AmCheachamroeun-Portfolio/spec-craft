@@ -5,7 +5,7 @@ import { itemForSlot } from '@/features/viewport/labels'
 import { cn } from '@/lib/utils'
 import { useView } from '@/stores/view'
 import { useBuildAnalysis } from './analysis'
-import { useDisplayedBuild } from './preview'
+import { useDisplayedBuild } from './previewState'
 
 /**
  * Clearance view: shows how the selected graphics card or air cooler measures up against the case

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalog, rawCatalogFiles, validateCatalog } from './catalog'
-import { CATEGORIES } from './schemas'
+import { CATEGORIES, manufacturersSchema } from './schemas'
 import manufacturers from './data/manufacturers.json'
 
 const clone = <T,>(value: T): T => structuredClone(value)
@@ -88,5 +88,14 @@ describe('link safety', () => {
     expect(attempt({ productUrl: 'javascript:alert(1)' }, 'js').ok).toBe(false)
     expect(attempt({ productUrl: 'data:text/html,hi' }, 'data').ok).toBe(false)
     expect(attempt({ productUrl: 'https://example.com/fan' }, 'https').ok).toBe(true)
+  })
+})
+
+describe('manufacturer links', () => {
+  it('accept only http(s) websites, like product and source links', () => {
+    expect(manufacturersSchema.safeParse(manufacturers).success).toBe(true)
+    expect(manufacturersSchema.safeParse({ acme: { website: 'javascript:alert(1)' } }).success).toBe(false)
+    expect(manufacturersSchema.safeParse({ acme: { website: 'data:text/html,hi' } }).success).toBe(false)
+    expect(manufacturersSchema.safeParse({ acme: { website: 'https://example.com' } }).success).toBe(true)
   })
 })

@@ -11,7 +11,7 @@ Baseline commit `f391c49`. The session ran in a Linux sandbox against a copy of 
 | ---------------- | ----------------------------------- | --------------------------- |
 | `pnpm lint`      | 0 errors, 8 warnings (fast-refresh) | 0 errors, 8 warnings (same) |
 | `pnpm typecheck` | 0 errors                            | 0 errors                    |
-| `pnpm test`      | 42 files, 324 tests passed          | see "Final run" below       |
+| `pnpm test`      | 42 files, 324 tests passed          | 50 files, 432 tests passed (measured afterwards at commit `9556d5f`) |
 | `pnpm build`     | passed                              | passed                      |
 | `pnpm audit`     | not run                             | no known vulnerabilities    |
 | `pnpm test:e2e`  | not run: blocked                    | not run: blocked            |
@@ -49,3 +49,68 @@ Baseline commit `f391c49`. The session ran in a Linux sandbox against a copy of 
 ## Remaining manual checklist
 
 Run `pnpm test:e2e` on a machine with Chromium, then follow [manual-verification.md](manual-verification.md), adding: case switch with fans populated (fans should disappear and undo should restore them), replace LCD image then undo, save a build with an LCD image then delete it, paste an appearance onto a build with an LCD image.
+
+
+## Correction to the session 4 record
+
+The final unit-test count was never written down for session 4. It was measured afterwards by running the suite on a clean checkout of commit `9556d5f` (the end of session 4): **50 files, 432 tests passed**, lint 0 errors and the same 8 fast-refresh warnings.
+
+# Final stabilization session (session 5)
+
+Starting point: commit `9556d5f` plus no local changes. The session ran partly in a Linux sandbox (commands, unit tests, build) and partly in the Claude desktop app's built-in browser pane, which loaded the real running dev server on the Mac at port 2000. Nothing was committed, pushed or deployed. The user's own saved builds on `localhost:2000` were not modified: destructive and fixture-based tests used the separate `127.0.0.1:2000` origin, which has its own empty browser storage. One Settings switch on `localhost:2000` was toggled to measure its click area and put back immediately.
+
+## Command results
+
+| Command | Result |
+| --- | --- |
+| `pnpm lint` | 0 errors, **0 warnings** (was 8 fast-refresh warnings; fixed by moving helpers, no rule disabled) |
+| `pnpm typecheck` | 0 errors |
+| `pnpm test` | **52 files, 520 tests passed** (was 50 files, 432 tests) |
+| `pnpm build` | passed; inline-script hash in `vercel.json` still matches `dist/index.html` |
+| `pnpm audit` | no known vulnerabilities (all and production-only) |
+| `pnpm test:e2e` | **not run: blocked** (Chromium download refused by the sandbox network allowlist) |
+| `vite preview` smoke test on port 2000 | **not run** (needs a shell on the Mac; see the manual steps below) |
+
+## Fixed and reverified
+
+| # | Finding | Fix | Evidence |
+| --- | --- | --- | --- |
+| 1 | Picker warnings for tight GPU, cooler and PSU fit showed the raw `{{case}}` text and long floating-point numbers. | `compat/engine.ts` now passes the case name and rounds margins to 0.1 mm. | New `compat/issueMessages.test.ts` checks every `{{placeholder}}` in English and Khmer is supplied by the engine, plus a rounding case (fails on the old code); live app checked. |
+| 2 | Pasting appearance settings that have other studio sections but no display dropped the destination AIO display and its image. | `copyCompatibleAppearance` keeps the destination display. | New case in `build/appearanceTransfer.test.ts`. |
+| 3 | PDF export stretched the screenshot and was about 7 MB. | Aspect-preserving, height-capped placement and compressed output (`pdf.ts`). | New `export/pdf.test.ts` (3 of 4 tests fail on the old code); live export went from about 7.08 MB to about 220 KB. |
+| 4 | Custom manufacturer website links accepted any URL scheme, as the part links did. | `manufacturersSchema` accepts http(s) only. | `catalog/catalog.test.ts` ("manufacturer links"). |
+| 5 | LED source link on the Look tab lacked `noopener`. | `rel="noopener noreferrer"`. | Code review. |
+| 6 | 8 fast-refresh warnings. | Non-component helpers moved to `builder/previewState.ts`, `builder/warningSlots.ts`, `builder/studioActions.ts`; importers updated. | Lint 0 warnings; all unit tests pass; app loads with no console errors, Planner and Customize tabs open. |
+| 7 | Settings switches were 36x20 px with no larger click area. | Invisible 42x34 px extension on the switch (look unchanged). | Measured in the live app; a click just outside the visible switch toggles it. |
+| 8 | Explorer favourite (heart) buttons were 22x22 px. | Invisible extension to 26x26 px (look unchanged). | Measured in the live app. |
+
+The seven session 4 fixes were reverified in the browser (isolated storage): case switch removes fans and undo restores them; LCD image replace, undo, duplicate and delete keep or release images correctly; an unreadable library entry is set aside with a notice while good builds load; pasting an appearance keeps the destination display; share links and JSON imports reject tampered, oversized, wrongly typed and prototype-key data and strip bidirectional control characters.
+
+## Verified in the running application
+
+- Builder journey on `localhost:2000` and `127.0.0.1:2000`: scene loads, Parts, Planner and Customize tabs, undo and redo, export menu (JSON, CSV, PNG, PDF, copy), share link round trip.
+- WebGL context loss: forcing a loss shows "Restoring the 3D view" and "Retry 3D view"; restoring the context brought back the full scene on the same canvas within 3 seconds; losing it again and pressing Retry also recovered. The page never stayed stuck.
+- Responsive sweep at 1440 (earlier), 1024, 768, 390 and 375 px across Builder, Explorer, My builds, Compare, Guides, a guide page, Settings and both print routes: no page-level horizontal overflow and no "Page not found". The Explorer category strip is a deliberate horizontal scroller.
+- Khmer sweep on the same pages (excluding 1440): every page renders Khmer text, `lang="km"`, no raw translation keys, no overflow; switching back to English restored `lang="en"`.
+- DOM accessibility checks on six pages: no unnamed buttons, links or form controls, no images without `alt`, no skipped heading levels, a `main` landmark and a skip link everywhere. Findings: the Builder and Explorer pages have no `h1`; the checkboxes are 14 px but sit inside labels, so the label text is the larger target.
+- Console: no errors during the sweeps above.
+- One idle-scene sample (visible pane, Apple M2 Pro, device pixel ratio 2, 1328x1332 canvas): 360 frames in 3 s, mean 8.4 ms, 95th percentile 9.0 ms, worst 17.1 ms; page JavaScript heap about 96 MB, 97 MB after the test. This is a single idle sample, not a benchmark.
+
+## Implemented but not verified in this session
+
+- Playwright E2E.
+- Production build served by `vite preview` on port 2000.
+- Frame timing while orbiting, Showcase presets, mode transitions and any animation in motion: the browser pane was hidden for part of the session, which throttles frames to about 1 per second, so those numbers were discarded rather than reported. Draw-call and triangle counts were not re-collected.
+- Visual review of every 3D mode (exploded, airflow, Showcase) and of light and dark themes beyond the pages listed above.
+- Invalid LCD uploads in the browser (GIF, renamed text file, over 4 MB): the logic in `lib/imageStore.ts` was reviewed (type allow-list, 4 MB cap, decode check, re-encode to 256 px WebP so embedded metadata is dropped), but it was not exercised with real files in the browser this session.
+- Repeated-action memory leak checks over long sessions.
+- Real PNG/PDF output opened in a native viewer and the native print dialog.
+- Safari, Firefox and physical touch devices.
+- Screen-reader behaviour and colour contrast measurement.
+
+## Manual steps for the owner
+
+1. On the Mac, in the project folder: `pnpm exec playwright install chromium`, then `pnpm test:e2e` (the config reuses a server on port 2000). Record the real counts here.
+2. `pnpm build`, then `pnpm exec vite preview --host 127.0.0.1 --port 2000 --strictPort`. Open `/builder`, `/explorer`, `/builds`, `/compare`, `/guides`, `/settings` and `/print/shopping`. Check the console for errors and for `Content-Security-Policy-Report-Only` messages, reload on a deep link, and force a context loss as described above.
+3. With the browser pane visible, orbit the Builder for 10 seconds and record frame times, then repeat on Showcase.
+4. Upload a GIF, a renamed `.txt` and an image over 4 MB as the AIO display image and confirm each shows a clear error and leaves the existing image alone.

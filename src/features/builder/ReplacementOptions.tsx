@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/button'
 import { Section } from '@/shared/ui/section'
 import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
-import { useDisplayedBuild, usePlannerPreview } from './preview'
+import { useDisplayedBuild, usePlannerPreview } from './previewState'
 import { useMoney } from './analysis'
 
 /** Compatible alternatives for the selected part, by price closeness. Never ranked by performance. */

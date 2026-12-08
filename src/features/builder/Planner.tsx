@@ -25,8 +25,9 @@ import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
 import { useAnalysis, useIssueText, useMoney } from './analysis'
 import { BudgetInput } from './BudgetInput'
-import { inspectSlot, WarningLinks } from './WarningLinks'
-import { endPreview, startPreview, usePlannerPreview } from './preview'
+import { inspectSlot } from './warningSlots'
+import { WarningLinks } from './WarningLinks'
+import { endPreview, startPreview, usePlannerPreview } from './previewState'
 import { UpgradePathPanel } from './UpgradePathPanel'
 
 const hasPart = (build: Build, category: PlanCategory): boolean => {

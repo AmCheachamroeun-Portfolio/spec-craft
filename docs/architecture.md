@@ -17,7 +17,9 @@ src/
     presets/   complete reference builds
     export/    JSON / CSV / PDF / image export, import validation, share links
     viewport/  3D scene (R3F): models, materials, lighting, camera, airflow
-    builder/   builder page: parts panel, picker, summary, part detail, look
+    builder/   builder page: parts panel, picker, summary, part detail, look. Non-component helpers live in
+               their own modules (previewState.ts, warningSlots.ts, studioActions.ts) so component files export
+               only components and React Fast Refresh keeps working
     builds/ compare/ explorer/ guides/ settings/   other routes
   scripts/prices/  Node-only price update pipeline (not part of the app bundle)
   stores/      build (with undo/redo), library, settings, view
@@ -51,6 +53,8 @@ Planner previews live in Builder UI state. Only scene rendering and read-only in
 A save generates a snapshot in a temporary assembled scene using the existing renderer and a separate camera. The snapshot is encoded at 320 × 200 as WebP or JPEG and capped at 14,000 characters per image. This caps newly generated thumbnail strings across 50 builds at 700,000 characters in existing versioned LocalStorage. Legacy images remain readable. A stale capture cannot replace a thumbnail belonging to a newer hardware configuration.
 
 Routes are lazy-loaded; the 3D viewport, PDF export and the engine are separate chunks.
+
+PDF export places the 3D screenshot with its real aspect ratio, capped at 300 pt high and centred, and writes a compressed file (about 220 KB for a typical capture instead of about 7 MB).
 
 ## Rendering performance
 

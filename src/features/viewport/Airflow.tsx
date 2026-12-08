@@ -8,7 +8,7 @@ import { resolveParts } from '@/features/build/parts'
 import { radiatorFanLayout, zoneSlots } from '@/features/build/mounting'
 import { FAN_DEFAULT_DIRECTION } from '@/features/build/types'
 import type { FanZone } from '@/features/catalog/schemas'
-import { useDisplayedBuild } from '@/features/builder/preview'
+import { useDisplayedBuild } from '@/features/builder/previewState'
 
 const PER_FAN = 14
 const TRAVEL = 340

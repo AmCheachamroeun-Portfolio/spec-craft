@@ -140,6 +140,9 @@ function issue(
 
 const TIGHT_MARGIN_MM = 10
 
+/** Millimetre margins come from catalog decimals (357.6) and must not show float noise (2.3999999999999773). */
+const roundMm = (value: number) => Math.round(value * 10) / 10
+
 const cpuSocketRule: Rule = ({ parts: { cpu, motherboard } }) => {
   if (!cpu || !motherboard || cpu.socket === motherboard.socket) return []
   return [
@@ -287,7 +290,8 @@ const gpuRule: Rule = ({ parts }) => {
           gpu: gpu.name,
           length: gpu.lengthMm,
           max: pcCase.maxGpuLengthMm,
-          margin,
+          margin: roundMm(margin),
+          case: pcCase.name,
         }),
       )
     }
@@ -342,7 +346,8 @@ const coolerRule: Rule = ({ parts }) => {
           cooler: cooler.name,
           height: cooler.heightMm,
           max: pcCase.maxCoolerHeightMm,
-          margin,
+          margin: roundMm(margin),
+          case: pcCase.name,
         }),
       )
     }
@@ -443,7 +448,7 @@ const psuRule: Rule = ({ parts, power }) => {
         issue('psu-length', 'warning', ['psu', 'case'], 'compat.psuLengthTight', {
           psu: psu.name,
           length: psu.lengthMm,
-          margin,
+          margin: roundMm(margin),
           case: pcCase.name,
           max: pcCase.maxPsuLengthMm,
         }),

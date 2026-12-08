@@ -24,7 +24,7 @@ export function Switch({ checked, onCheckedChange, label, description, disabled,
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full border border-line-strong bg-surface-3 transition-colors data-[state=checked]:border-transparent data-[state=checked]:bg-accent-strong"
+        className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full border border-line-strong bg-surface-3 transition-colors after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] data-[state=checked]:border-transparent data-[state=checked]:bg-accent-strong"
       >
         <S.Thumb className="block h-4 w-4 translate-x-[1px] rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[17px]" />
       </S.Root>

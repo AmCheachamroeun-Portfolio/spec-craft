@@ -308,5 +308,5 @@ export interface CategoryMap {
 
 export const manufacturersSchema = z.record(
   z.string(),
-  z.object({ website: z.url() }),
+  z.object({ website: webUrl }),
 )

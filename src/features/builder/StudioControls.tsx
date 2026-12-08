@@ -13,7 +13,6 @@ import {
   BACKGROUNDS,
   lightingProfileSchema,
   RGB_EFFECTS,
-  type AppearanceStudio,
   type LightingProfile,
 } from '@/features/build/types'
 import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
@@ -24,22 +23,7 @@ import { Slider } from '@/shared/ui/slider'
 import { notify } from '@/shared/ui/toast'
 import { useBuild } from '@/stores/build'
 import { usePaletteMemory } from '@/stores/recentColors'
-import { useView } from '@/stores/view'
-
-export function updateStudio(update: (studio: AppearanceStudio) => AppearanceStudio) {
-  useBuild
-    .getState()
-    .setAppearance((appearance) => ({ ...appearance, studio: update(appearance.studio ?? {}) }))
-}
-
-export function setAppearancePanel(panel: NonNullable<AppearanceStudio['sidePanel']>) {
-  const view = useView.getState()
-  if (view.mode === 'assembled' && !view.assembly.active) {
-    updateStudio((studio) => ({ ...studio, sidePanel: panel }))
-  } else {
-    view.setPanel(panel)
-  }
-}
+import { updateStudio } from './studioActions'
 
 export function Toggle({
   children,

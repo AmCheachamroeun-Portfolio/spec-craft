@@ -1,7 +1,7 @@
 import { Line } from '@react-three/drei'
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { useDisplayedBuild } from '@/features/builder/preview'
+import { useDisplayedBuild } from '@/features/builder/previewState'
 import { resolveParts } from '@/features/build/parts'
 import { useView } from '@/stores/view'
 import { measurementsFor, type Measurement } from './dimensions'

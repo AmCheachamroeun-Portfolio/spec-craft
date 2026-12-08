@@ -5,8 +5,8 @@ import { resolveParts } from '@/features/build/parts'
 import { itemForSlot } from '@/features/viewport/labels'
 import { useView } from '@/stores/view'
 import { ClearanceHud } from './ClearanceHud'
-import { useDisplayedBuild } from './preview'
-import { inspectSlot } from './WarningLinks'
+import { useDisplayedBuild } from './previewState'
+import { inspectSlot } from './warningSlots'
 
 export function SceneStatus() {
   const { t } = useTranslation()

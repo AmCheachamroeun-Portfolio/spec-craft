@@ -8,13 +8,16 @@ const STATUS_LABEL: Record<string, string> = {
   incomplete: 'Incomplete',
 }
 
+/** Tallest screenshot drawn on the page, in points. */
+const MAX_SCREENSHOT_HEIGHT = 300
+
 /**
  * Builds the PDF in English only. The bundled PDF fonts cannot draw Khmer, so the document is
  * always English regardless of the interface language; the app says so next to the export action.
  */
 export async function buildPdf(report: ExportReport, screenshot: string | null): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' })
+  const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
   const width = doc.internal.pageSize.getWidth()
   const height = doc.internal.pageSize.getHeight()
   const margin = 44
@@ -45,10 +48,14 @@ export async function buildPdf(report: ExportReport, screenshot: string | null):
 
   if (screenshot) {
     try {
-      const imgWidth = width - margin * 2
-      const imgHeight = imgWidth * 0.56
+      // Keep the capture's own aspect ratio (it is not 16:9) and cap its height so the parts list stays on page one.
+      const { width: pixelsWide, height: pixelsHigh } = doc.getImageProperties(screenshot)
+      const maxWidth = width - margin * 2
+      const scale = Math.min(maxWidth / pixelsWide, MAX_SCREENSHOT_HEIGHT / pixelsHigh)
+      const imgWidth = pixelsWide * scale
+      const imgHeight = pixelsHigh * scale
       ensure(imgHeight + 8)
-      doc.addImage(screenshot, 'PNG', margin, y, imgWidth, imgHeight)
+      doc.addImage(screenshot, 'PNG', margin + (maxWidth - imgWidth) / 2, y, imgWidth, imgHeight)
       y += imgHeight + 16
     } catch {
       // A failed screenshot must never block the export.

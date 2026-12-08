@@ -36,7 +36,7 @@
 - Baked studio shadows ignore the spin of fan blades, so a blade's own shadow on the floor does not rotate. The effect is negligible but is a visible difference from live shadows in a very close view. Airflow arrows are drawn into the baked contact shadow once, at the moment of the last refresh.
 - Adaptive resolution (lowering the pixel ratio when frames run slow) was not added: with on-demand rendering and a throttled or hidden tab, frame timings are not a reliable signal. Quality is chosen from device hints and Settings.
 - There is no frame-rate cap for animated scenes on the Low profile.
-- The Settings switch controls are 36x20 px and were not enlarged for touch.
+- The Settings switches keep their 36x20 px look; their click area is extended to about 42x34 px with an invisible extension. The Explorer favourite buttons are 22 px with a 26 px click area. Checkboxes are 14-16 px but sit inside labels. These sizes meet the 24 px WCAG 2.2 minimum but not the 44 px touch guideline; no physical touch device was tested.
 - The `THREE.Clock` deprecation message in the dev console comes from React Three Fiber and is not produced by SpecCraft code.
 
 ## Customization and Showcase
@@ -55,3 +55,12 @@
 - Browser, 3D and Playwright E2E verification did not run in that session. Chromium could not be downloaded in the sandbox, and the built-in browser cannot open servers started from the sandbox. Everything in [testing-report.md](testing-report.md) marked "unverified" still needs the manual checklist.
 - Applying a planned build clears case fans (the planner does not choose fans). Undo restores them.
 - `sanitizeText` is applied to imported and shared names and to saved-build renames, not to the open build's name field or to AIO display text; both are rendered as plain text by React and drawn on a canvas.
+
+## Final stabilization session (session 5)
+
+- Playwright E2E and the `vite preview` production smoke test did not run (Chromium download blocked; no shell on the Mac). Steps are in [testing-report.md](testing-report.md).
+- Frame timing in motion and draw-call counts were not collected: the browser pane was hidden for part of the session, which throttles animation frames. Only one idle sample exists (mean 8.4 ms on an Apple M2 Pro).
+- The Builder and Explorer pages have no `h1` heading (other pages do).
+- Images chosen for the AIO display are limited to 4 MB, but a small file can still decode to very large dimensions; the browser decodes it before it is shrunk to 256 px, which could use a lot of memory for extreme images.
+- `pnpm format:check` still fails on files that predate this work (114 TypeScript files at the end of this session). Files touched in this session were not reformatted, so the diff only holds real changes; new files are formatted.
+- The seven fixes of session 4 are covered by unit tests and were reverified in the browser; see the "Final stabilization session" section of the testing report.

@@ -184,7 +184,13 @@ export function copyCompatibleAppearance(source: Appearance, destination: Build)
     ...structuredClone(source),
     studio: {
       ...structuredClone(source.studio),
-      ...(source.studio.display ? { display: displayFor(source.studio.display, destination) } : {}),
+      // Copied display settings merge into the destination's own image; with none copied, the destination's
+      // own display (and its local image) is kept rather than dropped.
+      ...(source.studio.display
+        ? { display: displayFor(source.studio.display, destination) }
+        : destination.appearance.studio?.display
+          ? { display: structuredClone(destination.appearance.studio.display) }
+          : {}),
       zones: Object.fromEntries(
         Object.entries(source.studio.zones ?? {}).filter(
           ([key, value]) => lights.get(key) === value.partId,

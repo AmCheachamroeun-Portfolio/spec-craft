@@ -382,7 +382,7 @@ export default function ExplorerPage() {
                     onClick={() => useCollection.getState().toggleFavorite(item.id)}
                     aria-pressed={favorites.includes(item.id)}
                     aria-label={favorites.includes(item.id) ? t('explorer.unfavorite', { name: item.name }) : t('explorer.favorite', { name: item.name })}
-                    className={cn('rounded p-1 hover:bg-surface-2', favorites.includes(item.id) ? 'text-accent' : 'text-fg-subtle')}
+                    className={cn('relative rounded p-1 after:absolute after:-inset-0.5 after:content-[""] hover:bg-surface-2', favorites.includes(item.id) ? 'text-accent' : 'text-fg-subtle')}
                   >
                     <Heart size={14} aria-hidden fill={favorites.includes(item.id) ? 'currentColor' : 'none'} />
                   </button>

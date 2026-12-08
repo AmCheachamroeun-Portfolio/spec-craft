@@ -17,8 +17,8 @@ import { useBuild } from '@/stores/build'
 import { useView } from '@/stores/view'
 import { useAnalysis, useBuildAnalysis, useMoney } from './analysis'
 import { CATEGORY_ICON, SLOT_ORDER } from './categories'
-import { useDisplayedBuild, usePlannerPreview } from './preview'
-import { inspectSlot } from './WarningLinks'
+import { useDisplayedBuild, usePlannerPreview } from './previewState'
+import { inspectSlot } from './warningSlots'
 import { useBuilderUi } from './ui'
 
 interface RowProps {

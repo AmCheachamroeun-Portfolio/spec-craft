@@ -7,7 +7,7 @@ import { Select } from '@/shared/ui/field'
 import { IconButton } from '@/shared/ui/icon-button'
 import { downloadDataUrl } from '@/features/export/download'
 import { notify } from '@/shared/ui/toast'
-import { setAppearancePanel } from '@/features/builder/StudioControls'
+import { setAppearancePanel } from '@/features/builder/studioActions'
 import { useBuild } from '@/stores/build'
 import { useBuilderUi } from '@/features/builder/ui'
 import {

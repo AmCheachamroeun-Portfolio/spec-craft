@@ -115,3 +115,24 @@ Still to check by hand (boxes stay open):
 - [ ] Airflow mode with the shadows: arrows are not part of the baked shadow's refresh, so confirm there is no visible smear under the case.
 - [ ] Settings switches on a touch device.
 - [ ] The riser, anti-sag stand, AIO display face, measurement labels, appearance comparison and Showcase presets from the earlier session notes, which were still not judged visually.
+
+
+## Final stabilization session (session 5)
+
+Checked in the running app (details and numbers in [testing-report.md](testing-report.md)):
+
+- Context loss recovers by itself and through "Retry 3D view"; the page never stays on "Restoring the 3D view".
+- No horizontal overflow and no missing pages at 1024, 768, 390 and 375 px (and 1440 px earlier) on every route and both print routes.
+- Khmer renders on every route with no raw keys.
+- Settings switches (about 42x34 px) and Explorer favourite buttons (26x26 px) respond to clicks just outside their visible edge.
+- The Builder journey, export menu, share-link round trip and the seven earlier bug fixes work on isolated storage.
+
+Still open (boxes stay open):
+
+- [ ] `pnpm test:e2e` on a machine with Chromium.
+- [ ] `vite preview` on port 2000: every route, deep-link reload, console and CSP report-only messages.
+- [ ] Orbit, Showcase and mode-transition frame times with the pane visible.
+- [ ] Invalid AIO image uploads (GIF, renamed text file, over 4 MB) with real files.
+- [ ] Visual pass of exploded, airflow and Showcase modes and the light theme.
+- [ ] Print dialog and downloaded PNG/PDF opened in a native viewer.
+- [ ] Safari, Firefox and a physical phone.

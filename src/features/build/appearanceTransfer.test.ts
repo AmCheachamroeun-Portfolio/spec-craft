@@ -29,6 +29,21 @@ describe('appearance transfer', () => {
     expect(pasted.caseColor).toBe(source.caseColor)
   })
 
+  it('keeps the destination AIO display when the copied studio settings have other sections but no display', () => {
+    const destination = createEmptyBuild('Dest')
+    destination.appearance.studio = {
+      display: display({ mode: 'image', imageId: 'lcd-dest-2', text: 'Mine' }),
+    }
+    const source = createEmptyBuild('Src').appearance
+    source.studio = { cooling: { running: true, speed: 0.4 } }
+    const pasted = copyCompatibleAppearance(source, destination)
+    expect(pasted.studio?.cooling?.speed).toBe(0.4)
+    expect(pasted.studio?.display?.imageId).toBe('lcd-dest-2')
+    expect(pasted.studio?.display?.text).toBe('Mine')
+    // The pasted display is a copy, not the destination's own object.
+    expect(pasted.studio?.display).not.toBe(destination.appearance.studio.display)
+  })
+
   it('never copies the source image: an image mode falls back to the clock when the destination has none', () => {
     const source = createEmptyBuild('Src').appearance
     source.studio = { display: display({ mode: 'image', imageId: 'lcd-src-1' }) }

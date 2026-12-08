@@ -23,7 +23,7 @@ import { TermHints } from '@/features/guides/TermHints'
 import { ReplacementOptions } from './ReplacementOptions'
 import { Clearances } from './Clearances'
 import { useBuilderUi } from './ui'
-import { useDisplayedBuild, usePlannerPreview } from './preview'
+import { useDisplayedBuild, usePlannerPreview } from './previewState'
 
 function PriceEditor({ item }: { item: CatalogItem }) {
   const { t } = useTranslation()
