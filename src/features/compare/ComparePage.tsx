@@ -289,7 +289,7 @@ function AppearanceCompare({ items }: { items: { key: string; build: Build; thum
       case 'sidePanel':
         return t(`viewport.panelStates.${value}`)
       case 'cables':
-        return t(value === 'shown' ? 'compare.appearanceValue.shown' : 'compare.appearanceValue.hidden')
+        return t(`compare.appearanceValue.${value === 'glow' ? 'glowing' : value === 'shown' ? 'shown' : 'hidden'}`)
       case 'gpuMount': {
         const [mount, support] = value.split('+')
         return `${t(mount === 'vertical' ? 'studio.gpuVertical' : 'studio.gpuHorizontal')}${support ? ` · ${t('studio.gpuSupport')}` : ''}`

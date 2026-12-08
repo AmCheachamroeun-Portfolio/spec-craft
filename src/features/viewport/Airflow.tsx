@@ -39,7 +39,7 @@ export function Airflow() {
     const push = (slot: ReturnType<typeof zoneSlots>[number], intake: boolean) => {
       const sign = intake ? -1 : 1
       result.push({
-        origin: slot.position,
+        origin: [slot.position[0], slot.position[1], slot.position[2]],
         direction: [slot.outward[0] * sign, slot.outward[1] * sign, slot.outward[2] * sign],
         intake,
         radius: slot.size * 0.26,

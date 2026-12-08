@@ -14,7 +14,7 @@ export const DEFAULT_COOLING: NonNullable<AppearanceStudio['cooling']> = {
   running: false,
   speed: 0.52,
 }
-export const DEFAULT_CABLES = { visible: false, primary: '#292c32', accent: '#292c32', combs: true }
+export const DEFAULT_CABLES: NonNullable<AppearanceStudio['cables']> = { visible: false, primary: '#292c32', accent: '#292c32', combs: true }
 export const DEFAULT_DISPLAY: DisplaySettings = {
   enabled: false,
   mode: 'clock',
@@ -153,6 +153,19 @@ export function independentLight(
   return appearance.studio?.global ?? legacyLight(appearance, zone.target, fanSlot)
 }
 
+/**
+ * Display settings are copied without the source's local image: that image belongs to one build in this
+ * browser. The destination keeps its own image (if any); otherwise an image mode falls back to the clock.
+ */
+function displayFor(source: DisplaySettings, destination: Build): DisplaySettings {
+  const own = destination.appearance.studio?.display?.imageId
+  return {
+    ...structuredClone(source),
+    imageId: own,
+    mode: source.mode === 'image' && !own ? 'clock' : source.mode,
+  }
+}
+
 export function copyCompatibleAppearance(source: Appearance, destination: Build): Appearance {
   if (!source.studio) return structuredClone(source)
   const parts = resolveParts(destination)
@@ -165,6 +178,7 @@ export function copyCompatibleAppearance(source: Appearance, destination: Build)
     ...structuredClone(source),
     studio: {
       ...structuredClone(source.studio),
+      ...(source.studio.display ? { display: displayFor(source.studio.display, destination) } : {}),
       zones: Object.fromEntries(
         Object.entries(source.studio.zones ?? {}).filter(
           ([key, value]) => lights.get(key) === value.partId,

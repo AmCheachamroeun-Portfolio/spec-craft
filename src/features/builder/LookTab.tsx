@@ -25,7 +25,6 @@ import {
   GPU_MOUNTS,
   LIGHTING_PRESETS,
   RGB_TARGETS,
-  type Appearance,
   type PartSlot,
 } from '@/features/build/types'
 import { deleteImage, newImageId, saveImage, type ImageError } from '@/lib/imageStore'
@@ -37,6 +36,7 @@ import { Section } from '@/shared/ui/section'
 import { Segmented } from '@/shared/ui/segmented'
 import { notify } from '@/shared/ui/toast'
 import { useBuild } from '@/stores/build'
+import { usePaletteMemory } from '@/stores/recentColors'
 import { PANEL_MODES, useView } from '@/stores/view'
 import {
   ColorControl,
@@ -53,7 +53,6 @@ import { WarningLinks } from './WarningLinks'
 import { useAnalysis, useIssueText } from './analysis'
 
 const TABS = ['lighting', 'appearance', 'cooling', 'cables', 'display', 'scene'] as const
-let copied: Appearance | null = null
 
 const CABLE_SWATCHES = [
   { id: 'black', primary: '#292c32', accent: '#292c32' },
@@ -250,7 +249,7 @@ function AppearancePanel() {
       : s.panel,
   )
   const [slot, setSlot] = useState<PartSlot | null>(null)
-  const slots = installedSlots(parts).filter((value) => value !== 'case' && value !== 'cpu')
+  const slots: PartSlot[] = installedSlots(parts).filter((value) => value !== 'case' && value !== 'cpu')
   const active =
     slot && slots.includes(slot) ? slot : selected && slots.includes(selected) ? selected : slots[0]
   const item = active ? itemForSlot(parts, active) : undefined
@@ -692,6 +691,19 @@ function CablesPanel() {
         <Toggle checked={cables.combs} onChange={(combs) => patch({ combs })}>
           {t('studio.cableCombs')}
         </Toggle>
+        <Toggle checked={cables.glow ?? false} onChange={(glow) => patch({ glow, visible: glow ? true : cables.visible })}>
+          {t('studio.cableGlow')}
+        </Toggle>
+        {cables.glow ? (
+          <>
+            <ColorControl
+              label={t('studio.cableGlowColor')}
+              value={cables.glowColor ?? cables.accent}
+              onChange={(glowColor) => patch({ glowColor })}
+            />
+            <p className="text-xs text-fg-subtle">{t('studio.cableGlowNote')}</p>
+          </>
+        ) : null}
       </div>
     </Section>
   )
@@ -838,7 +850,7 @@ export function LookTab() {
   })
   const visibleTabs = TABS.filter((value) => value !== 'display' || hasAio)
   const tab = visibleTabs.includes(requested) ? requested : 'lighting'
-  const [canPaste, setCanPaste] = useState(Boolean(copied))
+  const clipboard = usePaletteMemory((s) => s.clipboard)
   return (
     <div className="h-full overflow-y-auto">
       <div className="border-b border-line p-2">
@@ -886,8 +898,7 @@ export function LookTab() {
           <Button
             size="sm"
             onClick={() => {
-              copied = structuredClone(useBuild.getState().build.appearance)
-              setCanPaste(true)
+              usePaletteMemory.getState().copyAppearance(useBuild.getState().build.appearance)
               notify(t('studio.copied'))
             }}
           >
@@ -895,11 +906,11 @@ export function LookTab() {
           </Button>
           <Button
             size="sm"
-            disabled={!canPaste}
+            disabled={!clipboard}
             onClick={() => {
-              if (!copied) return
+              if (!clipboard) return
               const state = useBuild.getState()
-              state.setAppearance(() => copyCompatibleAppearance(copied!, state.build))
+              state.setAppearance(() => copyCompatibleAppearance(clipboard, state.build))
             }}
           >
             {t('studio.pasteAppearance')}

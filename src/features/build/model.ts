@@ -193,6 +193,31 @@ export function setFan(build: Build, slotId: string, fan: CatalogItem | null): B
   return touch({ ...build, fans, fanFlips, appearance })
 }
 
+/**
+ * Swaps every fan in one zone for the chosen model. Unlike filling single slots this lets a zone change
+ * fan size, because the old fans are cleared first. The new fan count matches the old one, limited by
+ * what the case offers at the new size.
+ */
+export function replaceZoneFans(build: Build, zone: FanZone, fan: CatalogItem<'fan'>): Build {
+  const pcCase = getItem('case', build.caseId)
+  if (!pcCase || !(pcCase.fanZones[zone]?.sizes ?? []).includes(fan.sizeMm)) return build
+  const previous = Object.keys(build.fans).filter((slot) => slotZone(slot) === zone)
+  const cleared = previous.reduce((current, slot) => setFan(current, slot, null), build)
+  const wanted = Math.max(previous.length, 1)
+  const slots = zoneSlots(pcCase, zone, fan.sizeMm)
+    .map((slot) => slot.id)
+    .filter((slot) => !radiatorOccupiesSlot(cleared, slot, fan.sizeMm))
+    .slice(0, wanted)
+  const next = slots.reduce(
+    (current, slot) => (canMountFan(current, slot, fan) ? setFan(current, slot, fan) : current),
+    cleared,
+  )
+  // Keep the airflow direction the person had chosen for slots that stay populated.
+  const fanFlips = { ...next.fanFlips }
+  for (const slot of slots) if (build.fanFlips[slot]) fanFlips[slot] = true
+  return { ...next, fanFlips }
+}
+
 export function flipFan(build: Build, slotId: string): Build {
   if (!build.fans[slotId]) return build
   const fanFlips = { ...build.fanFlips }

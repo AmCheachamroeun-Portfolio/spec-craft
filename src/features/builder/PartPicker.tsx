@@ -7,7 +7,7 @@ import { useCustomVersion } from '@/features/catalog/useCustomParts'
 import { specSummary } from '@/features/catalog/specs'
 import type { Category } from '@/features/catalog/schemas'
 import { evaluateCandidate } from '@/features/compat/candidates'
-import { canMountFan, setFan } from '@/features/build/model'
+import { canMountFan, replaceZoneFans, setFan } from '@/features/build/model'
 import { evaluateBuild, worstSeverity, type Severity } from '@/features/compat/engine'
 import { resolvePrice } from '@/features/pricing/pricing'
 import { AvailabilityLabel, OutdatedTag } from '@/features/pricing/PriceNote'
@@ -53,6 +53,7 @@ export function PartPicker() {
   const category: Category | null = picker?.category ?? null
   const fanSlot = picker?.fanSlot
   const replaceIndex = picker?.replaceIndex ?? null
+  const replaceZone = Boolean(picker?.replaceZone)
 
   const rows = useMemo<Row[]>(() => {
     if (!category) return []
@@ -62,13 +63,18 @@ export function PartPicker() {
     if (category === 'fan' && fanSlot && caseItem) {
       const zone = slotZone(fanSlot)
       const sizes = caseItem.fanZones[zone]?.sizes ?? []
-      items = items.filter((item) => item.category === 'fan' && sizes.includes(item.sizeMm) && canMountFan(build, fanSlot, item))
+      items = items.filter((item) =>
+        item.category === 'fan' && sizes.includes(item.sizeMm) &&
+        (replaceZone ? replaceZoneFans(build, zone, item) !== build : canMountFan(build, fanSlot, item)))
     }
     return items.map((item) => {
       let severity: Severity
       let reason: string | null
       if (category === 'fan' && fanSlot) {
-        const report = evaluateBuild(setFan(build, fanSlot, item), headroom)
+        const report = evaluateBuild(
+          replaceZone && item.category === 'fan' ? replaceZoneFans(build, slotZone(fanSlot), item) : setFan(build, fanSlot, item),
+          headroom,
+        )
         const relevant = report.issues.filter((i) => i.rule === 'fan-mount')
         severity = worstSeverity(relevant.map((i) => i.severity))
         reason = relevant[0] ? issueText(relevant[0]) : null
@@ -83,7 +89,7 @@ export function PartPicker() {
     })
     // issueText changes identity each render but is pure on language; build/headroom drive the result.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, build, headroom, fanSlot, replaceIndex, customVersion])
+  }, [category, build, headroom, fanSlot, replaceIndex, replaceZone, customVersion])
 
   const makers = useMemo(() => [...new Set(rows.map((r) => r.item.manufacturer))].sort(), [rows])
 
@@ -116,7 +122,9 @@ export function PartPicker() {
 
   const choose = (item: CatalogItem) => {
     const state = useBuild.getState()
-    if (category === 'fan' && fanSlot && item.category === 'fan' && picker?.fillZone) {
+    if (category === 'fan' && fanSlot && item.category === 'fan' && picker?.replaceZone) {
+      state.replaceZoneFans(slotZone(fanSlot), item)
+    } else if (category === 'fan' && fanSlot && item.category === 'fan' && picker?.fillZone) {
       const caseItem = getItem('case', state.build.caseId)
       const zone = slotZone(fanSlot)
       const targets = caseItem ? zoneSlots(caseItem, zone, item.sizeMm) : []

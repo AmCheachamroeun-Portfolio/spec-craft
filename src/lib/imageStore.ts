@@ -97,3 +97,15 @@ export async function deleteImage(id: string): Promise<void> {
     /* nothing stored, or storage is unavailable */
   }
 }
+
+/** Stores a second copy under a new id, so duplicated builds never share (and never delete) one image. */
+export async function copyImage(fromId: string, toId: string): Promise<boolean> {
+  try {
+    const blob = await run<Blob | undefined>('readonly', (store) => store.get(fromId))
+    if (!blob) return false
+    await run('readwrite', (store) => store.put(blob, toId))
+    return true
+  } catch {
+    return false
+  }
+}

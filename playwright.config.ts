@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
  * E2E_BASE_URL   – test an already running server instead of starting `vite preview`.
  * E2E_CHROME     – path to a Chrome/Chromium executable (otherwise Playwright's own browser is used).
  */
-const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4173'
+const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:2000'
 const executablePath = process.env.E2E_CHROME
 
 export default defineConfig({
@@ -44,7 +44,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'pnpm build && pnpm preview --port 4173 --strictPort --host 127.0.0.1',
+        command: 'pnpm build && pnpm preview --port 2000 --strictPort --host 127.0.0.1',
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,

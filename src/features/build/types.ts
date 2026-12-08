@@ -74,7 +74,8 @@ const appearanceStudioSchema = z.object({
   display: displaySchema.optional(),
   /** Vertical mounting is conceptual: no catalog case records a verified bracket or riser. */
   gpu: z.object({ mount: z.enum(GPU_MOUNTS), support: z.boolean().optional() }).optional(),
-  cables: z.object({ visible: z.boolean(), primary: hex, accent: hex, combs: z.boolean() }).optional(),
+  /** `glow` is a conceptual light-through-sleeve look, not a claim that any PSU cable kit has LEDs. */
+  cables: z.object({ visible: z.boolean(), primary: hex, accent: hex, combs: z.boolean(), glow: z.boolean().optional(), glowColor: hex.optional() }).optional(),
   cooling: z.object({
     running: z.boolean(),
     speed: z.number().min(0.15).max(1),

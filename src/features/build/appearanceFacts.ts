@@ -36,8 +36,10 @@ export function appearanceFacts(appearance: Appearance): AppearanceFact[] {
     { id: 'sidePanel', value: studio?.sidePanel ?? 'glass' },
     {
       id: 'cables',
-      value: cables?.visible ? 'shown' : 'hidden',
-      colors: cables?.visible ? [...new Set([cables.primary, cables.accent])] : [],
+      value: cables?.visible ? (cables.glow ? 'glow' : 'shown') : 'hidden',
+      colors: cables?.visible
+        ? [...new Set([cables.primary, cables.accent, ...(cables.glow ? [cables.glowColor ?? cables.accent] : [])])]
+        : [],
     },
     {
       id: 'gpuMount',

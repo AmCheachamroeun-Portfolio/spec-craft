@@ -83,3 +83,9 @@ These items were implemented and type-checked in a session that could not open t
 - [ ] Compare > Builds > Appearance with saved builds that have thumbnails; Apply appearance, then Undo.
 - [ ] Run `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`. At the start of this session `tsc` already reported 8 errors in `LookTab.tsx`, `WarningLinks.tsx`, `ExplorerPage.tsx` and `Airflow.tsx`; the session added none.
 
+
+### Browser verification log (session 2, localhost:5174, built-in browser)
+
+Checked by running the app: SpecCraft loads (title "SpecCraft — Build. Customize. Visualize."); the Balanced 1440p preset renders in 3D; vertical GPU mounting turns the card to face the glass with its fans visible; the browser console showed no errors (only the existing THREE.Clock deprecation warning); the cable glow toggle, glow color and note appear on Customize > Cables; no horizontal overflow at 375 px and 768 px in English or Khmer on the Customize tab; Khmer strings for the new controls appear.
+
+Not checked by running the app, because the page reported `document.hidden = true` (the Claude window was covered, so the page stopped drawing and screenshots went stale): riser and anti-sag stand placement across cases, AIO display face and image orientation, measurement label readability, appearance comparison, Showcase, light theme, the glow color on cable sleeves, and Replace all on a populated zone. Those boxes above remain unchecked.

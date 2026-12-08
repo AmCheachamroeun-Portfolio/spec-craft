@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   lightingPresets: 'speccraft:v1:lighting-presets',
   recentColors: 'speccraft:v1:recent-colors',
   lightingFavorites: 'speccraft:v1:lighting-favorites',
+  appearanceClipboard: 'speccraft:v1:appearance-clipboard',
 } as const
 
 export interface Envelope<T> {

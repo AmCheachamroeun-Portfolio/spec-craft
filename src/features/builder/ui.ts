@@ -10,6 +10,8 @@ export interface PickerTarget {
   fanSlot?: string
   /** Fill every empty slot of the fan's zone with the chosen fan. */
   fillZone?: boolean
+  /** Replace every fan in the zone, which also allows switching the zone to another fan size. */
+  replaceZone?: boolean
 }
 
 export type RightTab = 'summary' | 'planner' | 'part' | 'look' | 'assemble'

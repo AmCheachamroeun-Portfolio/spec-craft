@@ -2,7 +2,7 @@ import { Box, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, Snowflake, Wi
 import type { ComponentType } from 'react'
 import type { Category } from '@/features/catalog/schemas'
 
-export const CATEGORY_ICON: Record<Category, ComponentType<{ size?: number; className?: string }>> = {
+export const CATEGORY_ICON: Record<Category, ComponentType<{ size?: number; className?: string; strokeWidth?: number }>> = {
   case: Box,
   motherboard: CircuitBoard,
   cpu: Cpu,

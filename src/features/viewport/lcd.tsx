@@ -100,8 +100,16 @@ export function LcdScreen({ radius, ...props }: { radius: number; position?: [nu
   // A clock only needs a tick while it is visible; thumbnails never subscribe.
   useEffect(() => {
     if (!enabled || snapshot || settings?.mode !== 'clock') return
-    const timer = setInterval(() => setMinute(Date.now()), 15_000)
-    return () => clearInterval(timer)
+    // Skip ticks while the page is hidden and catch up as soon as it is shown again.
+    const tick = () => {
+      if (!document.hidden) setMinute(Date.now())
+    }
+    const timer = setInterval(tick, 15_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [enabled, snapshot, settings?.mode])
 
   useEffect(() => {

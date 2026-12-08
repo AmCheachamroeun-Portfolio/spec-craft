@@ -71,6 +71,8 @@ Vertical mounting math (`gpuThicknessMm`, `verticalGpuFit`, `effectiveGpuMount`)
 
 `viewport/dimensions.ts` computes measurement end points and values as plain data. `Measurements.tsx` draws them with drei `Line` and canvas-texture sprites that contain only a number and a unit, so no localized text is needed inside the Canvas. The legend is regular DOM in `SceneStatus`.
 
+Cable illumination is two optional fields on `studio.cables` (`glow`, `glowColor`); `CableSleeves` turns them into an emissive material tint. `replaceZoneFans` in `build/model.ts` clears a zone and refills it, and the picker's `replaceZone` mode uses it to list fans of every size the case supports for that zone. `library.duplicate` calls `copyImage` so a duplicate never shares an IndexedDB image id, and the copied-appearance clipboard lives in `stores/recentColors.ts` with the display image stripped.
+
 Recent colors and favorite lighting presets are kept in `stores/recentColors.ts` under their own versioned keys. Appearance comparison reads `build/appearanceFacts.ts`, a pure summary function, and reuses saved thumbnails.
 
 ## Price data

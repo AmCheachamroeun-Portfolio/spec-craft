@@ -3,7 +3,9 @@ import { need } from '@/test-helpers'
 import { parseBuildJson, toExportJson, withoutLocalImage } from '@/features/export/serialize'
 import { appearanceFacts, differingFacts } from './appearanceFacts'
 import { DEFAULT_DISPLAY } from './customization'
-import { createEmptyBuild } from './model'
+import { listAllItems } from '@/features/catalog/catalog'
+import { createEmptyBuild, installItem, replaceZoneFans, setFan } from './model'
+import { slotZone } from './mounting'
 import { effectiveGpuMount, gpuThicknessMm, verticalGpuFit } from './mounting'
 import { buildSchema } from './types'
 
@@ -64,5 +66,31 @@ describe('appearance facts', () => {
     expect(different.has('glass')).toBe(true)
     expect(different.has('gpuMount')).toBe(true)
     expect(different.has('background')).toBe(false)
+  })
+})
+
+describe('replacing every fan in a zone', () => {
+  it('switches a zone to another fan size and keeps the fan count within the case capacity', () => {
+    const small = need('fan', 'arctic-p12-pwm')
+    const large = listAllItems('fan').find((fan) => fan.sizeMm === 140)
+    expect(large).toBeDefined()
+    if (!large) return
+    let build = installItem(createEmptyBuild(), pcCase)
+    for (const slot of ['front-0', 'front-1', 'front-2']) build = setFan(build, slot, small)
+    const next = replaceZoneFans(build, 'front', large)
+    const front = Object.entries(next.fans).filter(([slot]) => slotZone(slot) === 'front')
+    expect(front.length).toBeGreaterThan(0)
+    expect(front.length).toBeLessThanOrEqual(3)
+    expect(front.every(([, id]) => id === large.id)).toBe(true)
+  })
+
+  it('leaves the build untouched when the case cannot take that size in the zone', () => {
+    const small = need('fan', 'arctic-p12-pwm')
+    const build = setFan(installItem(createEmptyBuild(), pcCase), 'rear-0', small)
+    const large = listAllItems('fan').find((fan) => fan.sizeMm === 140)
+    if (!large) return
+    const rear = pcCase.fanZones.rear?.sizes ?? []
+    if (rear.includes(large.sizeMm)) return
+    expect(replaceZoneFans(build, 'rear', large)).toBe(build)
   })
 })

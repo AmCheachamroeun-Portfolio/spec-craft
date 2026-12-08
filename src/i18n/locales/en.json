@@ -188,7 +188,8 @@
     "addTo": "Add fan to {{zone}}",
     "fillZone": "Fill zone",
     "radiatorHere": "Radiator fans",
-    "empty": "Empty"
+    "empty": "Empty",
+    "replaceZone": "Replace all"
   },
   "picker": {
     "back": "Back",
@@ -638,7 +639,8 @@
       "hidden": "Hidden",
       "running": "Running",
       "stopped": "Stopped",
-      "off": "Off"
+      "off": "Off",
+      "glowing": "Illuminated"
     },
     "appearanceFact": {
       "effect": "Lighting effect",
@@ -1582,7 +1584,10 @@
       "black": "Black",
       "white": "White",
       "twoTone": "Two-tone"
-    }
+    },
+    "cableGlow": "Illuminated sleeves (conceptual)",
+    "cableGlowColor": "Sleeve glow color",
+    "cableGlowNote": "A visual idea only. It does not mean any real cable kit has LEDs."
   },
   "measure": {
     "note": "Cyan lines use catalog dimensions. Amber lines marked ≈ are read from the representative model and are approximate.",

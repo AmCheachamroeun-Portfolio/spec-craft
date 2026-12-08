@@ -12,6 +12,7 @@ import {
   removeSlot,
   replaceMulti,
   setFan,
+  replaceZoneFans,
   setPriceOverride,
   touch,
 } from '@/features/build/model'
@@ -37,6 +38,7 @@ interface BuildState {
   replaceAt: (category: 'ram' | 'storage' | 'accessory', index: number, item: CatalogItem) => void
   remove: (slot: PartSlot) => void
   installFans: (slots: string[], fan: CatalogItem<'fan'>) => void
+  replaceZoneFans: (zone: FanZone, fan: CatalogItem<'fan'>) => void
   setRadiatorMount: (zone: FanZone) => void
   setFanSlot: (slotId: string, fan: CatalogItem | null) => void
   toggleFanDirection: (slotId: string) => void
@@ -83,6 +85,7 @@ export const useBuild = create<BuildState>()((set) => {
     setFanSlot: (slotId, fan) => apply((b) => !fan || fan.category === 'fan' && canMountFan(b, slotId, fan) ? setFan(b, slotId, fan) : b),
     installFans: (slots, fan) => apply((build) => slots.reduce((current, slot) =>
       canMountFan(current, slot, fan) ? setFan(current, slot, fan) : current, build)),
+    replaceZoneFans: (zone, fan) => apply((build) => replaceZoneFans(build, zone, fan)),
     setRadiatorMount: (zone) => apply((build) => setRadiatorMount(build, zone)),
     toggleFanDirection: (slotId) => apply((b) => flipFan(b, slotId)),
     setPrice: (id, usd) => apply((b) => setPriceOverride(b, id, usd), `price:${id}`),

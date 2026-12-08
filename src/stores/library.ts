@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { z } from 'zod'
 import { thumbnailSignature, THUMBNAIL_MAX_CHARS } from '@/features/builds/thumbnail'
 import { cloneBuild, touch } from '@/features/build/model'
+import { copyImage, newImageId } from '@/lib/imageStore'
 import { buildSchema, type Build } from '@/features/build/types'
 import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
 import { sanitizeText } from '@/lib/utils'
@@ -52,6 +53,18 @@ function loadInitial(): { builds: SavedBuild[]; recovered: boolean } {
 }
 
 const initial = loadInitial()
+
+/** A duplicate gets its own stored copy of the local display image, never the original's id. */
+function withOwnImage(build: Build): Build {
+  const display = build.appearance.studio?.display
+  if (!display?.imageId) return build
+  const imageId = newImageId(build.id)
+  void copyImage(display.imageId, imageId)
+  return {
+    ...build,
+    appearance: { ...build.appearance, studio: { ...build.appearance.studio, display: { ...display, imageId } } },
+  }
+}
 
 export const useLibrary = create<LibraryState>()((set, get) => {
   const commit = (builds: SavedBuild[]) => {
@@ -132,7 +145,7 @@ export const useLibrary = create<LibraryState>()((set, get) => {
       const { builds } = get()
       const source = builds.find((entry) => entry.build.id === id)
       if (!source || builds.length >= MAX_SAVED_BUILDS) return null
-      const copy = cloneBuild(source.build, `${source.build.name} (copy)`.slice(0, 80))
+      const copy = withOwnImage(cloneBuild(source.build, `${source.build.name} (copy)`.slice(0, 80)))
       commit([
         {
           build: copy,

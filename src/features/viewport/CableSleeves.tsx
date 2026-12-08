@@ -137,11 +137,14 @@ function Sleeve({
   primary,
   accent,
   combs,
+  glow,
 }: {
   route: Route
   primary: string
   accent: string
   combs: boolean
+  /** Emissive tint for the conceptual illuminated look; undefined keeps the matte sleeve. */
+  glow?: string
 }) {
   const { points, strands } = route
   const paths = useMemo(
@@ -161,7 +164,12 @@ function Sleeve({
       {paths.map((path, index) => (
         <mesh key={index} raycast={() => null}>
           <tubeGeometry args={[path, 15, strands > 1 ? 1.13 : 0.9, 5, false]} />
-          <meshStandardMaterial color={index % 2 ? accent : primary} roughness={0.92} />
+          <meshStandardMaterial
+            color={index % 2 ? accent : primary}
+            roughness={glow ? 0.6 : 0.92}
+            emissive={glow ?? '#000000'}
+            emissiveIntensity={glow ? 0.85 : 0}
+          />
         </mesh>
       ))}
       {combs && strands > 3 && middle
@@ -198,6 +206,7 @@ export function CableSleeves({
           primary={cables.primary}
           accent={cables.accent}
           combs={cables.combs}
+          glow={cables.glow ? (cables.glowColor ?? cables.accent) : undefined}
         />
       ))}
     </group>

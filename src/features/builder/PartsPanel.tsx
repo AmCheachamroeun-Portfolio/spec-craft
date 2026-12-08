@@ -138,6 +138,16 @@ export function FanSection() {
                   {t(`fans.zone.${zone}`)} · {t(`fans.direction.${FAN_DEFAULT_DIRECTION[zone]}`)}
                 </span>
                 {!occupiedByRadiator ? (
+                  <span className="flex items-center gap-3">
+                  {installedSize ? (
+                    <button
+                      type="button"
+                      className="text-xs text-accent hover:underline"
+                      onClick={() => useBuilderUi.getState().openPicker({ category: 'fan', replaceIndex: null, fanSlot: `${zone}-0`, replaceZone: true })}
+                    >
+                      {t('fans.replaceZone')}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className="text-xs text-accent hover:underline"
@@ -145,6 +155,7 @@ export function FanSection() {
                   >
                     {t('fans.fillZone')}
                   </button>
+                  </span>
                 ) : null}
               </div>
               <p className="mb-1 text-[11px] text-fg-subtle">{t('studio.fanCapacity', { count, sizes: sizes.join(' / ') })}</p>

@@ -9,13 +9,13 @@ import { useBuilderUi } from './ui'
 export function slotsInCategory(parts: ResolvedParts, category: Category): PartSlot[] {
   switch (category) {
     case 'ram':
-      return parts.rams.map((_, index) => `ram:${index}`)
+      return parts.rams.map((_, index): PartSlot => `ram:${index}`)
     case 'storage':
-      return parts.storages.map((_, index) => `storage:${index}`)
+      return parts.storages.map((_, index): PartSlot => `storage:${index}`)
     case 'accessory':
-      return parts.accessories.map((_, index) => `accessory:${index}`)
+      return parts.accessories.map((_, index): PartSlot => `accessory:${index}`)
     case 'fan':
-      return Array.from(parts.fans.keys(), (slot) => `fan:${slot}`)
+      return Array.from(parts.fans.keys(), (slot): PartSlot => `fan:${slot}`)
     default:
       return parts[category] ? [category] : []
   }

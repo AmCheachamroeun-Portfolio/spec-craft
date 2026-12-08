@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { z } from 'zod'
+import { appearanceSchema, type Appearance } from '@/features/build/types'
 import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
 
 const MAX_RECENT = 8
@@ -16,6 +17,9 @@ interface PaletteMemory {
   recent: string[]
   /** Ids of favorite lighting presets: built-in keys or custom preset ids. */
   favorites: string[]
+  /** Copied appearance, kept across reloads so it can be pasted into another saved build. */
+  clipboard: Appearance | null
+  copyAppearance: (appearance: Appearance) => void
   remember: (color: string) => void
   toggleFavorite: (id: string) => void
 }
@@ -24,6 +28,24 @@ interface PaletteMemory {
 export const usePaletteMemory = create<PaletteMemory>()((set, get) => ({
   recent: load(STORAGE_KEYS.recentColors, recentSchema, []),
   favorites: load(STORAGE_KEYS.lightingFavorites, favoriteSchema, []),
+  clipboard: load<Appearance | null>(STORAGE_KEYS.appearanceClipboard, appearanceSchema.nullable(), null),
+  copyAppearance: (appearance) => {
+    // The local display image belongs to this browser and one build, so it is never carried over.
+    const display = appearance.studio?.display
+    const clipboard: Appearance = structuredClone(
+      display?.imageId
+        ? {
+            ...appearance,
+            studio: {
+              ...appearance.studio,
+              display: { ...display, imageId: undefined, mode: display.mode === 'image' ? 'clock' : display.mode },
+            },
+          }
+        : appearance,
+    )
+    writeVersioned(STORAGE_KEYS.appearanceClipboard, 1, clipboard)
+    set({ clipboard })
+  },
   remember: (color) => {
     const value = color.toLowerCase()
     if (!/^#[0-9a-f]{6}$/.test(value)) return
