@@ -101,7 +101,7 @@ export function ColorControl({
           setDraft(null)
           onChange(event.currentTarget.value)
         }}
-        className="size-8 cursor-pointer rounded-control border border-line bg-surface-2 p-0.5"
+        className="size-8 cursor-pointer rounded-control border border-line bg-surface-2 p-0.5 pointer-coarse:size-10"
       />
       <TextInput
         className="font-mono uppercase"
@@ -342,7 +342,7 @@ export function LightingPresets({ compact = false }: { compact?: boolean }) {
             title={t(`studio.presets.${key}`)}
             aria-label={t(`studio.presets.${key}`)}
             aria-pressed={selection === key}
-            className="size-6 rounded-full border border-line-strong aria-pressed:ring-2 aria-pressed:ring-accent-strong"
+            className="size-6 rounded-full border border-line-strong pointer-coarse:size-9 aria-pressed:ring-2 aria-pressed:ring-accent-strong"
             style={{ background: swatch(LIGHTING_PALETTES[key]) }}
             onClick={() => applyKey(key)}
           />

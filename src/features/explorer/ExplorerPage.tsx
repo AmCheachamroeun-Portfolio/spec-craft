@@ -177,7 +177,7 @@ export default function ExplorerPage() {
                   aria-current={active ? 'true' : undefined}
                   onClick={() => setCategory(c)}
                   className={cn(
-                    'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-[13px] font-medium transition-colors',
+                    'flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-[13px] font-medium transition-colors pointer-coarse:py-3',
                     active ? 'bg-surface-3 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
                   )}
                 >
@@ -208,7 +208,7 @@ export default function ExplorerPage() {
             aria-label={t('picker.maker')}
             value={maker}
             onChange={(e) => setMaker(e.target.value)}
-            className="w-auto min-w-0 flex-1 sm:w-40 sm:flex-initial"
+            className="w-auto min-w-[7.5rem] flex-1 basis-[calc(50%-0.25rem)] sm:w-40 sm:flex-initial sm:basis-auto"
           >
             <option value="all">{t('picker.allMakers')}</option>
             {makers.map((m) => (
@@ -221,7 +221,7 @@ export default function ExplorerPage() {
             aria-label={t('picker.sort')}
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="w-auto min-w-0 flex-1 sm:w-44 sm:flex-initial"
+            className="w-auto min-w-[7.5rem] flex-1 basis-[calc(50%-0.25rem)] sm:w-44 sm:flex-initial sm:basis-auto"
           >
             <option value="name">{t('picker.sortName')}</option>
             <option value="priceAsc">{t('picker.sortPriceAsc')}</option>

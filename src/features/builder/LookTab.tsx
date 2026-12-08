@@ -285,7 +285,7 @@ function AppearancePanel() {
             <button
               key={id}
               type="button"
-              className="size-7 rounded-full border border-line-strong"
+              className="size-7 rounded-full border border-line-strong pointer-coarse:size-9"
               style={{ background: APPEARANCE_PRESETS[id].caseColor }}
               aria-label={t(`look.preset.${id}`)}
               aria-pressed={appearance.presetId === id}
@@ -432,7 +432,7 @@ function AppearancePanel() {
                 <button
                   key={color ?? 'default'}
                   type="button"
-                  className="size-8 rounded-full border border-line-strong aria-pressed:ring-2 aria-pressed:ring-accent-strong"
+                  className="size-8 rounded-full border border-line-strong pointer-coarse:size-10 aria-pressed:ring-2 aria-pressed:ring-accent-strong"
                   style={{ background: color ?? 'var(--surface-3)' }}
                   aria-label={t(`studio.finish.${index}`)}
                   aria-pressed={
@@ -857,7 +857,7 @@ export function LookTab() {
         <Segmented
           label={t('studio.customize')}
           size="sm"
-          className="w-full flex-wrap [&>*]:h-auto [&>*]:min-h-8 [&>*]:flex-1 [&>*]:px-1.5"
+          className="w-full flex-wrap [&>*]:h-auto [&>*]:min-h-8 pointer-coarse:[&>*]:min-h-10 [&>*]:flex-1 [&>*]:px-1.5"
           value={tab}
           onChange={setTab}
           options={visibleTabs.map((value) => ({ value, label: t(`studio.${value}`) }))}

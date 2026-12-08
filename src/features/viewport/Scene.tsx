@@ -1,11 +1,12 @@
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { Environment, Lightformer } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
-import { Color, PerspectiveCamera, Vector2 } from 'three'
+import { Color, PerspectiveCamera, Vector2, type Group } from 'three'
 import { DEFAULT_PRESENTATION } from '@/features/build/customization'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useDisplayedBuild } from '@/features/builder/preview'
 import { registerCapture, useView } from '@/stores/view'
 import { Airflow } from './Airflow'
+import { BakedShadows } from './BakedShadows'
 import { CameraRig } from './CameraRig'
 import { LIGHTING } from './lighting'
 import { ExplodeProvider } from './motion'
@@ -79,6 +80,7 @@ export function Scene({ restoreCount }: { restoreCount: number }) {
   const mode = useView((s) => s.mode)
   const measure = useView((s) => s.measure && s.mode !== 'showcase')
   const light = LIGHTING[lightingId]
+  const assembly = useRef<Group>(null)
 
   return (
     <>
@@ -120,7 +122,9 @@ export function Scene({ restoreCount }: { restoreCount: number }) {
 
       <ExplodeProvider>
         <group scale={0.001}>
-          <PcAssembly />
+          <group ref={assembly}>
+            <PcAssembly />
+          </group>
           {mode === 'airflow' ? <Airflow /> : null}
           {measure ? <Measurements /> : null}
         </group>
@@ -132,16 +136,24 @@ export function Scene({ restoreCount }: { restoreCount: number }) {
           <shadowMaterial transparent opacity={0.17} depthWrite={false} />
         </mesh>
       ) : null}
-      {quality.contactShadows && floor ? (
-        <ContactShadows
-          key={`contact-${restoreCount}`}
-          position={[0, -0.0052, 0]}
-          opacity={0.45}
-          scale={1.7}
-          blur={2.8}
-          far={0.5}
-          resolution={quality.contactResolution}
-          color="#000000"
+      {quality.shadows || (quality.contactShadows && floor) ? (
+        <BakedShadows
+          key={`shadows-${restoreCount}`}
+          root={assembly}
+          lightShadows={quality.shadows}
+          contact={
+            quality.contactShadows && floor
+              ? {
+                  position: [0, -0.0052, 0],
+                  opacity: 0.45,
+                  scale: 1.7,
+                  blur: 2.8,
+                  far: 0.5,
+                  resolution: quality.contactResolution,
+                  color: '#000000',
+                }
+              : null
+          }
         />
       ) : null}
       {mode !== 'showcase' ? <SelectionOverlay /> : null}

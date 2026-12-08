@@ -52,6 +52,16 @@ A save generates a snapshot in a temporary assembled scene using the existing re
 
 Routes are lazy-loaded; the 3D viewport, PDF export and the engine are separate chunks.
 
+## Rendering performance
+
+The Builder canvas renders on demand (`frameloop="demand"`): an idle scene draws no frames, and each animation (orbit damping, fan spin, animated RGB, explode, install) calls `invalidate()` only while it is moving. Animation also pauses when the tab is hidden or reduced motion is requested (`motionPaused()` in `viewport/motion.tsx`).
+
+Studio shadows are baked, not redrawn. `viewport/BakedShadows.tsx` replaces a bare drei `ContactShadows` (which re-renders the whole scene with a depth material and two blur passes on every frame) and turns off the directional light's automatic shadow-map refresh. It watches the assembled hardware with `viewport/sceneSignature.ts`, a checksum of visibility and world transforms, refreshes both shadows while that checksum changes (explode, install, part swap, mode change) and freezes them two calm frames later. Fan rotors are tagged `userData.bakeIgnore` so spinning fans do not keep the shadows live. Airflow arrows and measurement lines are outside the hashed group. The checksum is read from the previous frame's matrices, hence the two calm frames. A WebGL context restore remounts the component (`key` on `restoreCount`) and marks the shadow map dirty again.
+
+A fan or GPU rotor draws all its blades as one merged geometry (`bladeRingGeo` in `viewport/core.ts`, cached per size, blade count, pitch and offset) instead of one mesh per blade.
+
+Every 3D surface resolves its quality tier with `useResolvedQuality()` (the Settings choice, or one tier picked from device hints for "Auto"). Saved-build thumbnails are captured from the existing renderer with the low profile and add no second WebGL context. The Explorer part preview is its own small canvas, mounted only on that page.
+
 ## Appearance data and rendering
 
 The optional `appearance.studio` record extends the existing appearance schema. Older records retain their RGB fields and resolve legacy defaults. Global lighting, product-bound zone profiles, finishes, panels, cables, cooling preferences and Showcase preferences stay inside the individual build. Active builds and saved builds use the same schema as JSON and share links. Normal links retain their existing shape. Large lighting configurations can use compact zone tuples within the existing link size limit.

@@ -60,7 +60,8 @@ describe('studio appearance', () => {
     const other = setFan(createEmptyBuild(), 'front-0', standardFan)
     expect(lightingZones(other)).toEqual([])
     expect(copyCompatibleAppearance(build.appearance, other).studio?.zones).toEqual({})
-    const { appearance: _, ...old } = other
+    const old: Record<string, unknown> = { ...other }
+    delete old['appearance']
     expect(buildSchema.parse(old).appearance.rgb).toBeDefined()
   })
 })

@@ -54,7 +54,9 @@ export function LcdScreen({ radius, ...props }: { radius: number; position?: [nu
   const invalidate = useThree((state) => state.invalidate)
   const enabled = Boolean(settings?.enabled)
   const imageId = settings?.mode === 'image' ? settings.imageId : undefined
-  const [image, setImage] = useState<ImageBitmap | null>(null)
+  // The bitmap is stored with the id it was loaded for, so a removed or changed image never shows stale.
+  const [loadedImage, setLoadedImage] = useState<{ id: string; bitmap: ImageBitmap } | null>(null)
+  const image = imageId && loadedImage?.id === imageId ? loadedImage.bitmap : null
   const [minute, setMinute] = useState(() => Date.now())
 
   const surface = useMemo(() => {
@@ -78,17 +80,14 @@ export function LcdScreen({ radius, ...props }: { radius: number; position?: [nu
   )
 
   useEffect(() => {
-    if (!imageId) {
-      setImage(null)
-      return
-    }
+    if (!imageId) return
     let cancelled = false
     let loaded: ImageBitmap | null = null
     void loadImage(imageId).then((bitmap) => {
       if (cancelled) bitmap?.close()
-      else {
+      else if (bitmap) {
         loaded = bitmap
-        setImage(bitmap)
+        setLoadedImage({ id: imageId, bitmap })
       }
     })
     return () => {

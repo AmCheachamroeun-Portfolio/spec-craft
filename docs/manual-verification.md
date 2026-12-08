@@ -89,3 +89,29 @@ These items were implemented and type-checked in a session that could not open t
 Checked by running the app: SpecCraft loads (title "SpecCraft — Build. Customize. Visualize."); the Balanced 1440p preset renders in 3D; vertical GPU mounting turns the card to face the glass with its fans visible; the browser console showed no errors (only the existing THREE.Clock deprecation warning); the cable glow toggle, glow color and note appear on Customize > Cables; no horizontal overflow at 375 px and 768 px in English or Khmer on the Customize tab; Khmer strings for the new controls appear.
 
 Not checked by running the app, because the page reported `document.hidden = true` (the Claude window was covered, so the page stopped drawing and screenshots went stale): riser and anti-sag stand placement across cases, AIO display face and image orientation, measurement label readability, appearance comparison, Showcase, light theme, the glow color on cable sleeves, and Replace all on a populated zone. Those boxes above remain unchecked.
+
+
+### Browser verification log (session 3, refinement, localhost:5174, built-in browser)
+
+The browser pane was hidden for this whole session, so the page's animation frames ran at about 1.5 per second. Screenshots, layout, console output, DOM measurements and WebGL counters are valid; **frame rate and animation smoothness are not.**
+
+Checked by running the app:
+
+- SpecCraft loads at `/builder`. The 3D view was ready 3.5 s after a reload in dev mode (unbundled modules; a production build was not timed in the browser).
+- No horizontal overflow at 375, 390 and 1024 px on Builder (including all five Customize sub-tabs), Explorer, My builds, Compare, Guides and Settings.
+- Interactive controls on touch emulation (375 and 390 px) are 36 px or larger on Builder, Customize and Explorer. The Settings switch (36x20) is the known exception.
+- Explorer maker and sort menus no longer clip their labels at 390 px.
+- Khmer on Builder > Customize at about 1024 px: no clipped labels, no untranslated keys, correct active tab. Light theme: scene and contact shadow render correctly.
+- Idle scene: 0 frames drawn in 4 s. Draw calls per frame in Airflow mode: about 720 before this session's changes, 245 after (same build, same machine). Assembled, camera-only frame: 236. While shadows refresh after a geometry change: 474 to 533 for a few frames, then back to 236.
+- WebGL: forced context loss shows "Restoring the 3D view"; restore returned to a working view in about 2 s; loss without restore showed "The 3D view stopped" with a Retry button after the 4.5 s timer, and Retry produced a fresh working view.
+- Thumbnail capture of the active build produced a 320x200 image with content (39% non-background pixels) and left the main context intact. The Save build button itself was not clicked.
+- Unit tests (324 tests, 42 files), `tsc -b`, `eslint` (0 errors, 8 pre-existing warnings) and `vite build` pass. Tests and the build ran on a Linux copy of the repo, because `node_modules` here was installed on macOS and Vitest could not load its native binding.
+
+Still to check by hand (boxes stay open):
+
+- [ ] Frames per second and frame-time stability on real devices with the page visible: orbit, Airflow, animated RGB, Exploded, Showcase auto-rotate, in the High, Medium and Low profiles.
+- [ ] Contact-shadow correctness after each of: Exploded and back, Panel off, install and remove a part, assembly steps, vertical GPU, case swap, Showcase capture. Compare against the previous build if in doubt.
+- [ ] Physical phone and tablet: touch target comfort, pinch and drag in the viewport, Customize panel use with a thumb.
+- [ ] Airflow mode with the shadows: arrows are not part of the baked shadow's refresh, so confirm there is no visible smear under the case.
+- [ ] Settings switches on a touch device.
+- [ ] The riser, anti-sag stand, AIO display face, measurement labels, appearance comparison and Showcase presets from the earlier session notes, which were still not judged visually.

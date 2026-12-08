@@ -103,6 +103,10 @@ Saved builds can be marked as favorites, given one of six categories and free-te
 
 `/guides/glossary` explains 22 terms in English and Khmer. The Part tab shows the terms that matter for the selected part and the mistake people most often make with it. The Part tab also lists replacement options: other catalog parts the compatibility engine accepts in the current build, by price closeness and never by speed.
 
+## Touch devices and rendering efficiency
+
+On touch devices (`pointer: coarse`) buttons, tabs, segmented controls and color swatches grow to a 36 to 44 px hit area; desktop density is unchanged. The Explorer filter row puts the maker and sort menus two to a row on phones so their labels are not clipped. The studio shadows refresh only when the hardware changes, and fan and graphics-card rotors draw their blades as one mesh. See [architecture.md](architecture.md) and [refinement-session.md](refinement-session.md).
+
 ## Not implemented
 
 Per-part clickable information hotspots, a drawn cable-routing view, price history and multi-source price comparison were left out. See [known-limitations.md](known-limitations.md).

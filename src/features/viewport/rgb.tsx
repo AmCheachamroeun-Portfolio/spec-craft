@@ -34,7 +34,7 @@ export function Glow({ geometry, target, zone = 'main', slot, phase = 0, ...prop
   const part = useContext(InstalledPartContext)
   const snapshot = useContext(SnapshotAppearanceContext)
   const liveAppearance = useContext(VisualAppearanceContext)
-  const material = useMemo(lightMaterial, [])
+  const material = useMemo(() => lightMaterial(), [])
   const time = useRef(0)
   useEffect(() => () => material.dispose(), [material])
 

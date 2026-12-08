@@ -5,7 +5,7 @@ import type { Group } from 'three'
 import { DEFAULT_COOLING } from '@/features/build/customization'
 import type { ZoneName } from '@/features/build/customization'
 import type { RgbTarget } from '@/features/build/types'
-import { bladeGeo, boxGeo, fanFrameGeo, torusGeo } from '../core'
+import { bladeRingGeo, boxGeo, fanFrameGeo, torusGeo } from '../core'
 import { mats } from '../materials'
 import { Glow } from '../rgb'
 import {
@@ -74,23 +74,17 @@ export function FanModel({
   return (
     <group>
       <mesh geometry={fanFrameGeo(size, thickness)} material={mats.softBlack} />
-      <group ref={rotor}>
+      <group ref={rotor} userData={{ bakeIgnore: true }}>
         <Cyl
           radius={hub}
           height={thickness * 0.7}
           rotation={[HALF_PI, 0, 0]}
           material={mats.matteBlack}
         />
-        {Array.from({ length: blades }, (_, i) => (
-          <group key={i} rotation={[0, 0, (i / blades) * Math.PI * 2]}>
-            <mesh
-              geometry={bladeGeo(size)}
-              material={mats.matteBlack}
-              rotation={[reverse ? -BLADE_PITCH : BLADE_PITCH, 0, 0]}
-              position={[0, 0, -size * 0.006]}
-            />
-          </group>
-        ))}
+        <mesh
+          geometry={bladeRingGeo(size, blades, reverse ? -BLADE_PITCH : BLADE_PITCH, -size * 0.006)}
+          material={mats.matteBlack}
+        />
       </group>
       {rgb && ledZones?.includes('side-strip') ? (
         [-1, 1].flatMap((side) =>

@@ -38,7 +38,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
           title={option.iconOnly ? option.label : undefined}
           className={cn(
             'inline-flex items-center justify-center gap-1.5 rounded-[5px] font-medium text-fg-muted transition-colors hover:text-fg data-[state=on]:bg-surface-3 data-[state=on]:text-fg data-[state=on]:shadow-sm',
-            size === 'sm' ? 'h-7 px-2 text-xs' : 'h-8 px-2.5 text-[13px]',
+            size === 'sm' ? 'h-7 px-2 text-xs pointer-coarse:h-9' : 'h-8 px-2.5 text-[13px] pointer-coarse:h-10',
             option.className,
           )}
         >

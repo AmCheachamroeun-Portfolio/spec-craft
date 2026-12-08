@@ -7,7 +7,8 @@ import { ErrorBoundary } from '@/shared/ErrorBoundary'
 import { Button } from '@/shared/ui/button'
 import { useSettings } from '@/stores/settings'
 import { useView } from '@/stores/view'
-import { detectQuality, QUALITY_PROFILES, QualityContext } from './quality'
+import { QualityContext, type QualityProfile } from './quality'
+import { useResolvedQuality } from './useResolvedQuality'
 import { Scene } from './Scene'
 
 type Status = 'loading' | 'ready' | 'restoring' | 'failed'
@@ -93,6 +94,9 @@ function RendererLifecycle({
       deadline.current = setTimeout(() => onStatus('failed'), RECOVERY_TIMEOUT_MS)
     }
     const restored = () => {
+      // Recovery is under way: the loss timer must not report a failure while the scene re-uploads.
+      // The startup timeout in ViewportRenderer covers a restore that never draws a frame.
+      clearTimeout(deadline.current)
       onRestore()
       get().invalidate()
     }
@@ -112,20 +116,11 @@ function RendererLifecycle({
 
 export default function Viewport() {
   const setting = useSettings((s) => s.quality)
-  const [auto] = useState(detectQuality)
-  return (
-    <ViewportRenderer
-      key={setting}
-      profile={QUALITY_PROFILES[setting === 'auto' ? auto : setting]}
-    />
-  )
+  const profile = useResolvedQuality()
+  return <ViewportRenderer key={setting} profile={profile} />
 }
 
-function ViewportRenderer({
-  profile,
-}: {
-  profile: (typeof QUALITY_PROFILES)[keyof typeof QUALITY_PROFILES]
-}) {
+function ViewportRenderer({ profile }: { profile: QualityProfile }) {
   const { t } = useTranslation()
   const background = useDisplayedBuild().appearance.background
   const [attempt, setAttempt] = useState(0)

@@ -1,7 +1,7 @@
 import { GPU_Z0, gpuThicknessMm } from '@/features/build/mounting'
 import { lampKind } from '@/features/build/customization'
 import type { CatalogItem } from '@/features/catalog/catalog'
-import { bladeGeo, boxGeo } from '../core'
+import { bladeRingGeo, boxGeo } from '../core'
 import { mats } from '../materials'
 import { Glow } from '../rgb'
 import { useFanRotor } from './fan'
@@ -25,12 +25,8 @@ function GpuFan({ diameter, x, z, y, blades = 9 }: { diameter: number; x: number
   return (
     <group position={[x, y, z]} rotation={[HALF_PI, 0, 0]}>
       <Cyl radius={diameter / 2 + 1.5} height={1} rotation={[HALF_PI, 0, 0]} position={[0, 0, 0.2]} material={mats.chip} segments={36} />
-      <group ref={rotor}>
-      {Array.from({ length: blades }, (_, i) => (
-        <group key={i} rotation={[0, 0, (i / blades) * Math.PI * 2]}>
-          <mesh geometry={bladeGeo(diameter * 1.1)} material={mats.softBlack} rotation={[reverse ? -0.5 : 0.5, 0, 0]} position={[0, 0, -0.4]} />
-        </group>
-      ))}
+      <group ref={rotor} userData={{ bakeIgnore: true }}>
+      <mesh geometry={bladeRingGeo(diameter * 1.1, blades, reverse ? -0.5 : 0.5, -0.4)} material={mats.softBlack} />
       <Cyl radius={diameter * 0.17} height={3} rotation={[HALF_PI, 0, 0]} position={[0, 0, 0]} material={mats.gunmetal} segments={28} />
       </group>
     </group>

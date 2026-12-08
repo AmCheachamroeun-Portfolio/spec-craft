@@ -6,7 +6,8 @@ import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
 import type { CatalogItem } from '@/features/catalog/catalog'
 import type { Category } from '@/features/catalog/schemas'
 import { ErrorBoundary } from '@/shared/ErrorBoundary'
-import { QUALITY_PROFILES, QualityContext } from './quality'
+import { QualityContext } from './quality'
+import { useResolvedQuality } from './useResolvedQuality'
 import { MODEL_REGISTRY } from './models/registry'
 import { PaintProvider } from './paint'
 
@@ -35,7 +36,7 @@ export default function PartPreview({ item }: { item: CatalogItem }) {
   const { t } = useTranslation()
   const entry = MODEL_REGISTRY[item.model.builder]
   const rotations = DISPLAY_ROTATION[item.category] ?? []
-  const profile = QUALITY_PROFILES.medium
+  const profile = useResolvedQuality()
   const Model = entry.Component
 
   return (
@@ -44,7 +45,7 @@ export default function PartPreview({ item }: { item: CatalogItem }) {
         frameloop="demand"
         dpr={profile.dpr}
         camera={{ fov: 30, near: 0.01, far: 10, position: [0.35, 0.3, 0.6] }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: profile.antialias, alpha: true }}
         onCreated={({ gl }) => {
           gl.toneMapping = ACESFilmicToneMapping
           gl.outputColorSpace = SRGBColorSpace
@@ -58,7 +59,7 @@ export default function PartPreview({ item }: { item: CatalogItem }) {
             <directionalLight position={[-1, 1.6, 1.4]} intensity={2.4} />
             <directionalLight position={[1.4, 0.6, 0.8]} intensity={0.9} color="#dfe8ff" />
             <directionalLight position={[0.4, 1, -1.5]} intensity={1.3} />
-            <Environment resolution={128} environmentIntensity={0.9} frames={1}>
+            <Environment resolution={profile.envResolution} environmentIntensity={0.9} frames={1}>
               <Lightformer form="rect" intensity={2.4} position={[0, 4, 1]} scale={[8, 4, 1]} rotation-x={Math.PI / 2} />
               <Lightformer form="rect" intensity={1.4} position={[-4, 1.5, 2]} scale={[1.5, 4, 1]} rotation-y={Math.PI / 2} />
               <Lightformer form="rect" intensity={1} position={[4, 1, -1]} scale={[1.5, 3, 1]} rotation-y={-Math.PI / 2} />

@@ -142,7 +142,7 @@ export function FanSection() {
                   {installedSize ? (
                     <button
                       type="button"
-                      className="text-xs text-accent hover:underline"
+                      className="text-xs text-accent hover:underline pointer-coarse:min-h-9 pointer-coarse:px-1"
                       onClick={() => useBuilderUi.getState().openPicker({ category: 'fan', replaceIndex: null, fanSlot: `${zone}-0`, replaceZone: true })}
                     >
                       {t('fans.replaceZone')}
@@ -150,7 +150,7 @@ export function FanSection() {
                   ) : null}
                   <button
                     type="button"
-                    className="text-xs text-accent hover:underline"
+                    className="text-xs text-accent hover:underline pointer-coarse:min-h-9 pointer-coarse:px-1"
                     onClick={() => useBuilderUi.getState().openPicker({ category: 'fan', replaceIndex: null, fanSlot: `${zone}-0`, fillZone: true })}
                   >
                     {t('fans.fillZone')}

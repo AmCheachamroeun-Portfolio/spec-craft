@@ -1,7 +1,8 @@
 import type { BufferGeometry} from 'three';
 import { type Material } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { BoxGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Shape, TorusGeometry } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { BoxGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Euler, Matrix4, Quaternion, Shape, TorusGeometry, Vector3 } from 'three'
 import type { Placement, Vec3 } from '@/features/build/mounting'
 
 /** Board frame -> case frame (see mounting.ts for the conventions). */
@@ -76,6 +77,28 @@ export const bladeGeo = (size: number) =>
     s.closePath()
     const geometry = new ExtrudeGeometry(s, { depth: size * 0.012, bevelEnabled: false, curveSegments: 12 })
     return geometry
+  })
+
+/**
+ * A whole ring of fan blades merged into one geometry. Each blade is rotated about the fan axis and
+ * pitched the same way the per-blade meshes used to be, so one draw call replaces `blades` of them
+ * in every pass (colour, shadow map and contact shadow).
+ */
+export const bladeRingGeo = (size: number, blades: number, pitch: number, z: number) =>
+  memo(`bladering:${size}:${blades}:${pitch}:${z}`, () => {
+    const base = bladeGeo(size)
+    const pieces = Array.from({ length: blades }, (_, i) => {
+      const matrix = new Matrix4().compose(
+        new Vector3(0, 0, z),
+        new Quaternion().setFromEuler(new Euler(pitch, 0, 0)),
+        new Vector3(1, 1, 1),
+      )
+      matrix.premultiply(new Matrix4().makeRotationZ((i / blades) * Math.PI * 2))
+      return base.clone().applyMatrix4(matrix)
+    })
+    const merged = mergeGeometries(pieces, false)
+    for (const piece of pieces) piece.dispose()
+    return merged
   })
 
 /** Disposes materials created by a model when its host unmounts. */

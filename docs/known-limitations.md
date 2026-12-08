@@ -4,6 +4,7 @@
 
 - Focused local Chromium checks covered the Builder at 1440px, 768px and 375px, with 1024px tablet landscape as an additional check. They exercised Planner preview, thumbnail persistence, assembly navigation, and WebGL restoration and retry. The two print routes generated A4 PDFs in Chrome, including Khmer output. A forced loss restored normally in the baseline browser. The intermittent stuck state reported during the original inspection remains unconfirmed.
 - The original selection label used a nested Drei DOM root with synchronous cleanup. The new scene uses a regular Builder label and renderer-owned context listeners. The reported React warning was not reproduced in the focused baseline check.
+- The refinement session (session 3) inspected the running app in the built-in browser at about 1024 px, 390 px and 375 px, in dark, light and Khmer. It measured draw calls through the live renderer and exercised context loss, restore and retry. The browser pane was hidden for that session, so the page's animation frames ran at about 1.5 per second: **no frames-per-second figure was measured**, and animation smoothness, camera transitions and Showcase presets were not judged in motion. See [refinement-session.md](refinement-session.md).
 - Full end-to-end and cross-browser testing, physical touch devices, native print dialog checks, and GPU performance measurements remain open. See [manual-verification.md](manual-verification.md).
 
 ## Pricing and planning
@@ -29,6 +30,14 @@
 - PDF export is English only.
 - `index.html` references `/og-image.png`, which is not in `public/` (social preview only).
 - `pnpm format:check` fails on about 100 files that predate this review. They were not reformatted to keep the diff reviewable; new files are formatted.
+
+## Rendering
+
+- Baked studio shadows ignore the spin of fan blades, so a blade's own shadow on the floor does not rotate. The effect is negligible but is a visible difference from live shadows in a very close view. Airflow arrows are drawn into the baked contact shadow once, at the moment of the last refresh.
+- Adaptive resolution (lowering the pixel ratio when frames run slow) was not added: with on-demand rendering and a throttled or hidden tab, frame timings are not a reliable signal. Quality is chosen from device hints and Settings.
+- There is no frame-rate cap for animated scenes on the Low profile.
+- The Settings switch controls are 36x20 px and were not enlarged for touch.
+- The `THREE.Clock` deprecation message in the dev console comes from React Three Fiber and is not produced by SpecCraft code.
 
 ## Customization and Showcase
 

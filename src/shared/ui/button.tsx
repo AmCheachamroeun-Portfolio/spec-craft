@@ -14,11 +14,12 @@ export const buttonVariants = cva(
         accent: 'bg-accent-soft text-accent hover:bg-accent/20',
       },
       size: {
-        sm: 'h-8 px-2.5 text-[13px]',
-        md: 'h-9 px-3.5 text-[13px]',
-        lg: 'h-10 px-4 text-sm',
-        icon: 'h-8 w-8',
-        iconSm: 'h-7 w-7',
+        // Touch devices get a 40-44px hit area; desktop density is unchanged.
+        sm: 'h-8 px-2.5 text-[13px] pointer-coarse:h-10',
+        md: 'h-9 px-3.5 text-[13px] pointer-coarse:h-10',
+        lg: 'h-10 px-4 text-sm pointer-coarse:h-11',
+        icon: 'h-8 w-8 pointer-coarse:size-10',
+        iconSm: 'h-7 w-7 pointer-coarse:size-10',
       },
     },
     defaultVariants: { variant: 'secondary', size: 'md' },

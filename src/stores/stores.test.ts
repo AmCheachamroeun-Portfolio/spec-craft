@@ -3,7 +3,7 @@ import { createEmptyBuild } from '@/features/build/model'
 import { STORAGE_KEYS } from '@/lib/storage'
 import { need } from '@/test-helpers'
 
-const loadedStores: (typeof import('./build'))[] = []
+const loadedStores: { flushBuildSave: () => void }[] = []
 
 /** Loads a fresh copy of the build store, so each test sees its own localStorage at start-up. */
 async function freshStore() {

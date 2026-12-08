@@ -20,6 +20,10 @@ All placement is data in `build/mounting.ts`: board position from case gaps, DIM
 
 Shared physically based materials in `viewport/materials.ts` (metal, glass, PCB); case paint is per-colour. Lighting presets in `viewport/lighting.ts` plus a procedurally lit environment map. Light and dark themes adjust the stage backdrop. Geometry is cached by dimensions (`viewport/core.ts`). Quality profiles control shadows, environment resolution, DPR cap and segment counts.
 
+## Fan blades and baked shadows
+
+Fan and graphics-card rotors build one merged blade geometry (`bladeRingGeo`), pitched and spaced exactly as the per-blade meshes were. The rotor group carries `userData.bakeIgnore` so the baked studio shadows ignore its rotation (see [architecture.md](architecture.md)). Any new spinning part should set the same flag on its rotating group, otherwise it keeps the shadows live on every frame.
+
 ## Adding a model
 
 Add a key to `catalog/modelBuilders.ts`, implement it in `viewport/models/`, register it in `registry.tsx` (the registry is typed `Record<ModelBuilderKey, ...>`, so a missing implementation fails type-checking), then reference the key from the catalog item.
