@@ -7,8 +7,8 @@ import { resolveParts } from '@/features/build/parts'
 import type { Build } from '@/features/build/types'
 import { evaluateBuild } from '@/features/compat/engine'
 import { parseBuildJson } from '@/features/export/serialize'
-import { formatMoney, summarizePrices } from '@/features/pricing/pricing'
-import { buildFromPreset, PRESETS } from '@/features/presets/presets'
+import { displayToUsd, formatMoney, summarizePrices } from '@/features/pricing/pricing'
+import { matchPresetsToBudget } from '@/features/recommend/recommend'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm'
@@ -181,7 +181,15 @@ export default function BuildsPage() {
   const [deleting, setDeleting] = useState<SavedBuild | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const km = i18n.language === 'km'
-  const presetBuilds = useMemo(() => PRESETS.map((preset) => ({ preset, build: buildFromPreset(preset) })), [])
+  const currency = useSettings((s) => s.currency)
+  const khrRate = useSettings((s) => s.khrRate)
+  const headroom = useSettings((s) => s.headroomPercent)
+  const [budgetText, setBudgetText] = useState('')
+  const budgetUsd = useMemo(() => {
+    const value = Number(budgetText)
+    return budgetText.trim() !== '' && Number.isFinite(value) && value > 0 ? displayToUsd(value, currency, khrRate) : null
+  }, [budgetText, currency, khrRate])
+  const presetMatches = useMemo(() => matchPresetsToBudget(budgetUsd, headroom), [budgetUsd, headroom])
 
   const importFile = async (file: File) => {
     if (file.size > 256 * 1024) {
@@ -289,13 +297,31 @@ export default function BuildsPage() {
         <div className="mt-12">
           <Heading>{t('builds.presets')}</Heading>
           <p className="-mt-1 mb-4 max-w-2xl text-[13px] text-fg-muted">{t('builds.presetsIntro')}</p>
+          <div className="mb-4 max-w-xs">
+            <label htmlFor="preset-budget" className="mb-1 block text-xs font-medium text-fg-muted">
+              {t('builds.budgetFilter', { currency })}
+            </label>
+            <TextInput
+              id="preset-budget"
+              inputMode="decimal"
+              placeholder={t('builds.budgetPlaceholder')}
+              value={budgetText}
+              onChange={(e) => setBudgetText(e.target.value)}
+            />
+            {budgetUsd !== null ? (
+              <p className="mt-1.5 text-xs text-fg-subtle" role="status">
+                {presetMatches.some((m) => m.withinBudget) ? t('builds.budgetNote') : t('builds.budgetNone')}
+              </p>
+            ) : null}
+          </div>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {presetBuilds.map(({ preset, build }) => {
+            {presetMatches.map(({ preset, build, withinBudget }) => {
               return (
-                <li key={preset.id} className="flex flex-col rounded-panel border border-line bg-surface p-4">
+                <li key={preset.id} className={cn('flex flex-col rounded-panel border bg-surface p-4', budgetUsd !== null && !withinBudget ? 'border-line opacity-60' : 'border-line')}>
                   <h3 className="text-sm font-semibold">{km ? preset.nameKm : preset.name}</h3>
                   <p className="mt-1 flex-1 text-[13px] text-fg-muted">{km ? preset.summaryKm : preset.summary}</p>
                   <Facts build={build} />
+                  {withinBudget ? <p className="mt-1.5 text-xs font-medium text-ok">{t('builds.withinBudget')}</p> : null}
                   <Button className="mt-3" size="sm" onClick={() => open(cloneBuild(build, km ? preset.nameKm : preset.name))}>
                     {t('builds.useAsStart')}
                   </Button>

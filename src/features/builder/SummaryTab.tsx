@@ -17,7 +17,9 @@ import { useLibrary } from '@/stores/library'
 import { useSettings } from '@/stores/settings'
 import { captureViewport } from '@/stores/view'
 import { useAnalysis, useIssueText, useMoney } from './analysis'
+import { Checklist } from './Checklist'
 import { useExportActions } from './exportActions'
+import { Upgrades } from './Upgrades'
 
 function Suggestions({ issue }: { issue: Issue }) {
   const { t } = useTranslation()
@@ -270,9 +272,11 @@ export function SummaryTab() {
             <div className="h-full rounded-full bg-accent-strong transition-[width] duration-300" style={{ width: `${pct}%` }} />
           </div>
         </Section>
+        <Checklist />
         <Issues />
         <Price />
         <Power />
+        <Upgrades />
       </div>
       <Actions />
     </div>

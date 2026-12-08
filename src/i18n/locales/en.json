@@ -146,7 +146,9 @@
     "installed": "{{count}} installed",
     "clearAll": "Clear build",
     "fansNeedCase": "Choose a case to place fans.",
-    "gpuOptional": "Optional if the processor has integrated graphics."
+    "gpuOptional": "Optional if the processor has integrated graphics.",
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "fans": {
     "zone": {
@@ -264,7 +266,12 @@
     "replaceConfirm": "Discard and open",
     "presets": "Presets",
     "presetsIntro": "Each preset is a complete build with no compatibility errors. Some carry notes, such as a BIOS update. Open one as a starting point and change anything.",
-    "useAsStart": "Use as starting point"
+    "useAsStart": "Use as starting point",
+    "budgetFilter": "Budget ({{currency}})",
+    "budgetPlaceholder": "Show presets within a budget",
+    "budgetNote": "Presets within your budget come first. Prices are reference estimates, not live market prices.",
+    "budgetNone": "No preset fits this budget at reference prices. The cheapest are listed first.",
+    "withinBudget": "Within your budget"
   },
   "export": {
     "title": "Export",
@@ -702,5 +709,76 @@
     "accessoryType": {
       "pcie-wifi": "PCIe Wi-Fi card"
     }
+  },
+  "checklist": {
+    "title": "Checklist",
+    "complete": "Every required step is done.",
+    "choose": "Choose",
+    "state": {
+      "done": "done",
+      "todo": "to do",
+      "attention": "needs attention",
+      "optional": "optional"
+    },
+    "steps": {
+      "case": {
+        "title": "Choose a case",
+        "hint": "The case sets the size limits for every other part, so pick it first."
+      },
+      "motherboard": {
+        "title": "Install the motherboard",
+        "hint": "Match the board size to the case, fit the standoffs, then fasten the board with every screw."
+      },
+      "cpu": {
+        "title": "Install the processor",
+        "hint": "Align the corner marker with the socket, lower the processor gently and close the retention mechanism. Never force it."
+      },
+      "cooler": {
+        "title": "Mount the cooler",
+        "hint": "Use the bracket for your socket, apply thermal paste if the cooler needs it and tighten the screws evenly."
+      },
+      "ram": {
+        "title": "Install memory",
+        "hint": "Press each module into its slot until both clips click. Check the board manual for the slots to use with two modules."
+      },
+      "storage": {
+        "title": "Add storage",
+        "hint": "Secure an NVMe drive with the M.2 screw. Connect a SATA drive with a data cable and a power cable."
+      },
+      "gpu": {
+        "title": "Install the graphics card",
+        "hint": "Remove the matching rear slot covers, seat the card in the top PCIe slot and connect its power cables."
+      },
+      "psu": {
+        "title": "Install the power supply",
+        "hint": "Mount it with the fan facing a vent, then route the motherboard, processor and graphics power cables."
+      },
+      "fans": {
+        "title": "Add case fans",
+        "hint": "Front fans usually pull air in, while rear and top fans push it out."
+      },
+      "compat": {
+        "title": "Resolve compatibility",
+        "hint": "Open the Compatibility section and fix every incompatible or insufficient-data item."
+      },
+      "power": {
+        "title": "Check power",
+        "hint": "Make sure the power supply covers the estimated load with headroom and the connectors your graphics card needs."
+      }
+    }
+  },
+  "upgrades": {
+    "title": "Upgrade ideas",
+    "note": "Compared by specification only (memory, core count, capacity). SpecCraft does not predict performance.",
+    "swap": "Swap",
+    "over": "over budget",
+    "addsWarnings": "Adds {{count}} compatibility warning(s).",
+    "basis": {
+      "gpuMemory": "{{from}} GB → {{to}} GB graphics memory",
+      "cpuCores": "{{from}} → {{to}} cores",
+      "ramCapacity": "{{from}} GB → {{to}} GB memory",
+      "storageCapacity": "{{from}} GB → {{to}} GB capacity"
+    },
+    "empty": "No compatible step-up found in the catalog."
   }
 }

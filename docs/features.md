@@ -1,0 +1,52 @@
+# Features
+
+## Builder
+
+- Install, replace and remove parts; case, motherboard, CPU, cooler, memory, storage, GPU, PSU, expansion cards and per-slot case fans.
+- Switching the case or cooler re-validates the AIO radiator mount and clears fans the radiator now occupies.
+- 3D scene stays in sync with the build; parts without a motherboard are staged on the floor in front of the case.
+- View modes: assembled, panel off, exploded, airflow, showcase. Side panel: glass, ghost, off. Camera presets and focus on selection.
+- Look tab: case colour presets, lighting presets, background, RGB effect/intensity/colour per target and per fan.
+- Part detail tab: specifications, price override, fan direction, reference link, note that the model is representative.
+
+## Undo and redo
+
+Every edit to the active build is an undo step (up to 100). Typing a name, dragging an appearance control, editing a price and setting a budget collapse into one step when repeated within 800 ms. Redo is cleared by a new edit. Opening another build, a preset or a shared link starts a fresh history. History is session-only and is not saved.
+
+Shortcuts (not while typing in a field): `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl+Y` redo. The Parts panel has undo/redo buttons.
+
+## Build checklist
+
+Summary tab. Steps follow assembly order: case, motherboard, processor, cooler, memory, storage, graphics card (only required when the processor has no integrated graphics), power supply, case fans (optional), compatibility, power. Each step is done, to do, needs attention or optional, derived from the compatibility report. The first unfinished step is expanded with practical guidance and a Choose button.
+
+## Compatibility
+
+Compatible / warning / incompatible / insufficient data / incomplete. Each issue explains itself, and "Show alternatives" lists catalog parts that clear it without making the build worse. See [compatibility-engine.md](compatibility-engine.md).
+
+## Pricing and budget
+
+Reference price per part, per-part custom price, total, budget in USD or KHR with remaining/over amount, configurable KHR rate. See [pricing.md](pricing.md).
+
+## Power
+
+Estimated peak load, recommended PSU rating with configurable headroom, breakdown by component group. See [power-estimation.md](power-estimation.md).
+
+## Upgrade ideas
+
+Summary tab. For the graphics card, processor, first memory kit and first drive, the cheapest catalog part that is larger by that category's own specification (graphics memory, core count, kit capacity, drive capacity) and that the engine accepts without adding an incompatible or insufficient-data finding. It shows the price difference, flags a swap that would exceed the budget and notes any new warnings. The comparison is by specification only: no benchmarks are bundled, so SpecCraft never claims a performance gain.
+
+## Presets and budget ranking
+
+Ten complete presets with no compatibility errors. On My builds, entering a budget ranks presets that fit (by reference price) first, most expensive first, then the rest cheapest first. Presets with an unknown part price are never claimed to fit.
+
+## Saved builds, comparison, import and export
+
+Save up to 50 builds with a thumbnail; compare parts or builds side by side; export JSON, CSV, PDF (English), image, or copy a text summary. Imports are size-limited, schema-validated and reconciled against the catalog (unknown ids are dropped and reported). Share links encode the build in the URL (`/builder?b=...`) without a server; price overrides are not shared.
+
+## Explorer and guides
+
+Browse the catalog by category with a 3D preview and a "fits your build" indicator; nine short guides in English and Khmer.
+
+## Not implemented
+
+Custom hardware entries, per-part information hotspots in the 3D view, an animated cable-routing visualisation and a before/after build diff were considered and left out. See [known-limitations.md](known-limitations.md).

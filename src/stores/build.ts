@@ -13,6 +13,7 @@ import {
   touch,
 } from '@/features/build/model'
 import { presetAppearance } from '@/features/build/appearancePresets'
+import { EMPTY_HISTORY, record, redo as redoStep, undo as undoStep, type History } from '@/features/build/history'
 import { buildSchema, type Appearance, type AppearancePresetId, type Build, type PartSlot } from '@/features/build/types'
 import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
 
@@ -20,6 +21,8 @@ const activeSchema = z.object({ build: buildSchema })
 
 interface BuildState {
   build: Build
+  /** Undo/redo stacks for the active build; they are not persisted. */
+  history: History
   /** True when the stored active build could not be read and a fresh build was created. */
   recovered: boolean
   storageError: string | null
@@ -39,6 +42,8 @@ interface BuildState {
   /** Replaces the active build, e.g. when opening a saved build, preset or shared link. */
   load: (build: Build) => void
   dismissRecovered: () => void
+  undo: () => void
+  redo: () => void
 }
 
 function loadInitial(): { build: Build; recovered: boolean } {
@@ -51,9 +56,16 @@ const initial = loadInitial()
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 
 export const useBuild = create<BuildState>()((set) => {
-  const apply = (fn: (build: Build) => Build) => set((state) => ({ build: fn(state.build) }))
+  /** Applies an edit and records an undo point. Edits sharing a `key` (typing, sliders) collapse together. */
+  const apply = (fn: (build: Build) => Build, key: string | null = null) =>
+    set((state) => {
+      const next = fn(state.build)
+      if (next === state.build) return state
+      return { build: next, history: record(state.history, state.build, key, Date.now()) }
+    })
   return {
     build: initial.build,
+    history: EMPTY_HISTORY,
     recovered: initial.recovered,
     storageError: null,
 
@@ -62,15 +74,25 @@ export const useBuild = create<BuildState>()((set) => {
     remove: (slot) => apply((b) => removeSlot(b, slot)),
     setFanSlot: (slotId, fan) => apply((b) => setFan(b, slotId, fan)),
     toggleFanDirection: (slotId) => apply((b) => flipFan(b, slotId)),
-    setPrice: (id, usd) => apply((b) => setPriceOverride(b, id, usd)),
-    setBudget: (usd) => apply((b) => touch({ ...b, budgetUsd: usd })),
-    rename: (name) => apply((b) => touch({ ...b, name })),
+    setPrice: (id, usd) => apply((b) => setPriceOverride(b, id, usd), `price:${id}`),
+    setBudget: (usd) => apply((b) => touch({ ...b, budgetUsd: usd }), 'budget'),
+    rename: (name) => apply((b) => touch({ ...b, name }), 'rename'),
     setAppearance: (patch) =>
-      apply((b) => touch({ ...b, appearance: { ...patch(b.appearance), presetId: 'custom' } })),
+      apply((b) => touch({ ...b, appearance: { ...patch(b.appearance), presetId: 'custom' } }), 'appearance'),
     applyAppearancePreset: (id) => apply((b) => touch({ ...b, appearance: presetAppearance(id) })),
     clearAll: () => apply(clearParts),
-    load: (build) => set({ build, recovered: false }),
+    load: (build) => set({ build, history: EMPTY_HISTORY, recovered: false }),
     dismissRecovered: () => set({ recovered: false }),
+    undo: () =>
+      set((state) => {
+        const step = undoStep(state.history, state.build)
+        return step ? { build: step.build, history: step.history } : state
+      }),
+    redo: () =>
+      set((state) => {
+        const step = redoStep(state.history, state.build)
+        return step ? { build: step.build, history: step.history } : state
+      }),
   }
 })
 

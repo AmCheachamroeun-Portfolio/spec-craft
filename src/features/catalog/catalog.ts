@@ -18,12 +18,11 @@ import {
   type Component,
 } from './schemas'
 
-/** Catalog item after validation, enriched with the reference link and thumbnail location. */
+/** Catalog item after validation, enriched with the reference link. */
 export type CatalogItem<C extends Category = Category> = CategoryMap[C] & {
   referenceUrl: string
   /** `product` for a deep link, `manufacturer` when only the manufacturer site is known. */
   referenceUrlKind: 'product' | 'manufacturer'
-  thumbnail: string
 }
 
 export interface Catalog {
@@ -133,7 +132,6 @@ export function validateCatalog({ files, manufacturers }: CatalogFiles): Catalog
         ...item,
         referenceUrl: item.productUrl ?? site?.website ?? '',
         referenceUrlKind: item.productUrl ? 'product' : 'manufacturer',
-        thumbnail: `/thumbs/${item.id}.png`,
       } as CatalogItem)
     })
   }

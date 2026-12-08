@@ -6,6 +6,7 @@ import { ViewportToolbar } from '@/features/viewport/ViewportToolbar'
 import { cn } from '@/lib/utils'
 import { IconButton } from '@/shared/ui/icon-button'
 import { Segmented } from '@/shared/ui/segmented'
+import { useBuild } from '@/stores/build'
 import { useView } from '@/stores/view'
 import { InfoPanel } from './InfoPanel'
 import { PartPicker } from './PartPicker'
@@ -36,9 +37,24 @@ export default function BuilderPage() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
       const target = event.target as HTMLElement | null
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      const typing = Boolean(target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable))
+      // Undo / redo: Cmd or Ctrl + Z, with Shift (or Ctrl + Y) to redo. Text fields keep their own history.
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !typing) {
+        const key = event.key.toLowerCase()
+        if (key === 'z') {
+          event.preventDefault()
+          if (event.shiftKey) useBuild.getState().redo()
+          else useBuild.getState().undo()
+          return
+        }
+        if (key === 'y') {
+          event.preventDefault()
+          useBuild.getState().redo()
+          return
+        }
+      }
+      if (event.key !== 'Escape' || typing) return
       const view = useView.getState()
       if (view.fullscreen) view.setFullscreen(false)
       else if (useBuilderUi.getState().picker) useBuilderUi.getState().closePicker()

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Plus, X } from 'lucide-react'
+import { ArrowLeftRight, Plus, Redo2, Undo2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type CatalogItem } from '@/features/catalog/catalog'
 import type { Category, FanZone } from '@/features/catalog/schemas'
@@ -169,11 +169,15 @@ function FanSection() {
   )
 }
 
+const SHORTCUT_MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
+
 /** Left panel: every slot of the build, grouped in assembly order. */
 export function PartsPanel() {
   const { t } = useTranslation()
   const { parts, report, prices, build } = useAnalysis()
   const status = (category: Category): Severity => report.byCategory[category] ?? 'compatible'
+  const canUndo = useBuild((s) => s.history.past.length > 0)
+  const canRedo = useBuild((s) => s.history.future.length > 0)
 
   const rows: React.ReactNode[] = []
   for (const category of SLOT_ORDER) {
@@ -223,6 +227,14 @@ export function PartsPanel() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <h2 className="text-sm font-semibold">{t('parts.title')}</h2>
+        <span className="flex items-center gap-0.5">
+          <IconButton label={`${t('parts.undo')} (${SHORTCUT_MOD}Z)`} size="iconSm" disabled={!canUndo} onClick={() => useBuild.getState().undo()}>
+            <Undo2 size={14} />
+          </IconButton>
+          <IconButton label={`${t('parts.redo')} (${SHORTCUT_MOD}⇧Z)`} size="iconSm" disabled={!canRedo} onClick={() => useBuild.getState().redo()}>
+            <Redo2 size={14} />
+          </IconButton>
+        </span>
         <span className="tabular text-xs text-fg-muted">
           {report.completion.filled}/{report.completion.total} · {prices.lines.length > 0 ? t('parts.installed', { count: prices.lines.reduce((n, l) => n + l.quantity, 0) }) : t('parts.none')}
         </span>

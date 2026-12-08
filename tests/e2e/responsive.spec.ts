@@ -12,6 +12,7 @@ test.describe('responsive layout', () => {
   })
 
   test('the navigation is reachable through the menu button', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'the menu button only exists below the desktop breakpoint')
     await page.goto('/builder')
     await page.getByRole('button', { name: 'Open menu' }).click()
     await page.getByRole('link', { name: 'Explorer' }).click()

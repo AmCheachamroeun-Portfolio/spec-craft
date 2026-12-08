@@ -1,0 +1,49 @@
+# SpecCraft
+
+A frontend-only interactive 3D PC builder and hardware compatibility checker. Pick a case, board, processor, memory, storage, graphics card, power supply and cooling, watch the build assemble in 3D, and see compatibility, price and power estimates update as you go.
+
+Everything runs in the browser. There is no backend, database, account, paid API or live price feed. Builds live in `localStorage` and can be exported, imported or shared as a link.
+
+## Quick start
+
+```bash
+pnpm install
+pnpm dev            # http://localhost:5173
+```
+
+Requires Node 22+ and pnpm 10+.
+
+| Script              | What it does                                                        |
+| ------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`          | Vite dev server                                                     |
+| `pnpm build`        | Type-check (`tsc -b`) then production build into `dist/`            |
+| `pnpm preview`      | Serve the production build                                          |
+| `pnpm typecheck`    | `tsc -b --noEmit` for the app and for Vite/Playwright configs       |
+| `pnpm lint`         | ESLint                                                              |
+| `pnpm test`         | Vitest unit and integration tests (jsdom)                           |
+| `pnpm test:e2e`     | Playwright end-to-end tests against the preview build               |
+| `pnpm format:check` | Prettier check (see [known limitations](docs/known-limitations.md)) |
+
+## Features
+
+Build and compare: 3D builder, compatibility engine, price and budget tracking, power estimate, presets, saved builds, comparison, JSON/CSV/PDF/image export, share links, English and Khmer, light and dark themes.
+
+Added in the latest review: undo and redo, a step-by-step build checklist, deterministic upgrade ideas, and budget-aware preset ranking. See [docs/features.md](docs/features.md).
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Features](docs/features.md)
+- [Hardware catalog](docs/hardware-catalog.md)
+- [Compatibility engine](docs/compatibility-engine.md)
+- [Pricing methodology](docs/pricing.md)
+- [Power estimation](docs/power-estimation.md)
+- [3D model conventions](docs/3d-model-conventions.md)
+- [Asset licensing](docs/asset-licensing.md)
+- [Testing](docs/testing.md)
+- [Known limitations](docs/known-limitations.md)
+- [Manual verification checklist](docs/manual-verification.md)
+
+## Honest scope
+
+3D models are procedural, representative shapes, not scans of retail products. Prices are illustrative reference estimates unless a catalog entry says otherwise. The compatibility engine only reports what the catalog data supports; when data is missing it says so instead of guessing.

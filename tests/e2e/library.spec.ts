@@ -1,32 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { startFromPreset } from './helpers'
 
-const sampleBuild = {
-  app: 'speccraft',
-  schema: 1,
-  build: {
-    id: 'imported-1',
-    name: 'Imported sample',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    caseId: 'corsair-4000d-airflow',
-    motherboardId: null,
-    cpuId: null,
-    gpuId: null,
-    ramIds: [],
-    storageIds: [],
-    psuId: null,
-    coolerId: null,
-    coolerMount: null,
-    fans: {},
-    fanFlips: {},
-    accessoryIds: [],
-    priceOverrides: {},
-    budgetUsd: null,
-    appearance: undefined,
-  },
-}
-
 test.describe('My builds', () => {
   test('save, rename, duplicate and delete (with confirmation)', async ({ page }) => {
     await startFromPreset(page, 0)
@@ -61,9 +35,7 @@ test.describe('My builds', () => {
     const input = page.getByLabel('Choose a SpecCraft JSON file')
     await input.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') })
     await expect(page.getByRole('status').or(page.getByRole('alert')).first()).toBeVisible()
-    const body = JSON.parse(JSON.stringify(sampleBuild))
-    delete body.build.appearance
-    // Appearance is required by the schema; take a real one from an exported build instead.
+    // Round-trip: export a real build, then import the downloaded file.
     await startFromPreset(page, 0)
     const [download] = await Promise.all([
       page.waitForEvent('download'),
