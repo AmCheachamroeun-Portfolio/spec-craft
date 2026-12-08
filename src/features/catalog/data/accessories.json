@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "tp-link-archer-txe75e",
+   "name": "TP-Link Archer TXE75E",
+   "manufacturer": "TP-Link",
+   "category": "accessory",
+   "description": "Wi-Fi 6E and Bluetooth PCIe adapter.",
+   "price": {
+    "amountUsd": 39
+   },
+   "accessoryType": "pcie-wifi",
+   "powerW": 3,
+   "model": {
+    "builder": "pcie-card",
+    "params": {
+     "antennas": 2
+    }
+   }
+  },
+  {
+   "id": "asus-pce-axe59bt",
+   "name": "ASUS PCE-AXE59BT",
+   "manufacturer": "ASUS",
+   "category": "accessory",
+   "description": "Wi-Fi 6E and Bluetooth 5.2 PCIe adapter.",
+   "price": {
+    "amountUsd": 49
+   },
+   "accessoryType": "pcie-wifi",
+   "powerW": 3,
+   "model": {
+    "builder": "pcie-card",
+    "params": {
+     "antennas": 2
+    }
+   }
+  }
+ ]
+}

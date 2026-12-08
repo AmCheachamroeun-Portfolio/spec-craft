@@ -1,0 +1,74 @@
+{
+ "AMD": {
+  "website": "https://www.amd.com/"
+ },
+ "Intel": {
+  "website": "https://www.intel.com/"
+ },
+ "NVIDIA": {
+  "website": "https://www.nvidia.com/"
+ },
+ "ASUS": {
+  "website": "https://www.asus.com/"
+ },
+ "MSI": {
+  "website": "https://www.msi.com/"
+ },
+ "ASRock": {
+  "website": "https://www.asrock.com/"
+ },
+ "Corsair": {
+  "website": "https://www.corsair.com/"
+ },
+ "G.Skill": {
+  "website": "https://www.gskill.com/"
+ },
+ "Kingston": {
+  "website": "https://www.kingston.com/"
+ },
+ "Samsung": {
+  "website": "https://www.samsung.com/"
+ },
+ "Western Digital": {
+  "website": "https://www.westerndigital.com/"
+ },
+ "Crucial": {
+  "website": "https://www.crucial.com/"
+ },
+ "Seagate": {
+  "website": "https://www.seagate.com/"
+ },
+ "Seasonic": {
+  "website": "https://seasonic.com/"
+ },
+ "be quiet!": {
+  "website": "https://www.bequiet.com/"
+ },
+ "Fractal Design": {
+  "website": "https://www.fractal-design.com/"
+ },
+ "NZXT": {
+  "website": "https://nzxt.com/"
+ },
+ "Lian Li": {
+  "website": "https://lian-li.com/"
+ },
+ "Cooler Master": {
+  "website": "https://www.coolermaster.com/"
+ },
+ "DeepCool": {
+  "website": "https://www.deepcool.com/"
+ },
+ "Thermalright": {
+  "website": "https://www.thermalright.com/"
+ },
+ "Noctua": {
+  "website": "https://noctua.at/"
+ },
+ "ARCTIC": {
+  "website": "https://www.arctic.de/"
+ },
+ "TP-Link": {
+  "website": "https://www.tp-link.com/"
+ }
+}

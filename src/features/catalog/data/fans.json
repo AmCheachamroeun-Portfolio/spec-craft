@@ -1,0 +1,90 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "arctic-p12-pwm",
+   "name": "ARCTIC P12 PWM PST",
+   "manufacturer": "ARCTIC",
+   "category": "fan",
+   "description": "120 mm PWM case fan.",
+   "price": {
+    "amountUsd": 9
+   },
+   "sizeMm": 120,
+   "maxRpm": 1800,
+   "powerW": 1.5,
+   "rgb": false,
+   "model": {
+    "builder": "fan-120"
+   }
+  },
+  {
+   "id": "noctua-nf-a12x25-pwm",
+   "name": "Noctua NF-A12x25 PWM",
+   "manufacturer": "Noctua",
+   "category": "fan",
+   "description": "120 mm PWM case fan.",
+   "price": {
+    "amountUsd": 36
+   },
+   "sizeMm": 120,
+   "maxRpm": 2000,
+   "powerW": 2.0,
+   "rgb": false,
+   "model": {
+    "builder": "fan-120"
+   }
+  },
+  {
+   "id": "corsair-icue-sp120-rgb-elite",
+   "name": "Corsair iCUE SP120 RGB ELITE",
+   "manufacturer": "Corsair",
+   "category": "fan",
+   "description": "120 mm PWM case fan with RGB lighting.",
+   "price": {
+    "amountUsd": 22
+   },
+   "sizeMm": 120,
+   "maxRpm": 2000,
+   "powerW": 3.0,
+   "rgb": true,
+   "model": {
+    "builder": "fan-120"
+   }
+  },
+  {
+   "id": "lian-li-uni-fan-sl120-v2",
+   "name": "Lian Li UNI FAN SL120 V2",
+   "manufacturer": "Lian Li",
+   "category": "fan",
+   "description": "120 mm PWM case fan with A-RGB lighting.",
+   "price": {
+    "amountUsd": 28
+   },
+   "sizeMm": 120,
+   "maxRpm": 2100,
+   "powerW": 3.0,
+   "rgb": true,
+   "model": {
+    "builder": "fan-120"
+   }
+  },
+  {
+   "id": "arctic-p14-pwm",
+   "name": "ARCTIC P14 PWM PST",
+   "manufacturer": "ARCTIC",
+   "category": "fan",
+   "description": "140 mm PWM case fan.",
+   "price": {
+    "amountUsd": 11
+   },
+   "sizeMm": 140,
+   "maxRpm": 1700,
+   "powerW": 1.8,
+   "rgb": false,
+   "model": {
+    "builder": "fan-140"
+   }
+  }
+ ]
+}

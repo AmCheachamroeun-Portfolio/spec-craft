@@ -1,0 +1,160 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "samsung-980-pro-1tb",
+   "name": "Samsung 980 PRO 1TB",
+   "manufacturer": "Samsung",
+   "category": "storage",
+   "description": "PCIe 4.0 NVMe SSD. Speeds are manufacturer-rated sequential figures.",
+   "price": {
+    "amountUsd": 99
+   },
+   "storageType": "nvme-ssd",
+   "formFactor": "m2-2280",
+   "interface": "nvme",
+   "capacityGB": 1000,
+   "model": {
+    "builder": "nvme-m2"
+   },
+   "pcieGeneration": 4,
+   "seqReadMBs": 7000,
+   "seqWriteMBs": 5000
+  },
+  {
+   "id": "samsung-990-pro-2tb",
+   "name": "Samsung 990 PRO 2TB",
+   "manufacturer": "Samsung",
+   "category": "storage",
+   "description": "PCIe 4.0 NVMe SSD. Speeds are manufacturer-rated sequential figures.",
+   "price": {
+    "amountUsd": 189
+   },
+   "storageType": "nvme-ssd",
+   "formFactor": "m2-2280",
+   "interface": "nvme",
+   "capacityGB": 2000,
+   "model": {
+    "builder": "nvme-m2"
+   },
+   "pcieGeneration": 4,
+   "seqReadMBs": 7450,
+   "seqWriteMBs": 6900
+  },
+  {
+   "id": "wd-black-sn850x-1tb",
+   "name": "WD_BLACK SN850X 1TB",
+   "manufacturer": "Western Digital",
+   "category": "storage",
+   "description": "PCIe 4.0 NVMe SSD. Speeds are manufacturer-rated sequential figures.",
+   "price": {
+    "amountUsd": 109
+   },
+   "storageType": "nvme-ssd",
+   "formFactor": "m2-2280",
+   "interface": "nvme",
+   "capacityGB": 1000,
+   "model": {
+    "builder": "nvme-m2"
+   },
+   "pcieGeneration": 4,
+   "seqReadMBs": 7300,
+   "seqWriteMBs": 6300
+  },
+  {
+   "id": "crucial-p3-plus-1tb",
+   "name": "Crucial P3 Plus 1TB",
+   "manufacturer": "Crucial",
+   "category": "storage",
+   "description": "PCIe 4.0 NVMe SSD. Speeds are manufacturer-rated sequential figures.",
+   "price": {
+    "amountUsd": 69
+   },
+   "storageType": "nvme-ssd",
+   "formFactor": "m2-2280",
+   "interface": "nvme",
+   "capacityGB": 1000,
+   "model": {
+    "builder": "nvme-m2"
+   },
+   "pcieGeneration": 4,
+   "seqReadMBs": 5000,
+   "seqWriteMBs": 3600
+  },
+  {
+   "id": "kingston-nv2-1tb",
+   "name": "Kingston NV2 1TB",
+   "manufacturer": "Kingston",
+   "category": "storage",
+   "description": "Entry PCIe 4.0 NVMe SSD. Speeds are manufacturer-rated sequential figures.",
+   "price": {
+    "amountUsd": 59
+   },
+   "storageType": "nvme-ssd",
+   "formFactor": "m2-2280",
+   "interface": "nvme",
+   "capacityGB": 1000,
+   "model": {
+    "builder": "nvme-m2"
+   },
+   "pcieGeneration": 4,
+   "seqReadMBs": 3500,
+   "seqWriteMBs": 2100
+  },
+  {
+   "id": "samsung-870-evo-1tb",
+   "name": "Samsung 870 EVO 1TB",
+   "manufacturer": "Samsung",
+   "category": "storage",
+   "description": "2.5-inch SATA SSD.",
+   "price": {
+    "amountUsd": 89
+   },
+   "storageType": "sata-ssd",
+   "formFactor": "2.5",
+   "interface": "sata",
+   "capacityGB": 1000,
+   "model": {
+    "builder": "ssd-25"
+   },
+   "seqReadMBs": 560,
+   "seqWriteMBs": 530
+  },
+  {
+   "id": "crucial-mx500-500gb",
+   "name": "Crucial MX500 500GB",
+   "manufacturer": "Crucial",
+   "category": "storage",
+   "description": "2.5-inch SATA SSD.",
+   "price": {
+    "amountUsd": 52
+   },
+   "storageType": "sata-ssd",
+   "formFactor": "2.5",
+   "interface": "sata",
+   "capacityGB": 500,
+   "model": {
+    "builder": "ssd-25"
+   },
+   "seqReadMBs": 560,
+   "seqWriteMBs": 510
+  },
+  {
+   "id": "seagate-barracuda-2tb",
+   "name": "Seagate BarraCuda 2TB",
+   "manufacturer": "Seagate",
+   "category": "storage",
+   "description": "3.5-inch 7200 RPM SATA hard drive.",
+   "price": {
+    "amountUsd": 54
+   },
+   "storageType": "hdd",
+   "formFactor": "3.5",
+   "interface": "sata",
+   "capacityGB": 2000,
+   "model": {
+    "builder": "hdd-35"
+   }
+  }
+ ]
+}

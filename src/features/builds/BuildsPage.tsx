@@ -1,0 +1,328 @@
+import { Copy, Cpu, FilePlus2, Pencil, Trash2, Upload } from 'lucide-react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { cloneBuild, createEmptyBuild } from '@/features/build/model'
+import { resolveParts } from '@/features/build/parts'
+import type { Build } from '@/features/build/types'
+import { evaluateBuild } from '@/features/compat/engine'
+import { parseBuildJson } from '@/features/export/serialize'
+import { formatMoney, summarizePrices } from '@/features/pricing/pricing'
+import { buildFromPreset, PRESETS } from '@/features/presets/presets'
+import { cn } from '@/lib/utils'
+import { Button } from '@/shared/ui/button'
+import { ConfirmDialog } from '@/shared/ui/confirm'
+import { TextInput } from '@/shared/ui/field'
+import { StatusLabel } from '@/shared/ui/status'
+import { notify } from '@/shared/ui/toast'
+import { useLibrary, type SavedBuild } from '@/stores/library'
+import { useSettings } from '@/stores/settings'
+import { useOpenBuild } from './useOpenBuild'
+
+const MAX_COMPARE = 3
+
+function useBuildFacts(build: Build) {
+  const headroom = useSettings((s) => s.headroomPercent)
+  return useMemo(() => {
+    const parts = resolveParts(build)
+    return {
+      report: evaluateBuild(build, headroom),
+      prices: summarizePrices(build, parts),
+    }
+  }, [build, headroom])
+}
+
+function Facts({ build }: { build: Build }) {
+  const { t } = useTranslation()
+  const currency = useSettings((s) => s.currency)
+  const khrRate = useSettings((s) => s.khrRate)
+  const { report, prices } = useBuildFacts(build)
+  return (
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <StatusLabel status={report.status} />
+      <span className="tabular text-[13px] text-fg-muted">
+        {report.power.totalW > 0 ? `${report.power.totalW} W · ` : ''}
+        {prices.lines.length > 0 ? formatMoney(prices.totalUsd, currency, khrRate) : t('price.unknown')}
+      </span>
+    </div>
+  )
+}
+
+function Thumb({ src, alt }: { src?: string; alt: string }) {
+  return (
+    <div className="grid aspect-[16/10] place-items-center overflow-hidden rounded-control border border-line bg-surface-3">
+      {src ? (
+        <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
+      ) : (
+        <Cpu aria-hidden className="text-fg-subtle" size={28} strokeWidth={1.5} />
+      )}
+    </div>
+  )
+}
+
+function SavedCard({
+  entry,
+  selected,
+  canSelect,
+  onSelect,
+  onOpen,
+  onDelete,
+}: {
+  entry: SavedBuild
+  selected: boolean
+  canSelect: boolean
+  onSelect: (checked: boolean) => void
+  onOpen: () => void
+  onDelete: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const rename = useLibrary((s) => s.rename)
+  const duplicate = useLibrary((s) => s.duplicate)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(entry.build.name)
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(entry.build.updatedAt))
+
+  const commit = () => {
+    rename(entry.build.id, draft)
+    setEditing(false)
+  }
+
+  return (
+    <li className={cn('rounded-panel border bg-surface p-3 transition-colors', selected ? 'border-accent-strong' : 'border-line')}>
+      <Thumb src={entry.thumbnail} alt={t('builds.thumbAlt', { name: entry.build.name })} />
+      <div className="mt-3 flex items-start justify-between gap-2">
+        {editing ? (
+          <form
+            className="flex-1"
+            onSubmit={(e) => {
+              e.preventDefault()
+              commit()
+            }}
+          >
+            <TextInput
+              autoFocus
+              aria-label={t('summary.name')}
+              value={draft}
+              maxLength={80}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={commit}
+              onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
+            />
+          </form>
+        ) : (
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold">{entry.build.name}</h3>
+            <p className="text-xs text-fg-subtle">{t('builds.updated', { date })}</p>
+          </div>
+        )}
+        <label className="flex shrink-0 items-center gap-1.5 text-xs text-fg-muted">
+          <input
+            type="checkbox"
+            className="size-3.5 accent-[var(--color-accent-strong)]"
+            checked={selected}
+            disabled={!selected && !canSelect}
+            onChange={(e) => onSelect(e.target.checked)}
+          />
+          {t('builds.compare')}
+        </label>
+      </div>
+      <Facts build={entry.build} />
+      <div className="mt-3 flex items-center gap-1.5">
+        <Button variant="primary" size="sm" className="flex-1" onClick={onOpen}>
+          {t('builds.open')}
+        </Button>
+        <Button
+          size="icon"
+          variant="secondary"
+          aria-label={t('builds.rename')}
+          title={t('builds.rename')}
+          onClick={() => {
+            setDraft(entry.build.name)
+            setEditing(true)
+          }}
+        >
+          <Pencil size={14} />
+        </Button>
+        <Button
+          size="icon"
+          variant="secondary"
+          aria-label={t('builds.duplicate')}
+          title={t('builds.duplicate')}
+          onClick={() => !duplicate(entry.build.id) && notify(t('builds.full'), 'error')}
+        >
+          <Copy size={14} />
+        </Button>
+        <Button size="icon" variant="danger" aria-label={t('builds.delete')} title={t('builds.delete')} onClick={onDelete}>
+          <Trash2 size={14} />
+        </Button>
+      </div>
+    </li>
+  )
+}
+
+function Heading({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <h2 className="eyebrow">{children}</h2>
+      {action}
+    </div>
+  )
+}
+
+export default function BuildsPage() {
+  const { t, i18n } = useTranslation()
+  const builds = useLibrary((s) => s.builds)
+  const recovered = useLibrary((s) => s.recovered)
+  const dismissRecovered = useLibrary((s) => s.dismissRecovered)
+  const storageError = useLibrary((s) => s.storageError)
+  const remove = useLibrary((s) => s.remove)
+  const { open, dialog } = useOpenBuild()
+  const [selected, setSelected] = useState<string[]>([])
+  const [deleting, setDeleting] = useState<SavedBuild | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const km = i18n.language === 'km'
+  const presetBuilds = useMemo(() => PRESETS.map((preset) => ({ preset, build: buildFromPreset(preset) })), [])
+
+  const importFile = async (file: File) => {
+    if (file.size > 256 * 1024) {
+      notify(t('import.error.tooLarge'), 'error')
+      return
+    }
+    const result = parseBuildJson(await file.text())
+    if (!result.ok) {
+      notify(t(`import.error.${result.error}`), 'error')
+      return
+    }
+    const saved = useLibrary.getState().save(result.build)
+    if (!saved) {
+      notify(t('builds.full'), 'error')
+      return
+    }
+    notify(result.dropped.length ? t('import.sharedPartial', { count: result.dropped.length }) : t('builds.imported'))
+  }
+
+  const toggle = (id: string, checked: boolean) =>
+    setSelected((current) => (checked ? [...current, id] : current.filter((value) => value !== id)))
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">{t('nav.builds')}</h1>
+            <p className="mt-1 text-fg-muted">{t('builds.intro')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              aria-label={t('builds.importFile')}
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) void importFile(file)
+                e.target.value = ''
+              }}
+            />
+            <Button onClick={() => fileInput.current?.click()}>
+              <Upload size={15} />
+              {t('builds.import')}
+            </Button>
+            <Button variant="primary" onClick={() => open(createEmptyBuild(t('builds.newName')))}>
+              <FilePlus2 size={15} />
+              {t('builds.new')}
+            </Button>
+          </div>
+        </header>
+
+        {recovered ? (
+          <p role="status" className="mb-6 flex items-center justify-between gap-3 rounded-panel border border-warn/40 bg-warn/10 px-4 py-3 text-[13px]">
+            <span>{t('builds.recovered')}</span>
+            <Button size="sm" variant="ghost" onClick={dismissRecovered}>
+              {t('builds.dismiss')}
+            </Button>
+          </p>
+        ) : null}
+        {storageError ? (
+          <p role="alert" className="mb-6 rounded-panel border border-bad/40 bg-bad/10 px-4 py-3 text-[13px] text-bad">
+            {t('settings.storageError')}
+          </p>
+        ) : null}
+
+        <Heading
+          action={
+            selected.length >= 2 ? (
+              <Link
+                to={`/compare?builds=${selected.join(',')}`}
+                className="inline-flex h-8 items-center rounded-control bg-primary px-3 text-[13px] font-medium text-primary-fg hover:opacity-90"
+              >
+                {t('builds.compareSelected', { count: selected.length })}
+              </Link>
+            ) : null
+          }
+        >
+          {t('builds.savedHeading')} · {builds.length}
+        </Heading>
+        {builds.length === 0 ? (
+          <div className="rounded-panel border border-dashed border-line-strong px-6 py-10 text-center">
+            <p className="font-medium">{t('builds.emptyTitle')}</p>
+            <p className="mx-auto mt-1 max-w-md text-[13px] text-fg-muted">{t('builds.emptyBody')}</p>
+          </div>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {builds.map((entry) => (
+              <SavedCard
+                key={entry.build.id}
+                entry={entry}
+                selected={selected.includes(entry.build.id)}
+                canSelect={selected.length < MAX_COMPARE}
+                onSelect={(checked) => toggle(entry.build.id, checked)}
+                onOpen={() => open(entry.build)}
+                onDelete={() => setDeleting(entry)}
+              />
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-12">
+          <Heading>{t('builds.presets')}</Heading>
+          <p className="-mt-1 mb-4 max-w-2xl text-[13px] text-fg-muted">{t('builds.presetsIntro')}</p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {presetBuilds.map(({ preset, build }) => {
+              return (
+                <li key={preset.id} className="flex flex-col rounded-panel border border-line bg-surface p-4">
+                  <h3 className="text-sm font-semibold">{km ? preset.nameKm : preset.name}</h3>
+                  <p className="mt-1 flex-1 text-[13px] text-fg-muted">{km ? preset.summaryKm : preset.summary}</p>
+                  <Facts build={build} />
+                  <Button className="mt-3" size="sm" onClick={() => open(cloneBuild(build, km ? preset.nameKm : preset.name))}>
+                    {t('builds.useAsStart')}
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+
+      {dialog}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={t('builds.deleteTitle', { name: deleting?.build.name ?? '' })}
+        description={t('builds.deleteBody')}
+        confirmLabel={t('builds.delete')}
+        cancelLabel={t('settings.cancel')}
+        danger
+        onConfirm={() => {
+          if (deleting) {
+            remove(deleting.build.id)
+            setSelected((current) => current.filter((id) => id !== deleting.build.id))
+          }
+          setDeleting(null)
+        }}
+        onCancel={() => setDeleting(null)}
+      />
+    </div>
+  )
+}

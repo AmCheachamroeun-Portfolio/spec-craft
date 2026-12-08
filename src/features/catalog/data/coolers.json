@@ -1,0 +1,210 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "amd-wraith-stealth",
+   "name": "AMD Wraith Stealth",
+   "manufacturer": "AMD",
+   "category": "cooler",
+   "description": "Low-profile cooler bundled with some Ryzen processors; shown at $0 because it ships with the CPU.",
+   "price": {
+    "amountUsd": 0
+   },
+   "coolerType": "air",
+   "sockets": [
+    "AM4",
+    "AM5"
+   ],
+   "heightMm": 54,
+   "fanSizeMm": 92,
+   "fanCount": 1,
+   "rgb": false,
+   "model": {
+    "builder": "air-low-profile",
+    "params": {}
+   },
+   "ratedTdpW": 65
+  },
+  {
+   "id": "noctua-nh-l9x65",
+   "name": "Noctua NH-L9x65",
+   "manufacturer": "Noctua",
+   "category": "cooler",
+   "description": "Low-profile air cooler for compact builds.",
+   "price": {
+    "amountUsd": 55
+   },
+   "coolerType": "air",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "heightMm": 65,
+   "fanSizeMm": 92,
+   "fanCount": 1,
+   "rgb": false,
+   "model": {
+    "builder": "air-low-profile",
+    "params": {}
+   }
+  },
+  {
+   "id": "deepcool-ak400",
+   "name": "DeepCool AK400",
+   "manufacturer": "DeepCool",
+   "category": "cooler",
+   "description": "Single-tower air cooler with one 120 mm fan.",
+   "price": {
+    "amountUsd": 30
+   },
+   "coolerType": "air",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "heightMm": 155,
+   "fanSizeMm": 120,
+   "fanCount": 1,
+   "rgb": false,
+   "model": {
+    "builder": "air-tower",
+    "params": {}
+   },
+   "ratedTdpW": 220
+  },
+  {
+   "id": "thermalright-peerless-assassin-120-se",
+   "name": "Thermalright Peerless Assassin 120 SE",
+   "manufacturer": "Thermalright",
+   "category": "cooler",
+   "description": "Dual-tower air cooler with two 120 mm fans.",
+   "price": {
+    "amountUsd": 35
+   },
+   "coolerType": "air",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "heightMm": 155,
+   "fanSizeMm": 120,
+   "fanCount": 2,
+   "rgb": false,
+   "model": {
+    "builder": "air-dual-tower",
+    "params": {}
+   },
+   "ratedTdpW": 245
+  },
+  {
+   "id": "noctua-nh-d15",
+   "name": "Noctua NH-D15",
+   "manufacturer": "Noctua",
+   "category": "cooler",
+   "description": "Dual-tower air cooler with two 140 mm fans.",
+   "price": {
+    "amountUsd": 110
+   },
+   "coolerType": "air",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "heightMm": 165,
+   "fanSizeMm": 140,
+   "fanCount": 2,
+   "rgb": false,
+   "model": {
+    "builder": "air-dual-tower",
+    "params": {}
+   },
+   "ramClearanceMm": 32
+  },
+  {
+   "id": "arctic-liquid-freezer-iii-240-argb",
+   "name": "ARCTIC Liquid Freezer III 240 A-RGB",
+   "manufacturer": "ARCTIC",
+   "category": "cooler",
+   "description": "240 mm all-in-one liquid cooler with A-RGB fans.",
+   "price": {
+    "amountUsd": 95
+   },
+   "coolerType": "aio",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "radiatorSizeMm": 240,
+   "radiatorThicknessMm": 38,
+   "fanSizeMm": 120,
+   "fanCount": 2,
+   "rgb": true,
+   "model": {
+    "builder": "aio-radiator",
+    "params": {}
+   }
+  },
+  {
+   "id": "arctic-liquid-freezer-iii-360-argb",
+   "name": "ARCTIC Liquid Freezer III 360 A-RGB",
+   "manufacturer": "ARCTIC",
+   "category": "cooler",
+   "description": "360 mm all-in-one liquid cooler with A-RGB fans.",
+   "price": {
+    "amountUsd": 115
+   },
+   "coolerType": "aio",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "radiatorSizeMm": 360,
+   "radiatorThicknessMm": 38,
+   "fanSizeMm": 120,
+   "fanCount": 3,
+   "rgb": true,
+   "model": {
+    "builder": "aio-radiator",
+    "params": {}
+   }
+  },
+  {
+   "id": "corsair-icue-h100i-elite-capellix-xt",
+   "name": "Corsair iCUE H100i ELITE CAPELLIX XT",
+   "manufacturer": "Corsair",
+   "category": "cooler",
+   "description": "240 mm all-in-one liquid cooler with RGB pump head and fans.",
+   "price": {
+    "amountUsd": 149
+   },
+   "coolerType": "aio",
+   "sockets": [
+    "AM4",
+    "AM5",
+    "LGA1700",
+    "LGA1851"
+   ],
+   "radiatorSizeMm": 240,
+   "radiatorThicknessMm": 27,
+   "fanSizeMm": 120,
+   "fanCount": 2,
+   "rgb": true,
+   "model": {
+    "builder": "aio-radiator",
+    "params": {}
+   }
+  }
+ ]
+}

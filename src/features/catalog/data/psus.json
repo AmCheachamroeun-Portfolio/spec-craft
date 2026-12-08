@@ -1,0 +1,131 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "corsair-cv550",
+   "name": "Corsair CV550",
+   "manufacturer": "Corsair",
+   "category": "psu",
+   "description": "Entry 550 W ATX power supply with fixed cables.",
+   "price": {
+    "amountUsd": 59
+   },
+   "wattage": 550,
+   "formFactor": "ATX",
+   "efficiency": "80 PLUS Bronze",
+   "modular": "none",
+   "native16Pin": false,
+   "model": {
+    "builder": "psu-atx"
+   }
+  },
+  {
+   "id": "seasonic-focus-gx-750",
+   "name": "Seasonic FOCUS GX-750",
+   "manufacturer": "Seasonic",
+   "category": "psu",
+   "description": "750 W ATX power supply with fully modular cables.",
+   "price": {
+    "amountUsd": 119
+   },
+   "wattage": 750,
+   "formFactor": "ATX",
+   "efficiency": "80 PLUS Gold",
+   "modular": "full",
+   "native16Pin": false,
+   "model": {
+    "builder": "psu-atx"
+   }
+  },
+  {
+   "id": "corsair-rm750e",
+   "name": "Corsair RM750e",
+   "manufacturer": "Corsair",
+   "category": "psu",
+   "description": "750 W ATX 3.0 power supply with a native 16-pin cable.",
+   "price": {
+    "amountUsd": 109
+   },
+   "wattage": 750,
+   "formFactor": "ATX",
+   "efficiency": "80 PLUS Gold",
+   "modular": "full",
+   "native16Pin": true,
+   "model": {
+    "builder": "psu-atx"
+   }
+  },
+  {
+   "id": "corsair-rm850e",
+   "name": "Corsair RM850e",
+   "manufacturer": "Corsair",
+   "category": "psu",
+   "description": "850 W ATX 3.0 power supply with a native 16-pin cable.",
+   "price": {
+    "amountUsd": 129
+   },
+   "wattage": 850,
+   "formFactor": "ATX",
+   "efficiency": "80 PLUS Gold",
+   "modular": "full",
+   "native16Pin": true,
+   "model": {
+    "builder": "psu-atx"
+   }
+  },
+  {
+   "id": "be-quiet-pure-power-12-m-850w",
+   "name": "be quiet! Pure Power 12 M 850W",
+   "manufacturer": "be quiet!",
+   "category": "psu",
+   "description": "850 W ATX power supply with a native 16-pin cable.",
+   "price": {
+    "amountUsd": 139
+   },
+   "wattage": 850,
+   "formFactor": "ATX",
+   "efficiency": "80 PLUS Gold",
+   "modular": "full",
+   "native16Pin": true,
+   "model": {
+    "builder": "psu-atx"
+   }
+  },
+  {
+   "id": "corsair-rm1000e",
+   "name": "Corsair RM1000e",
+   "manufacturer": "Corsair",
+   "category": "psu",
+   "description": "1000 W ATX 3.0 power supply with a native 16-pin cable.",
+   "price": {
+    "amountUsd": 189
+   },
+   "wattage": 1000,
+   "formFactor": "ATX",
+   "efficiency": "80 PLUS Gold",
+   "modular": "full",
+   "native16Pin": true,
+   "model": {
+    "builder": "psu-atx"
+   }
+  },
+  {
+   "id": "corsair-sf750",
+   "name": "Corsair SF750",
+   "manufacturer": "Corsair",
+   "category": "psu",
+   "description": "750 W SFX power supply for compact cases.",
+   "price": {
+    "amountUsd": 179
+   },
+   "wattage": 750,
+   "formFactor": "SFX",
+   "efficiency": "80 PLUS Platinum",
+   "modular": "full",
+   "native16Pin": false,
+   "model": {
+    "builder": "psu-sfx"
+   }
+  }
+ ]
+}

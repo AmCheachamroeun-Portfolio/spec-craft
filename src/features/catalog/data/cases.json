@@ -1,0 +1,404 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "corsair-4000d-airflow",
+   "name": "Corsair 4000D AIRFLOW",
+   "manufacturer": "Corsair",
+   "category": "case",
+   "description": "Mid-tower with a perforated steel front panel and a tempered-glass side panel.",
+   "price": {
+    "amountUsd": 104
+   },
+   "formFactors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "psuFormFactors": [
+    "ATX"
+   ],
+   "widthMm": 230,
+   "heightMm": 466,
+   "depthMm": 453,
+   "maxGpuLengthMm": 360,
+   "maxCoolerHeightMm": 170,
+   "expansionSlots": 7,
+   "bays35": 2,
+   "bays25": 2,
+   "boardTopGap": 52,
+   "boardRearGap": 14,
+   "shroudHeightMm": 110,
+   "fanZones": {
+    "front": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 360,
+     "radiators": [
+      120,
+      140,
+      240,
+      280,
+      360
+     ],
+     "inset": 14,
+     "start": 34,
+     "offsetX": 0
+    },
+    "top": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 280,
+     "radiators": [
+      120,
+      140,
+      240,
+      280
+     ],
+     "inset": 14,
+     "start": 30,
+     "offsetX": 0
+    },
+    "rear": {
+     "sizes": [
+      120
+     ],
+     "span": 120,
+     "radiators": [
+      120
+     ],
+     "inset": 14,
+     "start": 310,
+     "offsetX": 30
+    }
+   },
+   "model": {
+    "builder": "case-mesh",
+    "params": {}
+   }
+  },
+  {
+   "id": "fractal-design-north",
+   "name": "Fractal Design North",
+   "manufacturer": "Fractal Design",
+   "category": "case",
+   "description": "Mid-tower with a wooden slat front and a mesh or glass side panel.",
+   "price": {
+    "amountUsd": 139
+   },
+   "formFactors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "psuFormFactors": [
+    "ATX"
+   ],
+   "widthMm": 215,
+   "heightMm": 462,
+   "depthMm": 447,
+   "maxGpuLengthMm": 355,
+   "maxCoolerHeightMm": 169,
+   "expansionSlots": 7,
+   "bays35": 2,
+   "bays25": 2,
+   "boardTopGap": 56,
+   "boardRearGap": 14,
+   "shroudHeightMm": 110,
+   "fanZones": {
+    "front": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 360,
+     "radiators": [
+      120,
+      140,
+      240,
+      280,
+      360
+     ],
+     "inset": 20,
+     "start": 34,
+     "offsetX": 0
+    },
+    "top": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 360,
+     "radiators": [
+      120,
+      140,
+      240,
+      280,
+      360
+     ],
+     "inset": 14,
+     "start": 30,
+     "offsetX": 0
+    },
+    "rear": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 140,
+     "radiators": [
+      120,
+      140
+     ],
+     "inset": 14,
+     "start": 300,
+     "offsetX": 28
+    }
+   },
+   "model": {
+    "builder": "case-slats",
+    "params": {
+     "slatColor": "#8a6a48"
+    }
+   }
+  },
+  {
+   "id": "nzxt-h510-flow",
+   "name": "NZXT H510 Flow",
+   "manufacturer": "NZXT",
+   "category": "case",
+   "description": "Compact mid-tower with a perforated front panel and a tempered-glass side panel.",
+   "price": {
+    "amountUsd": 99
+   },
+   "formFactors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "psuFormFactors": [
+    "ATX"
+   ],
+   "widthMm": 210,
+   "heightMm": 428,
+   "depthMm": 460,
+   "maxGpuLengthMm": 381,
+   "maxCoolerHeightMm": 165,
+   "expansionSlots": 7,
+   "bays35": 2,
+   "bays25": 2,
+   "boardTopGap": 50,
+   "boardRearGap": 14,
+   "shroudHeightMm": 105,
+   "fanZones": {
+    "front": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 280,
+     "radiators": [
+      120,
+      140,
+      240,
+      280
+     ],
+     "inset": 14,
+     "start": 30,
+     "offsetX": 0
+    },
+    "top": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 280,
+     "radiators": [
+      120,
+      140,
+      240,
+      280
+     ],
+     "inset": 14,
+     "start": 30,
+     "offsetX": 0
+    },
+    "rear": {
+     "sizes": [
+      120
+     ],
+     "span": 120,
+     "radiators": [
+      120
+     ],
+     "inset": 14,
+     "start": 276,
+     "offsetX": 26
+    }
+   },
+   "model": {
+    "builder": "case-solid",
+    "params": {}
+   }
+  },
+  {
+   "id": "lian-li-lancool-216",
+   "name": "Lian Li LANCOOL 216",
+   "manufacturer": "Lian Li",
+   "category": "case",
+   "description": "Airflow-oriented mid-tower with a large mesh front and room for long graphics cards.",
+   "price": {
+    "amountUsd": 109
+   },
+   "formFactors": [
+    "ATX",
+    "mATX",
+    "ITX"
+   ],
+   "psuFormFactors": [
+    "ATX"
+   ],
+   "widthMm": 235,
+   "heightMm": 478,
+   "depthMm": 495,
+   "maxGpuLengthMm": 392,
+   "maxCoolerHeightMm": 180,
+   "expansionSlots": 7,
+   "bays35": 2,
+   "bays25": 2,
+   "boardTopGap": 58,
+   "boardRearGap": 14,
+   "shroudHeightMm": 118,
+   "fanZones": {
+    "front": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 360,
+     "radiators": [
+      120,
+      140,
+      240,
+      280,
+      360
+     ],
+     "inset": 16,
+     "start": 36,
+     "offsetX": 0
+    },
+    "top": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 360,
+     "radiators": [
+      120,
+      140,
+      240,
+      280,
+      360
+     ],
+     "inset": 14,
+     "start": 34,
+     "offsetX": 0
+    },
+    "rear": {
+     "sizes": [
+      120,
+      140
+     ],
+     "span": 140,
+     "radiators": [
+      120,
+      140
+     ],
+     "inset": 14,
+     "start": 320,
+     "offsetX": 30
+    }
+   },
+   "model": {
+    "builder": "case-mesh",
+    "params": {}
+   }
+  },
+  {
+   "id": "cooler-master-masterbox-q300l",
+   "name": "Cooler Master MasterBox Q300L",
+   "manufacturer": "Cooler Master",
+   "category": "case",
+   "description": "Compact micro-ATX tower with a perforated top panel and a clear side window.",
+   "price": {
+    "amountUsd": 54
+   },
+   "formFactors": [
+    "mATX",
+    "ITX"
+   ],
+   "psuFormFactors": [
+    "ATX"
+   ],
+   "widthMm": 230,
+   "heightMm": 378,
+   "depthMm": 387,
+   "maxGpuLengthMm": 360,
+   "maxCoolerHeightMm": 159,
+   "expansionSlots": 4,
+   "bays35": 2,
+   "bays25": 2,
+   "boardTopGap": 36,
+   "boardRearGap": 12,
+   "shroudHeightMm": 96,
+   "fanZones": {
+    "front": {
+     "sizes": [
+      120
+     ],
+     "span": 240,
+     "radiators": [
+      120,
+      240
+     ],
+     "inset": 14,
+     "start": 28,
+     "offsetX": 0
+    },
+    "top": {
+     "sizes": [
+      120
+     ],
+     "span": 240,
+     "radiators": [
+      120,
+      240
+     ],
+     "inset": 14,
+     "start": 24,
+     "offsetX": 0
+    },
+    "rear": {
+     "sizes": [
+      120
+     ],
+     "span": 120,
+     "radiators": [
+      120
+     ],
+     "inset": 14,
+     "start": 214,
+     "offsetX": 34
+    }
+   },
+   "model": {
+    "builder": "case-solid",
+    "params": {}
+   }
+  }
+ ]
+}

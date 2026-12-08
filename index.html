@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SpecCraft — Build. Customize. Visualize.</title>
+    <meta
+      name="description"
+      content="A premium interactive 3D PC builder and hardware compatibility platform."
+    />
+    <meta name="application-name" content="SpecCraft" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SpecCraft" />
+    <meta property="og:title" content="SpecCraft — Build. Customize. Visualize." />
+    <meta
+      property="og:description"
+      content="A premium interactive 3D PC builder and hardware compatibility platform."
+    />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SpecCraft wordmark with the tagline Build. Customize. Visualize." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SpecCraft — Build. Customize. Visualize." />
+    <meta
+      name="twitter:description"
+      content="A premium interactive 3D PC builder and hardware compatibility platform."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <script>
+      // Apply the stored theme and language before first paint to avoid a flash.
+      try {
+        var raw = localStorage.getItem('speccraft:v1:settings')
+        var data = raw ? (JSON.parse(raw) || {}).data || {} : {}
+        var t = data.theme
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        var resolved = t === 'light' || t === 'dark' ? t : dark ? 'dark' : 'light'
+        document.documentElement.dataset.theme = resolved
+        if (data.language === 'km') document.documentElement.lang = 'km'
+      } catch (e) {
+        /* storage unavailable: fall back to the defaults declared above */
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>SpecCraft needs JavaScript to run the interactive 3D builder.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

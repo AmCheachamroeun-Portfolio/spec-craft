@@ -1,0 +1,158 @@
+import { z } from 'zod'
+import { getItem } from '../catalog/catalog'
+import { buildSchema, type Build } from '../build/types'
+import { sanitizeText, uid } from '@/lib/utils'
+
+export const EXPORT_APP = 'speccraft'
+export const EXPORT_SCHEMA = 1
+/** Imports above this size are refused before parsing; real builds are a few kilobytes. */
+export const MAX_IMPORT_BYTES = 256 * 1024
+export const MAX_SHARE_CHARS = 6000
+
+const envelopeSchema = z.object({
+  app: z.literal(EXPORT_APP),
+  schema: z.number().int().positive(),
+  build: buildSchema,
+})
+
+export type ImportError = 'tooLarge' | 'notJson' | 'wrongFormat' | 'newerVersion' | 'invalid'
+
+export interface ImportOk {
+  ok: true
+  build: Build
+  /** Catalog ids in the file that this version of the catalog does not know; they are removed. */
+  dropped: string[]
+}
+export interface ImportFail {
+  ok: false
+  error: ImportError
+}
+
+export function toExportJson(build: Build): string {
+  return JSON.stringify({ app: EXPORT_APP, schema: EXPORT_SCHEMA, build }, null, 2)
+}
+
+/** Removes ids that are not in the catalog, so a build from a different catalog version still opens. */
+function reconcile(build: Build): { build: Build; dropped: string[] } {
+  const dropped: string[] = []
+  const keep = <C extends Parameters<typeof getItem>[0]>(category: C, id: string | null): string | null => {
+    if (id === null) return null
+    if (getItem(category, id)) return id
+    dropped.push(id)
+    return null
+  }
+  const keepList = (category: 'ram' | 'storage' | 'accessory', ids: string[]) =>
+    ids.filter((id) => keep(category, id) !== null)
+
+  const fans: Build['fans'] = {}
+  for (const [slot, id] of Object.entries(build.fans)) if (keep('fan', id)) fans[slot] = id
+
+  return {
+    dropped,
+    build: {
+      ...build,
+      caseId: keep('case', build.caseId),
+      motherboardId: keep('motherboard', build.motherboardId),
+      cpuId: keep('cpu', build.cpuId),
+      gpuId: keep('gpu', build.gpuId),
+      psuId: keep('psu', build.psuId),
+      coolerId: keep('cooler', build.coolerId),
+      ramIds: keepList('ram', build.ramIds),
+      storageIds: keepList('storage', build.storageIds),
+      accessoryIds: keepList('accessory', build.accessoryIds),
+      fans,
+    },
+  }
+}
+
+/** Validates untrusted text as a SpecCraft build. Never throws; never trusts the file's own id. */
+export function parseBuildJson(text: string): ImportOk | ImportFail {
+  if (text.length > MAX_IMPORT_BYTES) return { ok: false, error: 'tooLarge' }
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'notJson' }
+  }
+  if (typeof raw !== 'object' || raw === null || (raw as { app?: unknown }).app !== EXPORT_APP) {
+    return { ok: false, error: 'wrongFormat' }
+  }
+  const schema = (raw as { schema?: unknown }).schema
+  if (typeof schema === 'number' && schema > EXPORT_SCHEMA) return { ok: false, error: 'newerVersion' }
+  const parsed = envelopeSchema.safeParse(raw)
+  if (!parsed.success) return { ok: false, error: 'invalid' }
+  const { build, dropped } = reconcile(parsed.data.build)
+  const now = new Date().toISOString()
+  return {
+    ok: true,
+    dropped,
+    build: { ...build, id: uid(), name: sanitizeText(build.name, 80) || 'Imported build', updatedAt: now },
+  }
+}
+
+// --- share links ------------------------------------------------------------------------
+
+const toBase64Url = (text: string) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(text)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '')
+
+const fromBase64Url = (value: string) => {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4)
+  return new TextDecoder().decode(Uint8Array.from(atob(padded), (c) => c.charCodeAt(0)))
+}
+
+/** Compact share payload: the build without ids, timestamps or price overrides. */
+export function encodeShare(build: Build): string | null {
+  const { id: _id, createdAt: _c, updatedAt: _u, priceOverrides: _p, ...rest } = build
+  void _id
+  void _c
+  void _u
+  void _p
+  const encoded = toBase64Url(JSON.stringify(rest))
+  return encoded.length <= MAX_SHARE_CHARS ? encoded : null
+}
+
+export function decodeShare(value: string): ImportOk | ImportFail {
+  if (value.length > MAX_SHARE_CHARS) return { ok: false, error: 'tooLarge' }
+  let json: string
+  try {
+    json = fromBase64Url(value)
+  } catch {
+    return { ok: false, error: 'notJson' }
+  }
+  let raw: unknown
+  try {
+    raw = JSON.parse(json)
+  } catch {
+    return { ok: false, error: 'notJson' }
+  }
+  if (typeof raw !== 'object' || raw === null) return { ok: false, error: 'wrongFormat' }
+  const now = new Date().toISOString()
+  const candidate = { ...(raw as object), id: uid(), createdAt: now, updatedAt: now, priceOverrides: {} }
+  const parsed = buildSchema.safeParse(candidate)
+  if (!parsed.success) return { ok: false, error: 'invalid' }
+  const { build, dropped } = reconcile(parsed.data)
+  return { ok: true, dropped, build: { ...build, name: sanitizeText(build.name, 80) || 'Shared build' } }
+}
+
+export function shareUrl(build: Build): string | null {
+  const encoded = encodeShare(build)
+  if (!encoded) return null
+  const url = new URL(window.location.origin + '/builder')
+  url.searchParams.set('b', encoded)
+  return url.toString()
+}
+
+export function fileSlug(name: string): string {
+  const slug = name
+    .normalize('NFKD')
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 48)
+  return slug || 'build'
+}

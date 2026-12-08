@@ -1,0 +1,456 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "amd-ryzen-5-5600",
+   "name": "AMD Ryzen 5 5600",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Six-core Zen 3 desktop processor for AM4 without integrated graphics.",
+   "price": {
+    "amountUsd": 119
+   },
+   "vendor": "amd",
+   "socket": "AM4",
+   "family": "ryzen-5000",
+   "cores": 6,
+   "threads": 12,
+   "baseClockGhz": 3.5,
+   "boostClockGhz": 4.4,
+   "tdpW": 65,
+   "maxPowerW": 88,
+   "memoryTypes": [
+    "DDR4"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200
+   },
+   "maxMemoryGB": 128,
+   "integratedGraphics": false,
+   "pcieGeneration": 4,
+   "model": {
+    "builder": "cpu-am4"
+   }
+  },
+  {
+   "id": "amd-ryzen-7-5800x3d",
+   "name": "AMD Ryzen 7 5800X3D",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Eight-core Zen 3 processor with 96 MB stacked L3 cache; no longer in regular production.",
+   "price": {
+    "amountUsd": null
+   },
+   "vendor": "amd",
+   "socket": "AM4",
+   "family": "ryzen-5000",
+   "cores": 8,
+   "threads": 16,
+   "baseClockGhz": 3.4,
+   "boostClockGhz": 4.5,
+   "tdpW": 105,
+   "maxPowerW": 142,
+   "memoryTypes": [
+    "DDR4"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200
+   },
+   "maxMemoryGB": 128,
+   "integratedGraphics": false,
+   "pcieGeneration": 4,
+   "model": {
+    "builder": "cpu-am4"
+   }
+  },
+  {
+   "id": "amd-ryzen-5-7600",
+   "name": "AMD Ryzen 5 7600",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Six-core Zen 4 processor for AM5 with basic integrated graphics.",
+   "price": {
+    "amountUsd": 189
+   },
+   "vendor": "amd",
+   "socket": "AM5",
+   "family": "ryzen-7000",
+   "cores": 6,
+   "threads": 12,
+   "baseClockGhz": 3.8,
+   "boostClockGhz": 5.1,
+   "tdpW": 65,
+   "maxPowerW": 88,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 5200
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-am5"
+   }
+  },
+  {
+   "id": "amd-ryzen-7-7800x3d",
+   "name": "AMD Ryzen 7 7800X3D",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Eight-core Zen 4 processor with 96 MB stacked L3 cache.",
+   "price": {
+    "amountUsd": 399
+   },
+   "vendor": "amd",
+   "socket": "AM5",
+   "family": "ryzen-7000",
+   "cores": 8,
+   "threads": 16,
+   "baseClockGhz": 4.2,
+   "boostClockGhz": 5.0,
+   "tdpW": 120,
+   "maxPowerW": 162,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 5200
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-am5"
+   }
+  },
+  {
+   "id": "amd-ryzen-9-7950x",
+   "name": "AMD Ryzen 9 7950X",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Sixteen-core Zen 4 processor for AM5.",
+   "price": {
+    "amountUsd": 499
+   },
+   "vendor": "amd",
+   "socket": "AM5",
+   "family": "ryzen-7000",
+   "cores": 16,
+   "threads": 32,
+   "baseClockGhz": 4.5,
+   "boostClockGhz": 5.7,
+   "tdpW": 170,
+   "maxPowerW": 230,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 5200
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-am5"
+   }
+  },
+  {
+   "id": "amd-ryzen-7-9700x",
+   "name": "AMD Ryzen 7 9700X",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Eight-core Zen 5 processor for AM5.",
+   "price": {
+    "amountUsd": 299
+   },
+   "vendor": "amd",
+   "socket": "AM5",
+   "family": "ryzen-9000",
+   "cores": 8,
+   "threads": 16,
+   "baseClockGhz": 3.8,
+   "boostClockGhz": 5.5,
+   "tdpW": 65,
+   "maxPowerW": 88,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 5600
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-am5"
+   }
+  },
+  {
+   "id": "amd-ryzen-9-9950x",
+   "name": "AMD Ryzen 9 9950X",
+   "manufacturer": "AMD",
+   "category": "cpu",
+   "description": "Sixteen-core Zen 5 processor for AM5.",
+   "price": {
+    "amountUsd": 599
+   },
+   "vendor": "amd",
+   "socket": "AM5",
+   "family": "ryzen-9000",
+   "cores": 16,
+   "threads": 32,
+   "baseClockGhz": 4.3,
+   "boostClockGhz": 5.7,
+   "tdpW": 170,
+   "maxPowerW": 230,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 5600
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-am5"
+   }
+  },
+  {
+   "id": "intel-core-i3-12100f",
+   "name": "Intel Core i3-12100F",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Four-core Alder Lake processor without integrated graphics.",
+   "price": {
+    "amountUsd": 99
+   },
+   "vendor": "intel",
+   "socket": "LGA1700",
+   "family": "core-12",
+   "cores": 4,
+   "threads": 8,
+   "coreLayout": "4P + 0E",
+   "baseClockGhz": 3.3,
+   "boostClockGhz": 4.3,
+   "tdpW": 58,
+   "maxPowerW": 89,
+   "memoryTypes": [
+    "DDR4",
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200,
+    "DDR5": 4800
+   },
+   "maxMemoryGB": 128,
+   "integratedGraphics": false,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  },
+  {
+   "id": "intel-core-i5-12400",
+   "name": "Intel Core i5-12400",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Six-core Alder Lake processor with integrated UHD Graphics 730.",
+   "price": {
+    "amountUsd": 169
+   },
+   "vendor": "intel",
+   "socket": "LGA1700",
+   "family": "core-12",
+   "cores": 6,
+   "threads": 12,
+   "coreLayout": "6P + 0E",
+   "baseClockGhz": 2.5,
+   "boostClockGhz": 4.4,
+   "tdpW": 65,
+   "maxPowerW": 117,
+   "memoryTypes": [
+    "DDR4",
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200,
+    "DDR5": 4800
+   },
+   "maxMemoryGB": 128,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  },
+  {
+   "id": "intel-core-i5-13600k",
+   "name": "Intel Core i5-13600K",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Fourteen-core Raptor Lake processor; base clock shown is for the performance cores.",
+   "price": {
+    "amountUsd": 299
+   },
+   "vendor": "intel",
+   "socket": "LGA1700",
+   "family": "core-13",
+   "cores": 14,
+   "threads": 20,
+   "coreLayout": "6P + 8E",
+   "baseClockGhz": 3.5,
+   "boostClockGhz": 5.1,
+   "tdpW": 125,
+   "maxPowerW": 181,
+   "memoryTypes": [
+    "DDR4",
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200,
+    "DDR5": 5600
+   },
+   "maxMemoryGB": 128,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  },
+  {
+   "id": "intel-core-i7-14700k",
+   "name": "Intel Core i7-14700K",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Twenty-core Raptor Lake Refresh processor; base clock shown is for the performance cores.",
+   "price": {
+    "amountUsd": 389
+   },
+   "vendor": "intel",
+   "socket": "LGA1700",
+   "family": "core-14",
+   "cores": 20,
+   "threads": 28,
+   "coreLayout": "8P + 12E",
+   "baseClockGhz": 3.4,
+   "boostClockGhz": 5.6,
+   "tdpW": 125,
+   "maxPowerW": 253,
+   "memoryTypes": [
+    "DDR4",
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200,
+    "DDR5": 5600
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  },
+  {
+   "id": "intel-core-i9-14900k",
+   "name": "Intel Core i9-14900K",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Twenty-four-core Raptor Lake Refresh processor; base clock shown is for the performance cores.",
+   "price": {
+    "amountUsd": 549
+   },
+   "vendor": "intel",
+   "socket": "LGA1700",
+   "family": "core-14",
+   "cores": 24,
+   "threads": 32,
+   "coreLayout": "8P + 16E",
+   "baseClockGhz": 3.2,
+   "boostClockGhz": 6.0,
+   "tdpW": 125,
+   "maxPowerW": 253,
+   "memoryTypes": [
+    "DDR4",
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR4": 3200,
+    "DDR5": 5600
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  },
+  {
+   "id": "intel-core-ultra-5-245k",
+   "name": "Intel Core Ultra 5 245K",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Fourteen-core Arrow Lake processor for LGA1851; base clock shown is for the performance cores.",
+   "price": {
+    "amountUsd": 309
+   },
+   "vendor": "intel",
+   "socket": "LGA1851",
+   "family": "core-ultra-200s",
+   "cores": 14,
+   "threads": 14,
+   "coreLayout": "6P + 8E",
+   "baseClockGhz": 4.2,
+   "boostClockGhz": 5.2,
+   "tdpW": 125,
+   "maxPowerW": 159,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 6400
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  },
+  {
+   "id": "intel-core-ultra-7-265k",
+   "name": "Intel Core Ultra 7 265K",
+   "manufacturer": "Intel",
+   "category": "cpu",
+   "description": "Twenty-core Arrow Lake processor for LGA1851; base clock shown is for the performance cores.",
+   "price": {
+    "amountUsd": 394
+   },
+   "vendor": "intel",
+   "socket": "LGA1851",
+   "family": "core-ultra-200s",
+   "cores": 20,
+   "threads": 20,
+   "coreLayout": "8P + 12E",
+   "baseClockGhz": 3.9,
+   "boostClockGhz": 5.5,
+   "tdpW": 125,
+   "maxPowerW": 250,
+   "memoryTypes": [
+    "DDR5"
+   ],
+   "officialMemorySpeedMTs": {
+    "DDR5": 6400
+   },
+   "maxMemoryGB": 192,
+   "integratedGraphics": true,
+   "pcieGeneration": 5,
+   "model": {
+    "builder": "cpu-lga"
+   }
+  }
+ ]
+}

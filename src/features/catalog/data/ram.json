@@ -1,0 +1,180 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "corsair-vengeance-lpx-16gb-ddr4-3200",
+   "name": "Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 CL16",
+   "manufacturer": "Corsair",
+   "category": "ram",
+   "description": "Low-profile DDR4 kit.",
+   "price": {
+    "amountUsd": 42
+   },
+   "memoryType": "DDR4",
+   "modules": 2,
+   "capacityPerModuleGB": 8,
+   "speedMTs": 3200,
+   "casLatency": 16,
+   "rgb": false,
+   "model": {
+    "builder": "ram-low-profile"
+   },
+   "heightMm": 34
+  },
+  {
+   "id": "corsair-vengeance-lpx-32gb-ddr4-3200",
+   "name": "Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200 CL16",
+   "manufacturer": "Corsair",
+   "category": "ram",
+   "description": "Low-profile DDR4 kit.",
+   "price": {
+    "amountUsd": 72
+   },
+   "memoryType": "DDR4",
+   "modules": 2,
+   "capacityPerModuleGB": 16,
+   "speedMTs": 3200,
+   "casLatency": 16,
+   "rgb": false,
+   "model": {
+    "builder": "ram-low-profile"
+   },
+   "heightMm": 34
+  },
+  {
+   "id": "gskill-ripjaws-v-32gb-ddr4-3600",
+   "name": "G.Skill Ripjaws V 32GB (2x16GB) DDR4-3600 CL16",
+   "manufacturer": "G.Skill",
+   "category": "ram",
+   "description": "DDR4 kit with a tall heat spreader.",
+   "price": {
+    "amountUsd": 84
+   },
+   "memoryType": "DDR4",
+   "modules": 2,
+   "capacityPerModuleGB": 16,
+   "speedMTs": 3600,
+   "casLatency": 16,
+   "rgb": false,
+   "model": {
+    "builder": "ram-heatspreader"
+   },
+   "heightMm": 42
+  },
+  {
+   "id": "kingston-fury-beast-16gb-ddr5-5600",
+   "name": "Kingston FURY Beast 16GB (2x8GB) DDR5-5600 CL40",
+   "manufacturer": "Kingston",
+   "category": "ram",
+   "description": "DDR5 kit.",
+   "price": {
+    "amountUsd": 62
+   },
+   "memoryType": "DDR5",
+   "modules": 2,
+   "capacityPerModuleGB": 8,
+   "speedMTs": 5600,
+   "casLatency": 40,
+   "rgb": false,
+   "model": {
+    "builder": "ram-heatspreader"
+   }
+  },
+  {
+   "id": "kingston-fury-beast-32gb-ddr5-5600",
+   "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-5600 CL40",
+   "manufacturer": "Kingston",
+   "category": "ram",
+   "description": "DDR5 kit.",
+   "price": {
+    "amountUsd": 98
+   },
+   "memoryType": "DDR5",
+   "modules": 2,
+   "capacityPerModuleGB": 16,
+   "speedMTs": 5600,
+   "casLatency": 40,
+   "rgb": false,
+   "model": {
+    "builder": "ram-heatspreader"
+   }
+  },
+  {
+   "id": "corsair-vengeance-32gb-ddr5-6000",
+   "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
+   "manufacturer": "Corsair",
+   "category": "ram",
+   "description": "DDR5 kit.",
+   "price": {
+    "amountUsd": 119
+   },
+   "memoryType": "DDR5",
+   "modules": 2,
+   "capacityPerModuleGB": 16,
+   "speedMTs": 6000,
+   "casLatency": 30,
+   "rgb": false,
+   "model": {
+    "builder": "ram-heatspreader"
+   }
+  },
+  {
+   "id": "corsair-vengeance-rgb-32gb-ddr5-6000",
+   "name": "Corsair Vengeance RGB 32GB (2x16GB) DDR5-6000 CL36",
+   "manufacturer": "Corsair",
+   "category": "ram",
+   "description": "DDR5 kit with RGB lighting.",
+   "price": {
+    "amountUsd": 134
+   },
+   "memoryType": "DDR5",
+   "modules": 2,
+   "capacityPerModuleGB": 16,
+   "speedMTs": 6000,
+   "casLatency": 36,
+   "rgb": true,
+   "model": {
+    "builder": "ram-rgb"
+   }
+  },
+  {
+   "id": "gskill-trident-z5-rgb-32gb-ddr5-6000",
+   "name": "G.Skill Trident Z5 RGB 32GB (2x16GB) DDR5-6000 CL30",
+   "manufacturer": "G.Skill",
+   "category": "ram",
+   "description": "DDR5 kit with RGB lighting.",
+   "price": {
+    "amountUsd": 149
+   },
+   "memoryType": "DDR5",
+   "modules": 2,
+   "capacityPerModuleGB": 16,
+   "speedMTs": 6000,
+   "casLatency": 30,
+   "rgb": true,
+   "model": {
+    "builder": "ram-rgb"
+   },
+   "heightMm": 44
+  },
+  {
+   "id": "corsair-vengeance-64gb-ddr5-6000",
+   "name": "Corsair Vengeance 64GB (2x32GB) DDR5-6000 CL30",
+   "manufacturer": "Corsair",
+   "category": "ram",
+   "description": "High-capacity DDR5 kit.",
+   "price": {
+    "amountUsd": 229
+   },
+   "memoryType": "DDR5",
+   "modules": 2,
+   "capacityPerModuleGB": 32,
+   "speedMTs": 6000,
+   "casLatency": 30,
+   "rgb": false,
+   "model": {
+    "builder": "ram-heatspreader"
+   }
+  }
+ ]
+}

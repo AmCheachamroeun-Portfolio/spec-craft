@@ -1,0 +1,136 @@
+import { useFrame } from '@react-three/fiber'
+import { createContext, useContext, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react'
+import { MathUtils, type Group } from 'three'
+import type { Vec3 } from '@/features/build/mounting'
+import type { PartSlot } from '@/features/build/types'
+import { useView } from '@/stores/view'
+
+/** 0 = assembled, 1 = fully exploded. Shared by every part so the whole build moves in sync. */
+const ExplodeContext = createContext<MutableRefObject<number> | null>(null)
+
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function ExplodeProvider({ children }: { children: ReactNode }) {
+  const value = useRef(0)
+  return (
+    <ExplodeContext.Provider value={value}>
+      <ExplodeDriver value={value} />
+      {children}
+    </ExplodeContext.Provider>
+  )
+}
+
+function ExplodeDriver({ value }: { value: MutableRefObject<number> }) {
+  useFrame((_, dt) => {
+    const target = useView.getState().mode === 'exploded' ? 1 : 0
+    const speed = reducedMotion() ? 1000 : 4.2
+    const next = MathUtils.damp(value.current, target, speed, dt)
+    value.current = Math.abs(next - target) < 0.0005 ? target : next
+  })
+  // Keep frames coming while the value is still travelling; useFrame cannot invalidate before it runs.
+  useFrame(({ invalidate }) => {
+    const target = useView.getState().mode === 'exploded' ? 1 : 0
+    if (value.current !== target) invalidate()
+  })
+  return null
+}
+
+export function useExplode(): MutableRefObject<number> {
+  const ref = useContext(ExplodeContext)
+  const fallback = useRef(0)
+  return ref ?? fallback
+}
+
+interface PartProps {
+  slot: PartSlot
+  position?: Vec3
+  rotation?: Vec3
+  /** Offset at full explosion, in the same frame as `position`. */
+  explode?: Vec3
+  /** Offset the part travels from when it is installed or removed. */
+  enter?: Vec3
+  present?: boolean
+  /** Parts outside the build (staged on the tray) cannot be exploded. */
+  selectable?: boolean
+  children: ReactNode
+}
+
+const ZERO: Vec3 = [0, 0, 0]
+
+/**
+ * A mountable part: positions it, animates explode and install/remove, and forwards clicks to the
+ * selection store. Named `part:<slot>` so selection overlays can find it in the scene graph.
+ */
+export function Part({
+  slot,
+  position = ZERO,
+  rotation = ZERO,
+  explode = ZERO,
+  enter = ZERO,
+  present = true,
+  selectable = true,
+  children,
+}: PartProps) {
+  const group = useRef<Group>(null)
+  const presence = useRef(0)
+  const explodeRef = useExplode()
+  const pos = useMemo(() => position, [position])
+
+  useFrame(({ invalidate }, dt) => {
+    const g = group.current
+    if (!g) return
+    const speed = reducedMotion() ? 1000 : 6
+    const target = present ? 1 : 0
+    presence.current = MathUtils.damp(presence.current, target, speed, dt)
+    if (Math.abs(presence.current - target) < 0.002) presence.current = target
+    else invalidate()
+    const e = explodeRef.current
+    const away = 1 - presence.current
+    g.position.set(
+      pos[0] + explode[0] * e + enter[0] * away,
+      pos[1] + explode[1] * e + enter[1] * away,
+      pos[2] + explode[2] * e + enter[2] * away,
+    )
+    g.visible = presence.current > 0.003 || present
+    const s = 0.94 + 0.06 * presence.current
+    g.scale.setScalar(s)
+  })
+
+  return (
+    <group
+      ref={group}
+      name={`part:${slot}`}
+      userData={{ slot }}
+      position={position}
+      rotation={rotation}
+      onClick={
+        selectable
+          ? (event) => {
+              event.stopPropagation()
+              useView.getState().select(slot)
+            }
+          : undefined
+      }
+      onPointerOver={
+        selectable
+          ? (event) => {
+              event.stopPropagation()
+              useView.getState().hover(slot)
+              document.body.style.cursor = 'pointer'
+            }
+          : undefined
+      }
+      onPointerOut={
+        selectable
+          ? () => {
+              useView.getState().hover(null)
+              document.body.style.cursor = ''
+            }
+          : undefined
+      }
+    >
+      {children}
+    </group>
+  )
+}

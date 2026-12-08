@@ -1,0 +1,706 @@
+{
+  "brand": {
+    "name": "SpecCraft",
+    "tagline": "Build. Customize. Visualize."
+  },
+  "nav": {
+    "builder": "Builder",
+    "explorer": "Explorer",
+    "builds": "My builds",
+    "guides": "Guides",
+    "compare": "Compare",
+    "settings": "Settings",
+    "primary": "Primary",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skip": "Skip to content"
+  },
+  "footer": {
+    "notice": "Prices are illustrative. Check compatibility and prices with retailers before buying."
+  },
+  "common": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "states": {
+    "loading": "Loading…"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "That address does not match anything in SpecCraft.",
+    "pageTitle": "Something went wrong",
+    "pageBody": "This page hit an unexpected error. Your saved builds are not affected.",
+    "retry": "Try again"
+  },
+  "settings": {
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeSystem": "System",
+    "themeDark": "Dark",
+    "language": "Language",
+    "title": "Settings",
+    "intro": "Everything is saved in this browser. Nothing is uploaded.",
+    "recovered": "Your saved settings could not be read, so defaults were restored.",
+    "appearance": "Appearance",
+    "view3d": "3D view",
+    "quality": "Graphics quality",
+    "qualityHint": "Automatic lowers detail on slower devices to keep the view smooth.",
+    "qualityOptions": {
+      "auto": "Automatic",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "cameraFollows": "Camera follows selection",
+    "cameraFollowsHint": "Move the camera towards a part when you select it.",
+    "pricing": "Prices",
+    "currency": "Currency",
+    "khrRate": "Riel per US dollar",
+    "khrRateHint": "Used for display only. Between {{min}} and {{max}}.",
+    "power": "Power",
+    "headroom": "Power supply headroom",
+    "headroomHint": "Extra capacity added on top of the estimated load when recommending a power supply.",
+    "storage": "Saved data",
+    "storageOk": "Builds and settings are saved in this browser's local storage.",
+    "storageMemory": "This browser blocks local storage, so changes will be lost when you close the page. Export builds to keep them.",
+    "storageError": "Changes could not be saved. Storage may be full or blocked.",
+    "reset": "Reset settings",
+    "resetDone": "Settings reset",
+    "clearData": "Delete all saved data",
+    "clearConfirm": "Delete every saved build and setting? This cannot be undone.",
+    "clearYes": "Delete everything",
+    "cancel": "Cancel"
+  },
+  "status": {
+    "compatible": "Compatible",
+    "warning": "Warning",
+    "incompatible": "Incompatible",
+    "insufficient": "Needs data",
+    "incomplete": "Incomplete"
+  },
+  "categories": {
+    "case": "Case",
+    "motherboard": "Motherboard",
+    "cpu": "Processor",
+    "ram": "Memory",
+    "storage": "Storage",
+    "gpu": "Graphics card",
+    "psu": "Power supply",
+    "cooler": "CPU cooler",
+    "fan": "Case fan",
+    "accessory": "Accessory"
+  },
+  "viewport": {
+    "noWebglTitle": "3D view unavailable",
+    "noWebglBody": "This browser or device cannot create a WebGL context. You can still build, check compatibility and export from the panels.",
+    "errorTitle": "The 3D view stopped",
+    "errorBody": "Reload the page to restore it. Your build is saved.",
+    "label": "Interactive 3D view of your PC build",
+    "region": "3D view",
+    "contextLost": "Restoring the 3D view…",
+    "captureFailed": "Could not capture the view.",
+    "modeLabel": "View mode",
+    "cameraLabel": "Camera",
+    "modes": {
+      "assembled": "Assembled",
+      "panel-off": "Panel off",
+      "exploded": "Exploded",
+      "airflow": "Airflow",
+      "showcase": "Showcase"
+    },
+    "camera": {
+      "iso": "3D",
+      "front": "Front",
+      "rear": "Rear",
+      "left": "Side",
+      "top": "Top"
+    },
+    "panel": "Side panel: {{state}}",
+    "panelStates": {
+      "glass": "glass",
+      "ghost": "transparent",
+      "off": "removed"
+    },
+    "labels": "Part labels",
+    "resetCamera": "Reset camera",
+    "screenshot": "Save screenshot",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
+  },
+  "layout": {
+    "parts": "Parts",
+    "details": "Details",
+    "panels": "Panels",
+    "hideParts": "Hide parts panel",
+    "showParts": "Show parts panel",
+    "hideInfo": "Hide details panel",
+    "showInfo": "Show details panel"
+  },
+  "parts": {
+    "title": "Parts",
+    "choose": "Choose {{part}}",
+    "addAnother": "Add another {{part}}",
+    "replace": "Replace",
+    "remove": "Remove",
+    "none": "Nothing chosen yet",
+    "installed": "{{count}} installed",
+    "clearAll": "Clear build",
+    "fansNeedCase": "Choose a case to place fans.",
+    "gpuOptional": "Optional if the processor has integrated graphics."
+  },
+  "fans": {
+    "zone": {
+      "front": "Front",
+      "top": "Top",
+      "rear": "Rear"
+    },
+    "direction": {
+      "intake": "Intake",
+      "exhaust": "Exhaust"
+    },
+    "addTo": "Add fan to {{zone}}",
+    "fillZone": "Fill zone",
+    "radiatorHere": "Radiator fans",
+    "empty": "Empty"
+  },
+  "picker": {
+    "back": "Back",
+    "choose": "Choose {{part}}",
+    "replace": "Replace {{part}}",
+    "fanTitle": "Fan · {{slot}}",
+    "search": "Search by name or maker",
+    "maker": "Maker",
+    "allMakers": "All makers",
+    "sort": "Sort",
+    "sortRecommended": "Recommended",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "sortName": "Name",
+    "onlyCompatible": "Only compatible with my build",
+    "results": "{{count}} results",
+    "empty": "No parts match these filters."
+  },
+  "info": {
+    "title": "Build details",
+    "tabs": "Details sections",
+    "tab": {
+      "summary": "Summary",
+      "part": "Part",
+      "look": "Look"
+    }
+  },
+  "summary": {
+    "build": "Build",
+    "name": "Build name",
+    "progress": "{{filled}} of {{total}} required parts",
+    "progressLabel": "Build completion"
+  },
+  "issues": {
+    "title": "Compatibility",
+    "missing": "Still needed: {{parts}}",
+    "showSuggestions": "Show alternatives",
+    "hideSuggestions": "Hide alternatives",
+    "noSuggestions": "No compatible replacement found in the catalog.",
+    "use": "Use"
+  },
+  "power": {
+    "title": "Power",
+    "empty": "Add parts to estimate power draw.",
+    "chart": "Estimated load {{load}} W, recommended {{recommended}} W, power supply {{psu}} W",
+    "load": "Estimated load",
+    "recommended": "Recommended (+{{headroom}}%)",
+    "installed": "Installed power supply",
+    "breakdown": "Breakdown",
+    "note": "Estimates use each part's maximum rated power. Real use is usually lower.",
+    "lines": {
+      "cpu": "Processor",
+      "gpu": "Graphics card",
+      "motherboard": "Motherboard",
+      "memory": "Memory",
+      "storage": "Storage",
+      "cooling": "Cooling",
+      "accessories": "Accessories"
+    }
+  },
+  "price": {
+    "title": "Price",
+    "unknown": "Unknown",
+    "unknownCount": "{{count}} parts have no price and are not counted.",
+    "disclaimer": "Prices are illustrative unless you enter your own. Check with retailers.",
+    "budget": "Budget ({{currency}})",
+    "noBudget": "No budget set",
+    "over": "{{amount}} over budget",
+    "remaining": "{{amount}} remaining",
+    "breakdown": "Price breakdown"
+  },
+  "builds": {
+    "save": "Save build",
+    "saved": "Saved to My builds",
+    "savedShort": "Saved",
+    "full": "Storage is full. Delete a saved build and try again.",
+    "savedHeading": "Saved builds",
+    "intro": "Open, rename, duplicate or compare your saved builds, or start from a preset.",
+    "new": "New build",
+    "newName": "New build",
+    "import": "Import JSON",
+    "importFile": "Choose a SpecCraft JSON file",
+    "imported": "Build imported",
+    "recovered": "Your saved builds could not be read. The list was reset to keep the app working.",
+    "dismiss": "Dismiss",
+    "emptyTitle": "No saved builds yet",
+    "emptyBody": "Use Save build in the Builder, import a JSON file, or start from a preset below.",
+    "thumbAlt": "Preview of {{name}}",
+    "updated": "Updated {{date}}",
+    "compare": "Compare",
+    "compareSelected": "Compare {{count}} builds",
+    "open": "Open",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "This build will be removed from this browser. This cannot be undone.",
+    "replaceTitle": "Replace the current build?",
+    "replaceBody": "The build in the Builder has changes that are not saved to My builds. Opening another build will discard them.",
+    "replaceConfirm": "Discard and open",
+    "presets": "Presets",
+    "presetsIntro": "Each preset is a complete build with no compatibility errors. Some carry notes, such as a BIOS update. Open one as a starting point and change anything.",
+    "useAsStart": "Use as starting point"
+  },
+  "export": {
+    "title": "Export",
+    "pdf": "PDF report",
+    "pdfEnglish": "PDF reports are in English",
+    "json": "JSON file",
+    "csv": "Parts list (CSV)",
+    "image": "Screenshot (PNG)",
+    "copy": "Copy as text",
+    "share": "Copy share link",
+    "done": "{{kind}} exported",
+    "failed": "Export failed.",
+    "copied": "Copied to clipboard",
+    "copyFailed": "Could not copy. Your browser blocked clipboard access.",
+    "linkCopied": "Share link copied",
+    "shareTooLarge": "This build is too large for a share link. Export a JSON file instead."
+  },
+  "import": {
+    "shared": "Shared build loaded",
+    "sharedPartial": "Shared build loaded. {{count}} parts are not in this catalog and were skipped.",
+    "error": {
+      "tooLarge": "This file or link is too large to import.",
+      "notJson": "This is not valid JSON.",
+      "wrongFormat": "This is not a SpecCraft build.",
+      "newerVersion": "This build was made with a newer version of SpecCraft.",
+      "invalid": "This build data is damaged or incomplete."
+    }
+  },
+  "part": {
+    "emptyTitle": "No part selected",
+    "emptyBody": "Select a part in the list or in the 3D view to see its details.",
+    "specs": "Specifications",
+    "price": "Price",
+    "yourPrice": "Your price ({{currency}})",
+    "resetPrice": "Use catalog price",
+    "priceYours": "Your price",
+    "priceVerified": "Verified {{date}}",
+    "priceIllustrative": "Illustrative price",
+    "flipFan": "Flip airflow direction",
+    "fanDirection": "Airflow: {{direction}}",
+    "about": "About this part",
+    "modelNote": "The 3D model is a representative shape, not a scan of this exact product.",
+    "productPage": "Product page",
+    "manufacturerSite": "Manufacturer site",
+    "linkNote": "Opens the maker's website in a new tab."
+  },
+  "look": {
+    "presets": "Presets",
+    "preset": {
+      "arctic-white": "Arctic white",
+      "midnight-black": "Midnight black",
+      "ice-blue": "Ice blue",
+      "warm-studio": "Warm studio",
+      "stealth": "Stealth",
+      "custom": "Custom"
+    },
+    "case": "Case",
+    "caseColor": "Case colour",
+    "rgb": "RGB lighting",
+    "effect": "Effect",
+    "effects": {
+      "static": "Static",
+      "breathing": "Breathing",
+      "rainbow": "Rainbow",
+      "off": "Off"
+    },
+    "intensity": "Intensity",
+    "targets": {
+      "fans": "Fans",
+      "ram": "Memory",
+      "gpu": "Graphics card",
+      "cooler": "Cooler"
+    },
+    "thisFan": "Fan {{slot}}",
+    "useDefault": "Use default colour",
+    "fanHint": "Select a fan to give it its own colour.",
+    "scene": "Scene",
+    "lighting": "Lighting",
+    "lightingOptions": {
+      "studio": "Studio",
+      "warm": "Warm",
+      "cool": "Cool",
+      "dim": "Dim"
+    },
+    "background": "Background",
+    "backgrounds": {
+      "graphite": "Graphite",
+      "paper": "Paper",
+      "slate": "Slate",
+      "sand": "Sand"
+    }
+  },
+  "compat": {
+    "socketMismatch": "{{cpu}} uses the {{cpuSocket}} socket, but {{board}} has a {{boardSocket}} socket.",
+    "cpuSupportUnknown": "We have no support data for {{chipset}} on {{board}}, so processor support cannot be confirmed.",
+    "cpuNotSupported": "{{board}} ({{chipset}}) does not support {{cpu}}.",
+    "biosUpdate": "{{board}} may need a BIOS update before it can start {{cpu}}.",
+    "memoryTypeMismatch": "{{ram}} is {{ramType}}, but {{board}} uses {{boardType}}.",
+    "cpuMemoryType": "{{cpu}} does not support {{ramType}} memory.",
+    "memorySlots": "{{modules}} memory modules do not fit in the {{slots}} slots on {{board}}.",
+    "memoryCapacity": "{{capacity}} GB of memory is more than the supported maximum of {{max}} GB.",
+    "memoryMixed": "Memory kits differ in type or speed. They may run at the slowest speed or be unstable.",
+    "formFactorMismatch": "{{board}} is {{formFactor}} and does not fit in {{case}}.",
+    "gpuTooLong": "{{gpu}} is {{length}} mm long, but {{case}} fits up to {{max}} mm.",
+    "gpuTight": "{{gpu}} ({{length}} mm) leaves only {{margin}} mm in {{case}} (limit {{max}} mm).",
+    "gpuSlots": "{{gpu}} is {{slots}} slots thick, but only {{available}} are free.",
+    "gpuRepresentative": "The {{length}} mm length of {{gpu}} is representative. Partner cards vary, so check the exact model.",
+    "coolerSocket": "{{cooler}} does not support the {{socket}} socket.",
+    "coolerTooTall": "{{cooler}} is {{height}} mm tall, but {{case}} fits up to {{max}} mm.",
+    "coolerTight": "{{cooler}} ({{height}} mm) leaves only {{margin}} mm of room in {{case}} (limit {{max}} mm).",
+    "coolerRating": "{{cooler}} is rated for {{rating}} W, below the {{tdp}} W of {{cpu}}.",
+    "ramHeightUnknown": "The height of {{ram}} is unknown, so clearance under {{cooler}} ({{clearance}} mm) cannot be checked.",
+    "ramClearance": "{{ram}} is {{height}} mm tall, but {{cooler}} only clears {{clearance}} mm.",
+    "radiatorUnsupported": "{{case}} has no mount for the {{size}} mm radiator of {{cooler}}.",
+    "radiatorFanConflict": "{{count}} case fans in the {{zone}} zone overlap the radiator.",
+    "psuNeedsAdapter": "{{psu}} is SFX and needs an ATX bracket to fit {{case}}.",
+    "psuFormFactor": "{{psu}} ({{formFactor}}) does not fit in {{case}}.",
+    "psuUnderpowered": "{{psu}} provides {{watts}} W, but the build can draw about {{load}} W.",
+    "psuHeadroom": "{{psu}} ({{watts}} W) is below the recommended {{recommended}} W with headroom.",
+    "psuGpuRecommendation": "{{gpu}} recommends a {{recommended}} W power supply. {{psu}} is {{watts}} W.",
+    "gpuConnector16": "{{gpu}} uses a 16-pin connector. {{psu}} has no native one, so an adapter is needed.",
+    "m2Slots": "{{count}} NVMe drives need {{count}} M.2 slots, but {{board}} has {{slots}}.",
+    "sataPorts": "{{count}} SATA drives need {{count}} ports, but {{board}} has {{ports}}.",
+    "driveBays35": "{{count}} hard drives need 3.5″ bays, but {{case}} has {{bays}}.",
+    "driveBays25": "{{count}} SATA SSDs need 2.5″ bays, but {{case}} offers {{bays}}.",
+    "driveBays25Adapter": "{{count}} SATA SSDs exceed the {{bays}} 2.5″ bays. Extra drives need a 3.5″ adapter.",
+    "fanSizeUnsupported": "{{fan}} ({{size}} mm) does not fit that position in the {{zone}} zone of {{case}}.",
+    "fanMixedSizes": "Fans in the {{zone}} zone must all be the same size.",
+    "itxSinglePcie": "{{board}} has a single PCIe slot, used by the graphics card.",
+    "expansionSlots": "The build needs {{used}} expansion slots, but the case has {{available}}.",
+    "missingPart": "Choose a {{part}} to complete the build."
+  },
+  "spec": {
+    "socket": "Socket",
+    "family": "Family",
+    "cores": "Cores",
+    "threads": "Threads",
+    "baseClock": "Base clock",
+    "boostClock": "Boost clock",
+    "tdp": "TDP",
+    "maxPower": "Max power",
+    "memoryTypes": "Memory types",
+    "maxMemory": "Max memory",
+    "integratedGraphics": "Integrated graphics",
+    "pcie": "PCIe",
+    "chipset": "Chipset",
+    "formFactor": "Form factor",
+    "memoryType": "Memory",
+    "m2Slots": "M.2 slots",
+    "sataPorts": "SATA ports",
+    "wifi": "Wi-Fi",
+    "kit": "Kit",
+    "capacity": "Capacity",
+    "speed": "Speed",
+    "latency": "Latency",
+    "height": "Height",
+    "rgb": "RGB",
+    "storageType": "Type",
+    "interface": "Interface",
+    "seqRead": "Sequential read",
+    "seqWrite": "Sequential write",
+    "chip": "Chip",
+    "memory": "Video memory",
+    "tgp": "Board power",
+    "recommendedPsu": "Recommended PSU",
+    "connectors": "Power connectors",
+    "length": "Length",
+    "slotWidth": "Thickness",
+    "dimensionBasis": "Dimensions are",
+    "wattage": "Wattage",
+    "efficiency": "Efficiency",
+    "modular": "Modular",
+    "native16Pin": "Native 16-pin",
+    "formFactors": "Motherboards",
+    "psuFormFactors": "Power supplies",
+    "dimensions": "Dimensions",
+    "maxGpuLength": "Max graphics card",
+    "maxCoolerHeight": "Max cooler height",
+    "expansionSlots": "Expansion slots",
+    "bays": "Drive bays",
+    "coolerType": "Type",
+    "sockets": "Sockets",
+    "radiator": "Radiator",
+    "fans": "Fans",
+    "ratedTdp": "Rated for",
+    "ramClearance": "Memory clearance",
+    "size": "Size",
+    "thickness": "Thickness",
+    "maxRpm": "Max speed",
+    "power": "Power",
+    "accessoryType": "Type"
+  },
+  "explorer": {
+    "categories": "Part categories",
+    "results": "Parts",
+    "details": "Part details",
+    "selectedCount": "{{count}} selected to compare",
+    "fitTitle": "With your current build",
+    "addToBuild": "Add to build",
+    "added": "{{name}} added to your build",
+    "openBuilder": "Open builder",
+    "pickOne": "Select a part to see its 3D model, specifications and how it fits your build.",
+    "previewLabel": "3D preview of {{name}}"
+  },
+  "compare": {
+    "intro": "Put parts or whole builds side by side. Rows that differ are highlighted.",
+    "mode": "Compare",
+    "parts": "Parts",
+    "builds": "Builds",
+    "attribute": "Attribute",
+    "category": "Category",
+    "addPart": "Add a part",
+    "addBuild": "Add a build",
+    "choose": "Choose…",
+    "full": "Up to {{count}} at a time",
+    "needTwo": "Choose at least two parts of the same category to compare them.",
+    "needTwoBuilds": "Choose at least two builds to compare them.",
+    "remove": "Remove {{name}}",
+    "differs": "differs",
+    "current": "Current",
+    "preset": "Preset",
+    "status": "Compatibility",
+    "total": "Total price",
+    "load": "Estimated load",
+    "recommendedPsu": "Recommended power supply",
+    "issues": "Issues"
+  },
+  "guides": {
+    "intro": "Short, practical guides to the choices that decide whether a build works.",
+    "explore": "Browse these parts",
+    "tryBuilder": "Try it in the builder",
+    "pager": "Guide navigation",
+    "cpu": {
+      "title": "Choosing a processor",
+      "summary": "Pick the processor first. It decides which motherboard and memory you can use.",
+      "s1": {
+        "h": "Match the socket",
+        "t": "A processor only fits a motherboard with the same socket, such as AM5 or LGA1700. SpecCraft marks a mismatch as incompatible."
+      },
+      "s2": {
+        "h": "Check chipset support",
+        "t": "The chipset must list your processor generation. Some boards need a BIOS update before they can start a newer chip, and SpecCraft warns you when that applies."
+      },
+      "s3": {
+        "h": "Cores and speed",
+        "t": "More cores help with rendering and heavy multitasking. High clock speeds and large caches often matter more for games. Choose for how you will actually use the PC."
+      },
+      "s4": {
+        "h": "Plan for heat and power",
+        "t": "A higher power rating (TDP) needs a stronger cooler and a larger power supply. Compare the processor's TDP with the cooler's rating."
+      }
+    },
+    "gpu": {
+      "title": "Choosing a graphics card",
+      "summary": "Graphics cards are large and power hungry. Check size and power before price.",
+      "s1": {
+        "h": "Length and thickness",
+        "t": "Compare the card's length and slot width with the case limits. A long, thick card is the most common reason a part does not fit."
+      },
+      "s2": {
+        "h": "Power connectors",
+        "t": "Cards use 8-pin or 16-pin power connectors. A power supply without a native 16-pin cable needs an adapter, and SpecCraft flags this."
+      },
+      "s3": {
+        "h": "Recommended power supply",
+        "t": "Treat the maker's recommended wattage as a minimum for the whole system, then leave headroom for the rest of the parts."
+      },
+      "s4": {
+        "h": "Integrated graphics",
+        "t": "Some processors include basic graphics. For office work and video you can skip a separate card and add one later."
+      }
+    },
+    "memory": {
+      "title": "Memory (RAM)",
+      "summary": "Memory is simple to choose once you know the type your board uses.",
+      "s1": {
+        "h": "DDR4 or DDR5",
+        "t": "A motherboard supports one type only. DDR4 and DDR5 modules look alike but do not fit each other's slots."
+      },
+      "s2": {
+        "h": "How much you need",
+        "t": "16 GB covers everyday use and most games. 32 GB or more helps with editing and heavy multitasking. Check the board's maximum before buying large kits."
+      },
+      "s3": {
+        "h": "Buy matched pairs",
+        "t": "Two modules normally run in dual channel, which improves bandwidth. Kits sold as a pair are tested together, so they are safer than mixing different modules."
+      },
+      "s4": {
+        "h": "Cooler clearance",
+        "t": "Tall memory can collide with a large air cooler. SpecCraft compares the memory height with the cooler's clearance when both are known."
+      }
+    },
+    "storage": {
+      "title": "Choosing storage",
+      "summary": "Speed, capacity and the number of connectors all matter.",
+      "s1": {
+        "h": "NVMe or SATA",
+        "t": "NVMe drives plug into M.2 slots on the motherboard and are much faster than SATA drives. SATA drives use cables and mount in drive bays."
+      },
+      "s2": {
+        "h": "Count your slots",
+        "t": "A board has a fixed number of M.2 slots and SATA ports, and a case has a fixed number of 2.5-inch and 3.5-inch bays. SpecCraft checks all of them."
+      },
+      "s3": {
+        "h": "Hard drives",
+        "t": "Hard drives hold a lot for the price but are slower. A common setup is an NVMe drive for the system and games, and a hard drive for large files."
+      },
+      "s4": {
+        "h": "Leave room to grow",
+        "t": "SSDs perform best with some free space. Choose a capacity a little larger than you need today."
+      }
+    },
+    "psu": {
+      "title": "Choosing a power supply",
+      "summary": "A good power supply protects every other part. Do not choose by price alone.",
+      "s1": {
+        "h": "Wattage and headroom",
+        "t": "SpecCraft adds up the parts' maximum power and adds headroom. The default is 25%, and you can change it in Settings."
+      },
+      "s2": {
+        "h": "Efficiency rating",
+        "t": "80 Plus ratings describe how efficiently a unit converts power. A higher rating wastes less energy as heat."
+      },
+      "s3": {
+        "h": "Modular cables",
+        "t": "Modular units let you connect only the cables you need, which keeps the case tidier and helps airflow."
+      },
+      "s4": {
+        "h": "Physical size",
+        "t": "Small cases may need an SFX power supply instead of a standard ATX one. Check which sizes your case accepts."
+      }
+    },
+    "cooling": {
+      "title": "Cooling the processor",
+      "summary": "Air or liquid, the cooler must fit the case and handle the processor's heat.",
+      "s1": {
+        "h": "Air coolers",
+        "t": "Tower coolers are simple and reliable. Compare their height with the case's maximum, especially in slim cases."
+      },
+      "s2": {
+        "h": "Liquid coolers (AIO)",
+        "t": "An all-in-one cooler moves heat to a radiator mounted on the case. Check that the case supports the radiator size at the top or front."
+      },
+      "s3": {
+        "h": "Match the rating",
+        "t": "Choose a cooler rated for at least your processor's TDP. SpecCraft warns when the rating is lower."
+      },
+      "s4": {
+        "h": "Radiator fans",
+        "t": "Radiator fans take the place of case fans in that position, so SpecCraft removes conflicting case fans automatically."
+      }
+    },
+    "airflow": {
+      "title": "Case airflow",
+      "summary": "Moving cool air in and warm air out keeps every part at a steady temperature.",
+      "s1": {
+        "h": "Intake and exhaust",
+        "t": "Front fans usually pull cool air in, while rear and top fans push warm air out. SpecCraft sets each zone to this default, and you can flip any fan."
+      },
+      "s2": {
+        "h": "Pressure balance",
+        "t": "More intake than exhaust gives positive pressure, which helps keep dust out through gaps. More exhaust gives negative pressure. A balanced setup works for most builds."
+      },
+      "s3": {
+        "h": "See it in 3D",
+        "t": "Switch the viewer to Airflow to see arrows for each fan. The arrows follow the fan's direction and the case layout."
+      },
+      "s4": {
+        "h": "Dust",
+        "t": "Filters on intake fans reduce dust but need regular cleaning to keep air moving."
+      }
+    },
+    "case": {
+      "title": "Making sure it fits",
+      "summary": "The case sets the limits for almost every other part.",
+      "s1": {
+        "h": "Motherboard size",
+        "t": "Cases list the board sizes they accept, such as ATX, mATX and ITX. Smaller boards usually fit larger cases, but not the other way round."
+      },
+      "s2": {
+        "h": "Card length and cooler height",
+        "t": "Every case has a maximum graphics card length and cooler height. SpecCraft warns when a part is within a few millimetres of the limit."
+      },
+      "s3": {
+        "h": "Drive bays and slots",
+        "t": "Count the 2.5-inch and 3.5-inch bays and the expansion slots. Thick graphics cards use more than one slot."
+      },
+      "s4": {
+        "h": "Real products vary",
+        "t": "Catalog dimensions come from published specifications. Partner graphics cards differ, so confirm the exact model before you buy."
+      }
+    },
+    "assembly": {
+      "title": "Assembly order",
+      "summary": "A sensible order makes the physical build easier.",
+      "s1": {
+        "h": "Prepare the board outside the case",
+        "t": "Install the processor, memory and any M.2 drive on the motherboard while it sits on its box. It is much easier than working inside the case."
+      },
+      "s2": {
+        "h": "Mount the cooler",
+        "t": "Fit the correct bracket for your socket, apply thermal paste if the cooler needs it, and secure the cooler evenly."
+      },
+      "s3": {
+        "h": "Case, power supply and card",
+        "t": "Install the power supply, then the motherboard, then the graphics card, so cables and the card are never in the way of earlier steps."
+      },
+      "s4": {
+        "h": "Cables and first start",
+        "t": "Connect the 24-pin and processor power, the graphics card power, drives, fans and front-panel cables. On first start, check in the BIOS that memory and drives are detected."
+      }
+    }
+  },
+  "specValue": {
+    "dimensionBasis": {
+      "founders-edition": "Founders Edition specification",
+      "reference": "Reference design",
+      "partner-listed": "Listed by the maker",
+      "representative": "Representative (varies by model)"
+    },
+    "modular": {
+      "full": "Fully modular",
+      "semi": "Semi-modular",
+      "none": "Fixed cables"
+    },
+    "storageType": {
+      "nvme-ssd": "NVMe SSD",
+      "sata-ssd": "SATA SSD",
+      "hdd": "Hard drive"
+    },
+    "coolerType": {
+      "air": "Air",
+      "aio": "Liquid (AIO)"
+    },
+    "accessoryType": {
+      "pcie-wifi": "PCIe Wi-Fi card"
+    }
+  }
+}

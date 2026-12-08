@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/noto-sans-khmer/400.css';
+@import '@fontsource/noto-sans-khmer/500.css';
+@import '@fontsource/noto-sans-khmer/600.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------ */
+/* Design tokens. Components only ever reference these semantic names. */
+/* ------------------------------------------------------------------ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c0d0f;
+  --surface: #131416;
+  --surface-2: #1a1b1e;
+  --surface-3: #232428;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #f4f4f5;
+  --fg-muted: #a3a5ab;
+  --fg-subtle: #74767d;
+  --accent: #5eb0ff;
+  --accent-strong: #2997ff;
+  --accent-soft: rgb(94 176 255 / 0.12);
+  --primary: #f4f4f5;
+  --primary-fg: #0c0d0f;
+  --ok: #3ed16a;
+  --warn: #ffb340;
+  --bad: #ff6b63;
+  --info: #7ab8ff;
+  --glass: rgb(24 25 28 / 0.68);
+  --glass-line: rgb(255 255 255 / 0.1);
+  --shadow-float: 0 8px 28px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.04) inset;
+  --viewport-bg: radial-gradient(120% 90% at 50% 38%, #1c1d21 0%, #101113 60%, #0b0b0d 100%);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #f7f7f9;
+  --surface-3: #ececf0;
+  --line: rgb(0 0 0 / 0.09);
+  --line-strong: rgb(0 0 0 / 0.18);
+  --fg: #1d1d1f;
+  --fg-muted: #5b5d63;
+  --fg-subtle: #80828a;
+  --accent: #0060c7;
+  --accent-strong: #0071e3;
+  --accent-soft: rgb(0 113 227 / 0.09);
+  --primary: #1d1d1f;
+  --primary-fg: #ffffff;
+  --ok: #17803a;
+  --warn: #9a5a00;
+  --bad: #c4271d;
+  --info: #0a6ab0;
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-line: rgb(0 0 0 / 0.1);
+  --shadow-float: 0 8px 28px rgb(0 0 0 / 0.14), 0 1px 0 rgb(255 255 255 / 0.7) inset;
+  --viewport-bg: radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #eeeef1 62%, #e3e3e8 100%);
+}
+
+@theme inline {
+  --font-sans:
+    'Inter Variable', 'Noto Sans Khmer', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --radius-control: 7px;
+  --radius-panel: 10px;
+  --shadow-float: var(--shadow-float);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    font-feature-settings:
+      'cv11' 1,
+      'ss03' 1;
+    overscroll-behavior: none;
+  }
+  :lang(km) body,
+  :lang(km) {
+    line-height: 1.7;
+    font-feature-settings: normal;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+  :lang(km) h1,
+  :lang(km) h2,
+  :lang(km) h3 {
+    letter-spacing: 0;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--shadow-float);
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+  }
+  :lang(km) .eyebrow {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.viewport-surface {
+  background: var(--viewport-bg);
+}
+.viewport-surface[data-bg='graphite'] {
+  background: radial-gradient(120% 90% at 50% 38%, #1c1d21 0%, #101113 60%, #0b0b0d 100%);
+}
+.viewport-surface[data-bg='paper'] {
+  background: radial-gradient(120% 90% at 50% 38%, #ffffff 0%, #eeeef1 62%, #e1e1e6 100%);
+}
+.viewport-surface[data-bg='slate'] {
+  background: radial-gradient(120% 90% at 50% 38%, #2a2f38 0%, #1b1f26 60%, #14171c 100%);
+}
+.viewport-surface[data-bg='sand'] {
+  background: radial-gradient(120% 90% at 50% 38%, #f6f1e8 0%, #e9e1d3 62%, #ddd3c1 100%);
+}

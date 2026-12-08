@@ -1,0 +1,403 @@
+{
+ "schemaVersion": 1,
+ "items": [
+  {
+   "id": "nvidia-geforce-rtx-3060-ti-fe",
+   "name": "NVIDIA GeForce RTX 3060 Ti Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Dual-slot Founders Edition card from the GeForce RTX 30 series.",
+   "price": {
+    "amountUsd": 279
+   },
+   "vendor": "nvidia",
+   "chip": "GA104",
+   "memoryGB": 8,
+   "memoryType": "GDDR6",
+   "tgpW": 200,
+   "recommendedPsuW": 600,
+   "powerConnectors": [
+    "12-pin"
+   ],
+   "lengthMm": 242,
+   "heightMm": 112,
+   "slotWidth": 2,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-4060-ti-fe",
+   "name": "NVIDIA GeForce RTX 4060 Ti 8GB Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Compact dual-slot Founders Edition card from the GeForce RTX 40 series.",
+   "price": {
+    "amountUsd": 379
+   },
+   "vendor": "nvidia",
+   "chip": "AD106",
+   "memoryGB": 8,
+   "memoryType": "GDDR6",
+   "tgpW": 160,
+   "recommendedPsuW": 550,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 240,
+   "heightMm": 112,
+   "slotWidth": 2,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-4070-super-fe",
+   "name": "NVIDIA GeForce RTX 4070 SUPER Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Dual-slot Founders Edition card with 12 GB of GDDR6X.",
+   "price": {
+    "amountUsd": 599
+   },
+   "vendor": "nvidia",
+   "chip": "AD104",
+   "memoryGB": 12,
+   "memoryType": "GDDR6X",
+   "tgpW": 220,
+   "recommendedPsuW": 650,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 244,
+   "heightMm": 112,
+   "slotWidth": 2,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-4080-super-fe",
+   "name": "NVIDIA GeForce RTX 4080 SUPER Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Triple-slot Founders Edition card with 16 GB of GDDR6X.",
+   "price": {
+    "amountUsd": 999
+   },
+   "vendor": "nvidia",
+   "chip": "AD103",
+   "memoryGB": 16,
+   "memoryType": "GDDR6X",
+   "tgpW": 320,
+   "recommendedPsuW": 750,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 304,
+   "heightMm": 137,
+   "slotWidth": 3,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-4090-fe",
+   "name": "NVIDIA GeForce RTX 4090 Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Triple-slot Founders Edition flagship with 24 GB of GDDR6X.",
+   "price": {
+    "amountUsd": 1599
+   },
+   "vendor": "nvidia",
+   "chip": "AD102",
+   "memoryGB": 24,
+   "memoryType": "GDDR6X",
+   "tgpW": 450,
+   "recommendedPsuW": 850,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 304,
+   "heightMm": 137,
+   "slotWidth": 3,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-5070-fe",
+   "name": "NVIDIA GeForce RTX 5070 Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Dual-slot Founders Edition card with 12 GB of GDDR7.",
+   "price": {
+    "amountUsd": 549
+   },
+   "vendor": "nvidia",
+   "chip": "GB205",
+   "memoryGB": 12,
+   "memoryType": "GDDR7",
+   "tgpW": 250,
+   "recommendedPsuW": 650,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 242,
+   "heightMm": 111,
+   "slotWidth": 2,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-5080-fe",
+   "name": "NVIDIA GeForce RTX 5080 Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Dual-slot Founders Edition card with 16 GB of GDDR7.",
+   "price": {
+    "amountUsd": 999
+   },
+   "vendor": "nvidia",
+   "chip": "GB203",
+   "memoryGB": 16,
+   "memoryType": "GDDR7",
+   "tgpW": 360,
+   "recommendedPsuW": 850,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 304,
+   "heightMm": 126,
+   "slotWidth": 2,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "nvidia-geforce-rtx-5090-fe",
+   "name": "NVIDIA GeForce RTX 5090 Founders Edition",
+   "manufacturer": "NVIDIA",
+   "category": "gpu",
+   "description": "Dual-slot Founders Edition flagship with 32 GB of GDDR7.",
+   "price": {
+    "amountUsd": 1999
+   },
+   "vendor": "nvidia",
+   "chip": "GB202",
+   "memoryGB": 32,
+   "memoryType": "GDDR7",
+   "tgpW": 575,
+   "recommendedPsuW": 1000,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 304,
+   "heightMm": 137,
+   "slotWidth": 2,
+   "dimensionBasis": "founders-edition",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-founders",
+    "params": {
+     "fans": 2
+    }
+   }
+  },
+  {
+   "id": "asus-rog-strix-geforce-rtx-4090-oc",
+   "name": "ASUS ROG Strix GeForce RTX 4090 OC Edition",
+   "manufacturer": "ASUS",
+   "category": "gpu",
+   "description": "Large triple-fan partner card with addressable RGB lighting.",
+   "price": {
+    "amountUsd": 1999
+   },
+   "vendor": "nvidia",
+   "chip": "AD102",
+   "memoryGB": 24,
+   "memoryType": "GDDR6X",
+   "tgpW": 450,
+   "recommendedPsuW": 850,
+   "powerConnectors": [
+    "16-pin"
+   ],
+   "lengthMm": 357.6,
+   "heightMm": 149.3,
+   "slotWidth": 3.5,
+   "dimensionBasis": "partner-listed",
+   "rgb": true,
+   "model": {
+    "builder": "gpu-triple-fan",
+    "params": {
+     "fans": 3,
+     "fanDiameter": 96
+    }
+   }
+  },
+  {
+   "id": "amd-radeon-rx-7600",
+   "name": "AMD Radeon RX 7600",
+   "manufacturer": "AMD",
+   "category": "gpu",
+   "description": "Compact dual-slot reference-class card with 8 GB of GDDR6.",
+   "price": {
+    "amountUsd": 269
+   },
+   "vendor": "amd",
+   "chip": "Navi 33",
+   "memoryGB": 8,
+   "memoryType": "GDDR6",
+   "tgpW": 165,
+   "recommendedPsuW": 550,
+   "powerConnectors": [
+    "8-pin"
+   ],
+   "lengthMm": 204,
+   "heightMm": 110,
+   "slotWidth": 2,
+   "dimensionBasis": "reference",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-dual-fan",
+    "params": {
+     "fans": 2,
+     "fanDiameter": 80
+    }
+   }
+  },
+  {
+   "id": "amd-radeon-rx-7800-xt",
+   "name": "AMD Radeon RX 7800 XT (representative partner design)",
+   "manufacturer": "AMD",
+   "category": "gpu",
+   "description": "16 GB card. AMD sells no reference model, so dimensions represent a typical dual-fan partner design.",
+   "price": {
+    "amountUsd": 499
+   },
+   "vendor": "amd",
+   "chip": "Navi 32",
+   "memoryGB": 16,
+   "memoryType": "GDDR6",
+   "tgpW": 263,
+   "recommendedPsuW": 700,
+   "powerConnectors": [
+    "8-pin",
+    "8-pin"
+   ],
+   "lengthMm": 280,
+   "heightMm": 120,
+   "slotWidth": 2.5,
+   "dimensionBasis": "representative",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-dual-fan",
+    "params": {
+     "fans": 2,
+     "fanDiameter": 95
+    }
+   }
+  },
+  {
+   "id": "amd-radeon-rx-7900-xtx",
+   "name": "AMD Radeon RX 7900 XTX",
+   "manufacturer": "AMD",
+   "category": "gpu",
+   "description": "Reference-design flagship with 24 GB of GDDR6.",
+   "price": {
+    "amountUsd": 899
+   },
+   "vendor": "amd",
+   "chip": "Navi 31",
+   "memoryGB": 24,
+   "memoryType": "GDDR6",
+   "tgpW": 355,
+   "recommendedPsuW": 800,
+   "powerConnectors": [
+    "8-pin",
+    "8-pin"
+   ],
+   "lengthMm": 287,
+   "heightMm": 110,
+   "slotWidth": 2.5,
+   "dimensionBasis": "reference",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-dual-fan",
+    "params": {
+     "fans": 2,
+     "fanDiameter": 85
+    }
+   }
+  },
+  {
+   "id": "amd-radeon-rx-9070-xt",
+   "name": "AMD Radeon RX 9070 XT (representative partner design)",
+   "manufacturer": "AMD",
+   "category": "gpu",
+   "description": "16 GB card. Dimensions represent a typical triple-fan partner design, since AMD sells no reference model.",
+   "price": {
+    "amountUsd": 599
+   },
+   "vendor": "amd",
+   "chip": "Navi 48",
+   "memoryGB": 16,
+   "memoryType": "GDDR6",
+   "tgpW": 304,
+   "recommendedPsuW": 750,
+   "powerConnectors": [
+    "8-pin",
+    "8-pin"
+   ],
+   "lengthMm": 320,
+   "heightMm": 125,
+   "slotWidth": 2.75,
+   "dimensionBasis": "representative",
+   "rgb": false,
+   "model": {
+    "builder": "gpu-triple-fan",
+    "params": {
+     "fans": 3,
+     "fanDiameter": 90
+    }
+   }
+  }
+ ]
+}
