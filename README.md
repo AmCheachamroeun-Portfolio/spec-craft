@@ -33,6 +33,8 @@ Build and compare: 3D builder, compatibility engine, price and budget tracking, 
 
 Added since: collected-price display with freshness and availability, a deterministic build planner and upgrade path, a "Not checked" list, clearances and a connections guide, and security headers. Earlier: undo and redo, a step-by-step build checklist, deterministic upgrade ideas, and budget-aware preset ranking. Latest round: catalog verification status and custom parts, Explorer filters, favorites, recent parts and part comparison; 16 planner profiles with requirements, locking, replacement options and before/after build diffs; a 12-step 3D assembly guide with clearance view, isolation and fan-spin controls; saved-build favorites, categories, notes and search; printable shopping list and assembly checklist; a 22-term glossary with per-part explanations. See [docs/features.md](docs/features.md).
 
+Builder refinements include a phone bottom sheet, a collapsible tablet workspace, a dedicated Planner with cancelable 3D previews, and compact saved-build thumbnails. The 3D view can retry after a graphics failure, and the two print views use A4 layouts. See [features](docs/features.md) and [remaining verification](docs/manual-verification.md).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)

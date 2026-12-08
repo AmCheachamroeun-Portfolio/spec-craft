@@ -16,7 +16,8 @@ The shipped `prices.json` is empty because no permitted automated source has bee
 ## What the UI shows
 
 - Part detail: your price field, the collected source with a link, "last checked" date, availability, and an **Outdated** tag when the check is older than 14 days.
-- Summary: the total, the budget and what remains, the date prices were last collected (or that none were), and counts of outdated and unavailable parts.
+- Summary: the total, the budget, percentage used, what remains or how far the build is over budget, the date prices were last collected (or that none were), and counts of outdated and unavailable parts.
+- Planner: the same editable budget as Summary, clear feedback when it is too low, and formatted totals with warnings for missing or outdated prices.
 - Parts list and picker: an Outdated tag and an availability label next to a price when relevant.
 - Explorer and Compare use the same resolution rules.
 

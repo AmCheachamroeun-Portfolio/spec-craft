@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { evaluateBuild } from '@/features/compat/engine'
+import type { Build } from '@/features/build/types'
 import { resolveParts } from '@/features/build/parts'
 import { formatMoney, summarizePrices } from '@/features/pricing/pricing'
 import { useBuild } from '@/stores/build'
@@ -8,7 +9,10 @@ import { useSettings } from '@/stores/settings'
 
 /** Derived views of the active build: resolved parts, compatibility report and price summary. */
 export function useAnalysis() {
-  const build = useBuild((s) => s.build)
+  return useBuildAnalysis(useBuild((s) => s.build))
+}
+
+export function useBuildAnalysis(build: Build) {
   const headroom = useSettings((s) => s.headroomPercent)
   const parts = useMemo(() => resolveParts(build), [build])
   const report = useMemo(() => evaluateBuild(build, headroom), [build, headroom])

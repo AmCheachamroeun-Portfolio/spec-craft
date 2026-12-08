@@ -1,44 +1,60 @@
-import { PanelLeft, PanelRight } from 'lucide-react'
+import { ChevronsUpDown } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { ASSEMBLY_STEP_IDS } from '@/features/assembly/steps'
+import { resolveParts } from '@/features/build/parts'
+import { CATEGORIES } from '@/features/catalog/schemas'
 import { PageLoading } from '@/app/states'
 import { ViewportToolbar } from '@/features/viewport/ViewportToolbar'
 import { cn } from '@/lib/utils'
-import { IconButton } from '@/shared/ui/icon-button'
-import { Segmented } from '@/shared/ui/segmented'
+import { Button } from '@/shared/ui/button'
 import { useBuild } from '@/stores/build'
 import { useView } from '@/stores/view'
 import { InfoPanel } from './InfoPanel'
 import { PartPicker } from './PartPicker'
 import { PartsPanel } from './PartsPanel'
+import { SceneStatus } from './SceneStatus'
 import { SharedBuildLoader } from './SharedBuildLoader'
 import { useBuilderUi } from './ui'
+import { inspectSlot, slotsInCategory } from './WarningLinks'
+import { endPreview, PreviewBar, usePlannerPreview } from './preview'
 
 const Viewport = lazy(() => import('@/features/viewport/Viewport'))
 
 export default function BuilderPage() {
   const { t } = useTranslation()
+  const location = useLocation()
+  const navigate = useNavigate()
   const leftOpen = useView((s) => s.leftOpen)
   const rightOpen = useView((s) => s.rightOpen)
   const fullscreen = useView((s) => s.fullscreen)
+  const sheetExpanded = useView((s) => s.sheetExpanded)
   const mobileTab = useView((s) => s.mobileTab)
-  const selected = useView((s) => s.selected)
   const picker = useBuilderUi((s) => s.picker)
+  const rightTab = useBuilderUi((s) => s.rightTab)
+  const preview = usePlannerPreview()
 
-  // Choosing a part in 3D shows its details; opening a chooser shows the parts list.
   useEffect(() => {
-    if (selected && !useView.getState().assembly.active) useBuilderUi.getState().setRightTab('part')
-  }, [selected])
-  useEffect(() => {
-    if (picker) {
-      useView.setState({ mobileTab: 'parts', leftOpen: true })
-    }
+    if (picker) useView.setState({ mobileTab: 'parts', leftOpen: true, sheetExpanded: true })
   }, [picker])
+
+  useEffect(() => {
+    const unsubscribe = useBuild.subscribe((state, previous) => {
+      if (state.build !== previous.build && useBuilderUi.getState().preview) endPreview()
+    })
+    return () => {
+      unsubscribe()
+      if (useBuilderUi.getState().preview) endPreview()
+    }
+  }, [])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
-      const typing = Boolean(target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable))
+      const typing = Boolean(
+        target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable),
+      )
       // Undo / redo: Cmd or Ctrl + Z, with Shift (or Ctrl + Y) to redo. Text fields keep their own history.
       if ((event.metaKey || event.ctrlKey) && !event.altKey && !typing) {
         const key = event.key.toLowerCase()
@@ -54,9 +70,10 @@ export default function BuilderPage() {
           return
         }
       }
-      if (event.key !== 'Escape' || typing) return
+      if (event.key !== 'Escape' || typing || event.defaultPrevented || target?.closest('[role=menu]')) return
       const view = useView.getState()
       if (view.fullscreen) view.setFullscreen(false)
+      else if (useBuilderUi.getState().preview) endPreview()
       else if (useBuilderUi.getState().picker) useBuilderUi.getState().closePicker()
       else view.select(null)
     }
@@ -64,71 +81,130 @@ export default function BuilderPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const part = params.get('inspect')
+    const step = params.get('assembly')
+    if (!part && !step) return
+    const category = CATEGORIES.find((value) => value === part)
+    const index = ASSEMBLY_STEP_IDS.findIndex((value) => value === step)
+    const view = useView.getState()
+    const ui = useBuilderUi.getState()
+    if (index >= 0) {
+      ui.closePicker()
+      view.startAssembly()
+      view.setAssemblyStep(index)
+      ui.setRightTab('assemble')
+      useView.setState({ rightOpen: true, mobileTab: 'details', sheetExpanded: true })
+    } else if (category) {
+      const slot = slotsInCategory(resolveParts(useBuild.getState().build), category)[0]
+      if (slot) inspectSlot(slot)
+      else if (category !== 'fan') ui.openPicker({ category, replaceIndex: null })
+      else useView.setState({ leftOpen: true, mobileTab: 'parts', sheetExpanded: true })
+    }
+    params.delete('inspect')
+    params.delete('assembly')
+    navigate(
+      { pathname: location.pathname, search: params.toString(), hash: location.hash },
+      { replace: true },
+    )
+  }, [location, navigate])
+
   const showLeft = leftOpen && !fullscreen
   const showRight = rightOpen && !fullscreen
 
+  function openPanel(tab: 'parts' | 'details') {
+    useView.setState({
+      mobileTab: tab,
+      sheetExpanded: true,
+      leftOpen: tab === 'parts' ? true : leftOpen,
+      rightOpen: tab === 'details' ? true : rightOpen,
+    })
+  }
+
   return (
     <div
-      className="grid h-full grid-rows-[minmax(250px,42%)_auto_minmax(0,1fr)] lg:grid-rows-1 lg:[grid-template-columns:var(--cols)]"
-      style={{ ['--cols' as string]: `${showLeft ? '320px' : '0px'} minmax(0,1fr) ${showRight ? '360px' : '0px'}` }}
+      className="builder-workspace"
+      data-expanded={sheetExpanded}
+      data-fullscreen={fullscreen}
+      data-active-panel={mobileTab}
+      style={{
+        ['--cols' as string]: `${showLeft ? '320px' : '0px'} minmax(0,1fr) ${showRight ? '360px' : '0px'}`,
+      }}
     >
       <SharedBuildLoader />
       <section
         aria-label={t('viewport.region')}
-        className={cn('relative row-start-1 min-h-0 min-w-0 overflow-hidden lg:col-start-2', fullscreen && 'fixed inset-0 z-50 bg-bg')}
+        className={cn('builder-stage', fullscreen && 'builder-stage-fullscreen')}
       >
-        <Suspense fallback={<PageLoading />}>
-          <Viewport />
-        </Suspense>
         <ViewportToolbar />
-        <div className="pointer-events-none absolute left-3 top-3 z-10 hidden lg:block">
-          {!fullscreen ? (
-            <IconButton label={leftOpen ? t('layout.hideParts') : t('layout.showParts')} pressed={leftOpen} className="pointer-events-auto glass" onClick={() => useView.getState().toggleLeft()}>
-              <PanelLeft size={16} />
-            </IconButton>
-          ) : null}
+        <div className="viewport-frame relative min-h-0 min-w-0 flex-1 overflow-hidden">
+          <Suspense fallback={<PageLoading />}>
+            <Viewport />
+          </Suspense>
         </div>
-        <div className="pointer-events-none absolute right-3 top-3 z-10 hidden lg:block">
-          {!fullscreen ? (
-            <IconButton label={rightOpen ? t('layout.hideInfo') : t('layout.showInfo')} pressed={rightOpen} className="pointer-events-auto glass" onClick={() => useView.getState().toggleRight()}>
-              <PanelRight size={16} />
-            </IconButton>
-          ) : null}
-        </div>
+        <SceneStatus />
+        {preview ? <PreviewBar preview={preview} /> : null}
       </section>
 
-      <div className="row-start-2 border-y border-line bg-surface p-2 lg:hidden">
-        <Segmented
-          label={t('layout.panels')}
-          className="w-full [&>*]:flex-1"
-          value={mobileTab}
-          onChange={(tab) => useView.getState().setMobileTab(tab)}
-          options={[
-            { value: 'parts', label: t('layout.parts') },
-            { value: 'details', label: t('layout.details') },
-          ]}
-        />
+      <div className="builder-panel-nav" role="group" aria-label={t('layout.panels')}>
+        <Button
+          variant={mobileTab === 'parts' ? 'accent' : 'ghost'}
+          size="sm"
+          aria-pressed={mobileTab === 'parts'}
+          onClick={() => openPanel('parts')}
+        >
+          {t('layout.parts')}
+        </Button>
+        <Button
+          variant={mobileTab === 'details' && rightTab !== 'planner' ? 'accent' : 'ghost'}
+          size="sm"
+          aria-pressed={mobileTab === 'details' && rightTab !== 'planner'}
+          onClick={() => {
+            if (rightTab === 'planner')
+              useBuilderUi.getState().setRightTab(preview ? 'part' : 'summary')
+            openPanel('details')
+          }}
+        >
+          {t('layout.details')}
+        </Button>
+        <Button
+          variant={mobileTab === 'details' && rightTab === 'planner' ? 'accent' : 'ghost'}
+          size="sm"
+          aria-pressed={mobileTab === 'details' && rightTab === 'planner'}
+          onClick={() => {
+            useBuilderUi.getState().setRightTab('planner')
+            openPanel('details')
+          }}
+        >
+          {t('info.tab.planner')}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-auto shrink-0"
+          aria-label={t(sheetExpanded ? 'layout.collapseWorkspace' : 'layout.expandWorkspace')}
+          aria-expanded={sheetExpanded}
+          onClick={() => useView.setState({ sheetExpanded: !sheetExpanded })}
+        >
+          <ChevronsUpDown size={16} aria-hidden />
+        </Button>
       </div>
 
       <aside
         aria-label={t('parts.title')}
         className={cn(
-          'row-start-3 min-h-0 overflow-hidden border-line bg-surface lg:col-start-1 lg:row-start-1 lg:border-r',
-          mobileTab !== 'parts' && 'max-lg:hidden',
-          !showLeft && 'lg:invisible lg:w-0 lg:border-r-0',
-          fullscreen && 'hidden',
+          'builder-parts builder-panel',
+          !showLeft && 'min-[1120px]:invisible min-[1120px]:w-0 min-[1120px]:border-r-0',
         )}
       >
-        {picker ? <PartPicker /> : <PartsPanel />}
+        {picker && !preview ? <PartPicker /> : <PartsPanel />}
       </aside>
-
       <aside
         aria-label={t('info.title')}
         className={cn(
-          'row-start-3 min-h-0 overflow-hidden border-line bg-surface lg:col-start-3 lg:row-start-1 lg:border-l',
-          mobileTab !== 'details' && 'max-lg:hidden',
-          !showRight && 'lg:invisible lg:w-0 lg:border-l-0',
-          fullscreen && 'hidden',
+          'builder-details builder-panel',
+          !showRight && 'min-[1120px]:invisible min-[1120px]:w-0 min-[1120px]:border-l-0',
         )}
       >
         <InfoPanel />

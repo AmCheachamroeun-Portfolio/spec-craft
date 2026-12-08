@@ -9,7 +9,7 @@ import type { Issue } from '@/features/compat/engine'
 import { priceCatalog } from '@/features/pricing/priceCatalog'
 import { OutdatedTag } from '@/features/pricing/PriceNote'
 import { useShortDate } from '@/features/pricing/useShortDate'
-import { displayToUsd, isUnavailable, usdToDisplay } from '@/features/pricing/pricing'
+import { isUnavailable } from '@/features/pricing/pricing'
 import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { TextInput } from '@/shared/ui/field'
@@ -19,12 +19,13 @@ import { notify } from '@/shared/ui/toast'
 import { useBuild } from '@/stores/build'
 import { useLibrary } from '@/stores/library'
 import { useSettings } from '@/stores/settings'
-import { captureViewport } from '@/stores/view'
+import { captureThumbnail } from '@/features/builds/thumbnail'
 import { useAnalysis, useIssueText, useMoney } from './analysis'
 import { Checklist } from './Checklist'
 import { useExportActions } from './exportActions'
 import { cableGuide } from '@/features/build/cables'
-import { Planner } from './Planner'
+import { BudgetInput } from './BudgetInput'
+import { WarningLinks } from './WarningLinks'
 import { Upgrades } from './Upgrades'
 
 function Suggestions({ issue }: { issue: Issue }) {
@@ -46,8 +47,11 @@ function Suggestions({ issue }: { issue: Issue }) {
         ) : (
           <ul className="mt-1.5 space-y-1">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-2 rounded-control bg-surface-2 px-2.5 py-1.5">
-                <span className="min-w-0 truncate text-xs">{item.name}</span>
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-2 rounded-control bg-surface-2 px-2.5 py-1.5"
+              >
+                <span className="min-w-0 text-xs break-words">{item.name}</span>
                 <Button
                   size="sm"
                   variant="secondary"
@@ -71,7 +75,7 @@ function Suggestions({ issue }: { issue: Issue }) {
 
 function Issues() {
   const { t } = useTranslation()
-  const { report } = useAnalysis()
+  const { report, parts } = useAnalysis()
   const issueText = useIssueText()
   const issues = report.issues.filter((i) => i.severity !== 'incomplete')
   const missing = report.missing
@@ -85,6 +89,7 @@ function Issues() {
               <StatusIcon status={issue.severity} className="mt-0.5 shrink-0" />
               <div className="min-w-0 text-[13px]">
                 <p>{issueText(issue)}</p>
+                <WarningLinks parts={parts} categories={issue.categories} />
                 <Suggestions issue={issue} />
               </div>
             </div>
@@ -108,7 +113,7 @@ function NotCheckedList() {
     <Section title={t('issues.notCheckedTitle')}>
       <details className="text-[13px]">
         <summary className="cursor-pointer text-fg-muted hover:text-fg">
-          {t('issues.notCheckedTitle')} · {report.notChecked.length}
+          {t('issues.checkCount', { count: report.notChecked.length })}
         </summary>
         <p className="mt-1.5 text-xs text-fg-subtle">{t('issues.notCheckedIntro')}</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-fg-muted">
@@ -130,7 +135,7 @@ function CableGuide() {
     <Section title={t('cables.title')}>
       <details className="text-[13px]">
         <summary className="cursor-pointer text-fg-muted hover:text-fg">
-          {t('cables.title')} · {steps.length}
+          {t('cables.stepCount', { count: steps.length })}
         </summary>
         <p className="mt-1.5 text-xs text-fg-subtle">{t('cables.intro')}</p>
         <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-fg-muted">
@@ -185,21 +190,14 @@ function Power() {
 
 function Price() {
   const { t } = useTranslation()
-  const { prices, build } = useAnalysis()
+  const { prices } = useAnalysis()
   const money = useMoney()
-  const currency = useSettings((s) => s.currency)
-  const khrRate = useSettings((s) => s.khrRate)
   const shortDate = useShortDate()
   const lastRun = priceCatalog.lastSuccessfulRunAt
-  const [draft, setDraft] = useState<string | null>(null)
-  const budgetShown = build.budgetUsd === null ? '' : String(Math.round(usdToDisplay(build.budgetUsd, currency, khrRate) * 100) / 100)
-
-  const commit = (text: string) => {
-    setDraft(null)
-    const value = Number(text)
-    if (text.trim() === '' || !Number.isFinite(value) || value < 0) useBuild.getState().setBudget(null)
-    else useBuild.getState().setBudget(displayToUsd(value, currency, khrRate))
-  }
+  const percent =
+    prices.budgetUsd && prices.budgetUsd > 0
+      ? Math.round((prices.totalUsd / prices.budgetUsd) * 100)
+      : null
 
   return (
     <Section title={t('price.title')}>
@@ -207,44 +205,52 @@ function Price() {
         <span className="tabular text-2xl font-semibold tracking-tight">{money(prices.totalUsd)}</span>
         {prices.unknownCount > 0 ? <span className="text-xs text-warn">{t('price.unknownCount', { count: prices.unknownCount })}</span> : null}
       </div>
-      <p className="mt-1 text-xs text-fg-subtle">{t('price.disclaimer')}</p>
       <p className="mt-0.5 text-xs text-fg-subtle">
         {lastRun ? t('price.lastCollected', { date: shortDate(lastRun) }) : t('price.noneCollected')}
       </p>
+      {lastRun && prices.lines.some((line) => line.kind === 'reference') ? (
+        <p className="mt-0.5 text-xs text-fg-subtle">{t('price.referenceShort')}</p>
+      ) : null}
       {prices.outdatedCount > 0 ? (
         <p className="mt-1 text-xs font-medium text-warn">{t('price.outdatedCount', { count: prices.outdatedCount })}</p>
       ) : null}
       {prices.unavailableCount > 0 ? (
         <p className="mt-1 text-xs font-medium text-bad">{t('price.unavailableCount', { count: prices.unavailableCount })}</p>
       ) : null}
-      <div className="mt-3 grid grid-cols-[1fr_auto] items-end gap-2">
-        <div>
-          <label htmlFor="budget" className="mb-1 block text-xs font-medium text-fg-muted">
-            {t('price.budget', { currency })}
-          </label>
-          <TextInput
-            id="budget"
-            inputMode="decimal"
-            placeholder={t('price.noBudget')}
-            value={draft ?? budgetShown}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={(e) => commit(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)}
-          />
-        </div>
-      </div>
       {prices.budgetUsd !== null && prices.remainingUsd !== null ? (
-        <p className={cn('mt-2 text-[13px] font-medium', prices.overBudget ? 'text-bad' : 'text-ok')}>
-          {prices.overBudget ? t('price.over', { amount: money(Math.abs(prices.remainingUsd)) }) : t('price.remaining', { amount: money(prices.remainingUsd) })}
-        </p>
+        <div className="mt-3">
+          <div className="flex flex-wrap justify-between gap-x-2 text-xs text-fg-muted">
+            <span>{t('price.budgetAmount', { amount: money(prices.budgetUsd) })}</span>
+            {percent !== null ? (
+              <span className="tabular">{t('price.budgetUsed', { percent })}</span>
+            ) : null}
+          </div>
+          {percent !== null ? (
+            <progress
+              className={cn(
+                'budget-meter mt-1 h-1.5 w-full',
+                prices.overBudget && 'budget-meter-over',
+              )}
+              max={100}
+              value={Math.min(100, percent)}
+              aria-label={t('price.budgetUsed', { percent })}
+            />
+          ) : null}
+          <p className={cn('text-[13px] font-medium', prices.overBudget ? 'text-bad' : 'text-ok')}>
+            {prices.overBudget
+              ? t('price.over', { amount: money(Math.abs(prices.remainingUsd)) })
+              : t('price.remaining', { amount: money(prices.remainingUsd) })}
+          </p>
+        </div>
       ) : null}
+      <BudgetInput />
       {prices.lines.length > 0 ? (
         <details className="mt-2 text-[13px]">
           <summary className="cursor-pointer text-fg-muted hover:text-fg">{t('price.breakdown')}</summary>
           <ul className="mt-1.5 divide-y divide-line">
             {prices.lines.map((line) => (
               <li key={line.key} className="flex items-baseline justify-between gap-3 py-1.5">
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 break-words">
                   {line.quantity > 1 ? `${line.quantity} × ` : ''}
                   {line.item.name}
                 </span>
@@ -271,11 +277,14 @@ function Actions() {
   const [saved, setSaved] = useState(false)
 
   const save = () => {
-    const ok = useLibrary.getState().save(build, captureViewport({ type: 'image/webp' }))
+    const ok = useLibrary.getState().save(build)
     if (!ok) {
       notify(t('builds.full'), 'error')
       return
     }
+    void captureThumbnail(build).then((image) => {
+      if (image) useLibrary.getState().setThumbnail(build, image)
+    })
     setSaved(true)
     setTimeout(() => setSaved(false), 1800)
     notify(t('builds.saved'))
@@ -339,14 +348,13 @@ export function SummaryTab() {
             <div className="h-full rounded-full bg-accent-strong transition-[width] duration-300" style={{ width: `${pct}%` }} />
           </div>
         </Section>
-        <Checklist />
         <Issues />
-        <NotCheckedList />
         <Price />
+        <Checklist />
+        <NotCheckedList />
         <Power />
         <CableGuide />
         <Upgrades />
-        <Planner />
       </div>
       <Actions />
     </div>

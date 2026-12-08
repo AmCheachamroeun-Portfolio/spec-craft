@@ -2,8 +2,9 @@ import { ArrowLeft, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { buildAssemblySteps } from '@/features/assembly/steps'
-import { useAnalysis } from '@/features/builder/analysis'
+import { useAnalysis, useIssueText } from '@/features/builder/analysis'
 import { formatMoney } from '@/features/pricing/pricing'
+import { StatusLabel } from '@/shared/ui/status'
 import { Button } from '@/shared/ui/button'
 import { useSettings } from '@/stores/settings'
 import { buildReport } from './report'
@@ -22,14 +23,15 @@ function ShoppingList() {
   const { build, parts, report, prices } = useAnalysis()
   const currency = useSettings((s) => s.currency)
   const khrRate = useSettings((s) => s.khrRate)
-  const lines = buildReport(build, parts, report, prices, () => '').lines
+  const issueText = useIssueText()
+  const { lines, issues, status } = buildReport(build, parts, report, prices, issueText)
   const money = (usd: number | null) => (usd === null ? t('price.unknown') : formatMoney(usd, currency, khrRate))
   return (
     <>
       {lines.length === 0 ? (
         <p className="text-[13px]">{t('print.empty')}</p>
       ) : (
-        <table className="w-full border-collapse text-[13px]">
+        <table className="print-parts w-full border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line-strong text-left text-xs text-fg-muted">
               <th className="w-6 py-1.5" scope="col">
@@ -47,12 +49,21 @@ function ShoppingList() {
                 <td className="py-1.5">
                   {line.quantity > 1 ? `${line.quantity} × ` : ''}
                   {line.name}
-                  <span className="block text-xs text-fg-subtle">{line.manufacturer}</span>
+                  <span className="block text-xs text-fg-subtle">
+                    {line.manufacturer} · {line.spec}
+                  </span>
                 </td>
                 <td className="py-1.5">{t(`categories.${line.category}`)}</td>
                 <td className="tabular py-1.5 text-right">
                   {money(line.subtotalUsd)}
-                  <span className="block text-xs text-fg-subtle">{t(`print.priceKind.${line.priceKind}`)}</span>
+                  {line.quantity > 1 && line.unitUsd !== null ? (
+                    <span className="block text-xs">
+                      {t('print.unitPrice', { amount: money(line.unitUsd) })}
+                    </span>
+                  ) : null}
+                  <span className="block text-xs text-fg-subtle">
+                    {t(`print.priceKind.${line.priceKind}`)}
+                  </span>
                 </td>
               </tr>
             ))}
@@ -65,8 +76,37 @@ function ShoppingList() {
           </tfoot>
         </table>
       )}
-      {prices.unknownCount > 0 ? <p className="mt-2 text-xs text-fg-muted">{t('price.unknownCount', { count: prices.unknownCount })}</p> : null}
+      {prices.unknownCount > 0 ? (
+        <p className="mt-2 text-xs text-fg-muted">
+          {t('price.unknownCount', { count: prices.unknownCount })}
+        </p>
+      ) : null}
+      {prices.outdatedCount ? (
+        <p className="mt-1 text-xs text-fg-muted">
+          {t('price.outdatedCount', { count: prices.outdatedCount })}
+        </p>
+      ) : null}
       <p className="mt-3 text-xs text-fg-subtle">{t('print.priceNote')}</p>
+      <section className="mt-4">
+        <h2 className="mb-1 text-sm font-semibold">{t('issues.title')}</h2>
+        <StatusLabel status={status} />
+        {issues.length ? (
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-xs">
+            {issues.map((issue, index) => (
+              <li key={index} className="break-inside-avoid">
+                {issue.text}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {report.missing.length ? (
+          <p className="mt-1 text-xs">
+            {t('issues.missing', {
+              parts: report.missing.map((c) => t(`categories.${c}`)).join(', '),
+            })}
+          </p>
+        ) : null}
+      </section>
     </>
   )
 }

@@ -8,7 +8,7 @@ import { resolveParts } from '@/features/build/parts'
 import { zoneSlots } from '@/features/build/mounting'
 import { FAN_DEFAULT_DIRECTION } from '@/features/build/types'
 import type { FanZone } from '@/features/catalog/schemas'
-import { useBuild } from '@/stores/build'
+import { useDisplayedBuild } from '@/features/builder/preview'
 
 const PER_FAN = 14
 const TRAVEL = 340
@@ -29,7 +29,7 @@ const warm = new Color('#ff9f0a')
  * This is a visual guide to fan orientation, not a thermal simulation.
  */
 export function Airflow() {
-  const build = useBuild((s) => s.build)
+  const build = useDisplayedBuild()
   const mesh = useRef<InstancedMesh>(null)
   const lanes = useMemo<Lane[]>(() => {
     const parts = resolveParts(build)

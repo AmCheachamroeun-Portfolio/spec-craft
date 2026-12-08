@@ -2,14 +2,16 @@ import { useFrame } from '@react-three/fiber'
 import { createContext, useContext, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react'
 import { MathUtils, type Group } from 'three'
 import type { Vec3 } from '@/features/build/mounting'
-import type { PartSlot } from '@/features/build/types'
+import type { Appearance, PartSlot } from '@/features/build/types'
+import { useBuilderUi } from '@/features/builder/ui'
 import { useView } from '@/stores/view'
+
+export const SnapshotAppearanceContext = createContext<Appearance | null>(null)
 
 /** 0 = assembled, 1 = fully exploded. Shared by every part so the whole build moves in sync. */
 const ExplodeContext = createContext<MutableRefObject<number> | null>(null)
 
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
 
 export function ExplodeProvider({ children }: { children: ReactNode }) {
   const value = useRef(0)
@@ -24,7 +26,7 @@ export function ExplodeProvider({ children }: { children: ReactNode }) {
 function ExplodeDriver({ value }: { value: MutableRefObject<number> }) {
   useFrame((_, dt) => {
     const target = useView.getState().mode === 'exploded' ? 1 : 0
-    const speed = reducedMotion() ? 1000 : 4.2
+    const speed = motionPreference?.matches ? 1000 : 4.2
     const next = MathUtils.damp(value.current, target, speed, dt)
     value.current = Math.abs(next - target) < 0.0005 ? target : next
   })
@@ -78,6 +80,7 @@ export function Part({
   children,
 }: PartProps) {
   const group = useRef<Group>(null)
+  const snapshot = useContext(SnapshotAppearanceContext)
   const presence = useRef(0)
   const away = useRef(isOutside ? 1 : 0)
   const explodeRef = useExplode()
@@ -85,8 +88,8 @@ export function Part({
 
   useFrame(({ invalidate }, dt) => {
     const g = group.current
-    if (!g) return
-    const speed = reducedMotion() ? 1000 : 6
+    if (!g || snapshot) return
+    const speed = motionPreference?.matches ? 1000 : 7.5
     const target = present ? 1 : 0
     presence.current = MathUtils.damp(presence.current, target, speed, dt)
     if (Math.abs(presence.current - target) < 0.002) presence.current = target
@@ -119,7 +122,9 @@ export function Part({
         selectable
           ? (event) => {
               event.stopPropagation()
-              useView.getState().select(slot)
+              const view = useView.getState()
+              view.select(slot)
+              if (!view.assembly.active) useBuilderUi.getState().setRightTab('part')
             }
           : undefined
       }

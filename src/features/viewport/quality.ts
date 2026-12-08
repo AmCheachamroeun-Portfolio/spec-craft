@@ -12,7 +12,6 @@ export interface QualityProfile {
   contactShadows: boolean
   contactResolution: number
   envResolution: number
-  bloom: boolean
   /** Number of radial segments for round parts. */
   segments: number
 }
@@ -27,7 +26,6 @@ export const QUALITY_PROFILES: Record<ResolvedQuality, QualityProfile> = {
     contactShadows: false,
     contactResolution: 256,
     envResolution: 64,
-    bloom: false,
     segments: 20,
   },
   medium: {
@@ -39,7 +37,6 @@ export const QUALITY_PROFILES: Record<ResolvedQuality, QualityProfile> = {
     contactShadows: true,
     contactResolution: 512,
     envResolution: 128,
-    bloom: false,
     segments: 32,
   },
   high: {
@@ -51,12 +48,11 @@ export const QUALITY_PROFILES: Record<ResolvedQuality, QualityProfile> = {
     contactShadows: true,
     contactResolution: 1024,
     envResolution: 256,
-    bloom: true,
     segments: 48,
   },
 }
 
-/** Picks a starting quality from coarse device hints. The adaptive monitor refines it at runtime. */
+/** Picks a stable quality tier using device hints. Touch devices cap resolution and shadow quality. */
 export function detectQuality(): ResolvedQuality {
   if (typeof navigator === 'undefined') return 'medium'
   const cores = navigator.hardwareConcurrency ?? 4

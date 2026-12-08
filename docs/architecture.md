@@ -42,7 +42,13 @@ All stored data is wrapped in `{ v, data }` and read through `readVersioned`: co
 
 ## Rendering
 
-The canvas uses `frameloop="demand"`, so an idle scene costs no GPU time. Quality profiles (low/medium/high) set DPR cap, shadows, bloom, environment resolution and geometry segments; in `auto` mode drei's `PerformanceMonitor` steps quality down when frames are slow. Geometries are cached by dimensions and materials are shared. WebGL availability is detected before mounting the canvas, and context loss shows an overlay and invalidates the scene on restore.
+The Builder creates one renderer through React Three Fiber. The canvas renders on demand, with updates requested by orbit controls, scene changes and active animations. Quality tiers cap DPR, shadows, environment resolution and geometry detail. Automatic quality picks a stable tier from device hints. Geometry is cached by dimensions and materials are shared. The studio uses direct lighting, an environment map and contact shadows without a postprocessing pass.
+
+The loading state clears after the first rendered frame. Context loss pauses demand rendering and starts a 4.5-second deadline. On native restoration, SpecCraft rebuilds the studio environment and contact shadows and waits for the next frame. Retry starts a fresh Canvas and keeps the active build and view state in their stores. A separate 12-second startup deadline gives users a retry action if initialization stalls.
+
+Planner previews live in Builder UI state. Only scene rendering and read-only inspection use the preview configuration. The active build remains the source for saving, history and local persistence. Applying makes one undoable edit.
+
+A save generates a snapshot in a temporary assembled scene using the existing renderer and a separate camera. The snapshot is encoded at 320 × 200 as WebP or JPEG and capped at 14,000 characters per image. This caps newly generated thumbnail strings across 50 builds at 700,000 characters in existing versioned LocalStorage. Legacy images remain readable. A stale capture cannot replace a thumbnail belonging to a newer hardware configuration.
 
 Routes are lazy-loaded; the 3D viewport, PDF export and the engine are separate chunks.
 

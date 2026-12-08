@@ -3,13 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
 import { Box3, MathUtils, Vector3 } from 'three'
 import { getItem } from '@/features/catalog/catalog'
+import { boardIsOutside } from '@/features/assembly/steps'
 import { DEFAULT_CASE_ID } from '@/features/build/model'
-import { useBuild } from '@/stores/build'
+import { useDisplayedBuild } from '@/features/builder/preview'
 import { useSettings } from '@/stores/settings'
 import { useView, type CameraPreset } from '@/stores/view'
 
 const DIRECTIONS: Record<CameraPreset, Vector3> = {
-  iso: new Vector3(-0.95, 0.55, 1.15).normalize(),
+  iso: new Vector3(-1.15, 0.44, 0.85).normalize(),
   front: new Vector3(0, 0.12, 1),
   rear: new Vector3(0, 0.12, -1),
   left: new Vector3(-1, 0.08, 0),
@@ -30,13 +31,15 @@ export function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const goal = useRef<Goal | null>(null)
   const { camera, scene, invalidate } = useThree()
-  const caseId = useBuild((s) => s.build.caseId)
+  const caseId = useDisplayedBuild().caseId
   const preset = useView((s) => s.cameraPreset)
   const nonce = useView((s) => s.cameraNonce)
   const selected = useView((s) => s.selected)
   const follow = useSettings((s) => s.cameraFollowsSelection)
   const mode = useView((s) => s.mode)
   const autoRotate = useView((s) => s.autoRotate)
+  const assembly = useView((s) => s.assembly)
+  const outside = assembly.active && boardIsOutside(assembly.step)
 
   const overview = useMemo(() => {
     const c = getItem('case', caseId) ?? getItem('case', DEFAULT_CASE_ID)
@@ -57,15 +60,17 @@ export function CameraRig() {
     const { width, height } = getState().size
     // The overview distance is tuned for a wide stage; narrower or shorter stages need more room.
     const aspect = width / Math.max(1, height)
-    const aspectBoost = aspect <= 1.6 ? 1.35 : aspect >= 2.2 ? 1 : 1.35 - ((aspect - 1.6) / 0.6) * 0.35
-    moveTo(DIRECTIONS[preset], overview.target, overview.distance * aspectBoost)
+    const aspectBoost = MathUtils.clamp(0.9 / Math.max(aspect, 0.35), 1, 1.55)
+    const direction = preset === 'iso' && mode === 'panel-off' ? DIRECTIONS.left : DIRECTIONS[preset]
+    const target = outside ? overview.target.clone().add(new Vector3(-0.16, 0, 0)) : overview.target
+    moveTo(direction, target, overview.distance * aspectBoost * (mode === 'exploded' || outside ? 1.2 : 1))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preset, nonce, overview])
+  }, [preset, nonce, overview, outside])
 
   // Focus the selected part, or return to the overview when the selection is cleared.
   const hadSelection = useRef(false)
   useEffect(() => {
-    if (!follow) return
+    if (!follow && !assembly.active) return
     if (selected) {
       hadSelection.current = true
       const timer = setTimeout(() => {
@@ -88,7 +93,7 @@ export function CameraRig() {
       moveTo(direction, overview.target, overview.distance)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, follow])
+  }, [selected, follow, assembly.active, assembly.step])
 
   // Exploded views spread parts out, so pull back; return to the normal framing afterwards.
   const previousMode = useRef(mode)
@@ -96,9 +101,14 @@ export function CameraRig() {
     const before = previousMode.current
     previousMode.current = mode
     if (mode === before || mode === 'showcase') return
-    if (mode !== 'exploded' && before !== 'exploded') return
-    const direction = camera.position.clone().sub(controls.current?.target ?? overview.target).normalize()
-    moveTo(direction, overview.target, overview.distance * (mode === 'exploded' ? 1.32 : 1))
+    const panelChange = mode === 'panel-off' || before === 'panel-off'
+    if (!panelChange && mode !== 'exploded' && before !== 'exploded') return
+    const direction = panelChange && preset === 'iso'
+      ? (mode === 'panel-off' ? DIRECTIONS.left : DIRECTIONS.iso)
+      : camera.position.clone().sub(controls.current?.target ?? overview.target).normalize()
+    const { width, height } = getState().size
+    const aspectBoost = MathUtils.clamp((0.9 * height) / Math.max(width, 1), 1, 1.55)
+    moveTo(direction, overview.target, overview.distance * aspectBoost * (mode === 'exploded' ? 1.22 : 1))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode])
 

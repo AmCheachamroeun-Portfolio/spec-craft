@@ -1,3 +1,4 @@
+import { HardwareName } from '@/features/catalog/HardwareName'
 import { ArrowLeft, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -143,7 +144,7 @@ export function PartPicker() {
           <ArrowLeft size={16} />
         </Button>
         <Icon size={16} className="text-fg-muted" />
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
+        <h2 className="min-w-0 flex-1 break-words text-sm font-semibold">
           {fanSlot ? t('picker.fanTitle', { slot: fanSlot.replace('-', ' ') }) : replaceIndex !== null ? t('picker.replace', { part: t(`categories.${category}`) }) : t('picker.choose', { part: t(`categories.${category}`) })}
         </h2>
       </div>
@@ -197,8 +198,8 @@ export function PartPicker() {
                   <StatusIcon status={severity} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-medium">{item.name}</span>
-                  <span className="block truncate text-xs text-fg-muted">{specSummary(item)}</span>
+                  <span className="block text-[13px] font-medium"><HardwareName item={item} /></span>
+                  <span className="block break-words text-xs text-fg-muted">{specSummary(item)}</span>
                   {reason ? <span className="mt-1 block text-xs text-fg-subtle">{reason}</span> : null}
                 </span>
                 <span className="shrink-0 text-right">

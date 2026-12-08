@@ -1,12 +1,10 @@
 # Known limitations
 
-## Verification gaps in the latest review
+## Verification scope
 
-- **End-to-end tests were not run.** The review environment could not download a Chromium build. Run `pnpm exec playwright install chromium && pnpm test:e2e` locally. The specs themselves were only type-checked.
-- **No visual inspection.** Desktop, tablet and phone layouts, the 3D scene and the new Checklist, Upgrade ideas and budget controls were not looked at in a browser. Use the manual checklist.
-- **No measured frame rate, memory use or Lighthouse score.** None is reported because none was measured.
-- Checks ran on a Linux copy of the project with its own `node_modules`; the project folder's `node_modules` holds macOS binaries and was not touched.
-- Specification values in the catalog were not re-verified against manufacturer pages in this review.
+- Focused local Chromium checks covered the Builder at 1440px, 768px and 375px, with 1024px tablet landscape as an additional check. They exercised Planner preview, thumbnail persistence, assembly navigation, and WebGL restoration and retry. The two print routes generated A4 PDFs in Chrome, including Khmer output. A forced loss restored normally in the baseline browser. The intermittent stuck state reported during the original inspection remains unconfirmed.
+- The original selection label used a nested Drei DOM root with synchronous cleanup. The new scene uses a regular Builder label and renderer-owned context listeners. The reported React warning was not reproduced in the focused baseline check.
+- Full end-to-end and cross-browser testing, physical touch devices, native print dialog checks, and GPU performance measurements remain open. See [manual-verification.md](manual-verification.md).
 
 ## Pricing and planning
 
@@ -17,8 +15,7 @@
 - The compatibility engine checks power supply length only when both the supply length and the case limit are in the catalog. It does not check cable counts, lane sharing or board memory-support lists, or whether a radiator and graphics card collide. It lists these as "Not checked" instead.
 - The 3D scene has no information hotspots and no drawn cables. Clearances appear as a bar view of published numbers, not a 3D fit simulation. The assembly guide is educational; it does not model tool access or manufacturer-specific steps.
 - Price history and multi-source comparison are not implemented. The price file stores one entry per part, and `prices.json` is still empty, so only reference estimates appear.
-- **The 3D assembly mode, new toolbar, clearance view and print pages were not looked at in a browser in this work.** Only typecheck, unit tests and a production build ran.
-- All 82 catalog parts are `unverified`: no specification was checked against a manufacturer page.
+- All 82 catalog parts are `unverified`. Exact model numbers, product-page URLs and manufacturer specification verification remain to be recorded. The bundled hardware previews are representative procedural geometry.
 - Notes, favorites and categories on saved builds are not part of JSON export or share links.
 - The Content-Security-Policy in `vercel.json` is report-only until it has been tried in a real browser (see [manual-verification.md](manual-verification.md)).
 
@@ -32,4 +29,3 @@
 - PDF export is English only.
 - `index.html` references `/og-image.png`, which is not in `public/` (social preview only).
 - `pnpm format:check` fails on about 100 files that predate this review. They were not reformatted to keep the diff reviewable; new files are formatted.
-- The review ran on a Linux copy of the project. Playwright could not download a browser there, so no end-to-end, visual, responsive, performance or accessibility-in-browser check was made.

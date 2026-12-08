@@ -6,6 +6,7 @@ interface Option<T extends string> {
   value: T
   label: string
   icon?: ReactNode
+  className?: string
   /** Hide the visible text and rely on the accessible label (icon-only segments). */
   iconOnly?: boolean
 }
@@ -38,6 +39,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
           className={cn(
             'inline-flex items-center justify-center gap-1.5 rounded-[5px] font-medium text-fg-muted transition-colors hover:text-fg data-[state=on]:bg-surface-3 data-[state=on]:text-fg data-[state=on]:shadow-sm',
             size === 'sm' ? 'h-7 px-2 text-xs' : 'h-8 px-2.5 text-[13px]',
+            option.className,
           )}
         >
           {option.icon}

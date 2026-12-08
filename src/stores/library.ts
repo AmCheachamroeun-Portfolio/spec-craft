@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { z } from 'zod'
+import { thumbnailSignature, THUMBNAIL_MAX_CHARS } from '@/features/builds/thumbnail'
 import { cloneBuild, touch } from '@/features/build/model'
 import { buildSchema, type Build } from '@/features/build/types'
 import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
@@ -35,6 +36,7 @@ interface LibraryState {
   storageError: string | null
   /** Inserts or updates by build id. Returns false when the library is full. */
   save: (build: Build, thumbnail?: string | null) => boolean
+  setThumbnail: (build: Build, image: string) => void
   rename: (id: string, name: string) => void
   setMeta: (id: string, patch: { favorite?: boolean; category?: BuildCategory | null; notes?: string }) => void
   markOpened: (id: string) => void
@@ -64,6 +66,9 @@ export const useLibrary = create<LibraryState>()((set, get) => {
       const { builds } = get()
       const existing = builds.findIndex((entry) => entry.build.id === build.id)
       if (existing < 0 && builds.length >= MAX_SAVED_BUILDS) return false
+      const previous = builds[existing]
+      const sameConfiguration =
+        previous && thumbnailSignature(previous.build) === thumbnailSignature(build)
       const entry: SavedBuild = {
         // Keep the organising data of an existing saved copy when it is saved again.
         ...(existing >= 0 ? { ...builds[existing] } : {}),
@@ -71,8 +76,8 @@ export const useLibrary = create<LibraryState>()((set, get) => {
         thumbnail:
           thumbnail && thumbnail.length <= MAX_THUMBNAIL_CHARS
             ? thumbnail
-            : existing >= 0
-              ? builds[existing]?.thumbnail
+            : sameConfiguration
+              ? previous?.thumbnail
               : undefined,
       }
       const next = [...builds]
@@ -80,6 +85,16 @@ export const useLibrary = create<LibraryState>()((set, get) => {
       else next.unshift(entry)
       commit(next)
       return true
+    },
+    setThumbnail: (build, image) => {
+      if (image.length > THUMBNAIL_MAX_CHARS || !/^data:image\/(webp|jpeg);base64,/.test(image))
+        return
+      const { builds } = get()
+      const signature = thumbnailSignature(build)
+      const saved = builds.find((entry) => entry.build.id === build.id)
+      if (!saved || thumbnailSignature(saved.build) !== signature || image === saved.thumbnail)
+        return
+      commit(builds.map((entry) => (entry === saved ? { ...entry, thumbnail: image } : entry)))
     },
     rename: (id, name) => {
       const clean = sanitizeText(name)

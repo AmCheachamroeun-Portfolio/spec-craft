@@ -1,10 +1,11 @@
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import { useContext, useRef } from 'react'
 import type { Group } from 'three'
 import type { RgbTarget } from '@/features/build/types'
 import { bladeGeo, fanFrameGeo, torusGeo } from '../core'
 import { mats } from '../materials'
 import { Glow } from '../rgb'
+import { SnapshotAppearanceContext } from '../motion'
 import { useView } from '@/stores/view'
 import { Cyl, HALF_PI } from './helpers'
 
@@ -25,7 +26,9 @@ const BLADE_PITCH = 0.5
  */
 export function FanModel({ size, thickness = 25, rgb = false, target = 'fans', slot, blades = 9 }: FanProps) {
   const rotor = useRef<Group>(null)
+  const snapshot = useContext(SnapshotAppearanceContext)
   useFrame(({ invalidate }, dt) => {
+    if (snapshot) return
     const { mode, spinFans } = useView.getState()
     if ((mode === 'airflow' || mode === 'showcase' || spinFans) && rotor.current) {
       rotor.current.rotation.z += dt * 7

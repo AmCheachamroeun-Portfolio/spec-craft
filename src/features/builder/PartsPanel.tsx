@@ -1,3 +1,4 @@
+import { HardwareName } from '@/features/catalog/HardwareName'
 import { ArrowLeftRight, Plus, Redo2, Undo2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type CatalogItem } from '@/features/catalog/catalog'
@@ -14,8 +15,10 @@ import { IconButton } from '@/shared/ui/icon-button'
 import { StatusIcon } from '@/shared/ui/status'
 import { useBuild } from '@/stores/build'
 import { useView } from '@/stores/view'
-import { useAnalysis, useMoney } from './analysis'
+import { useAnalysis, useBuildAnalysis, useMoney } from './analysis'
 import { CATEGORY_ICON, SLOT_ORDER } from './categories'
+import { useDisplayedBuild, usePlannerPreview } from './preview'
+import { inspectSlot } from './WarningLinks'
 import { useBuilderUi } from './ui'
 
 interface RowProps {
@@ -24,9 +27,10 @@ interface RowProps {
   item: CatalogItem
   status: Severity
   index: number | null
+  readOnly: boolean
 }
 
-function PartRow({ category, slot, item, status, index }: RowProps) {
+function PartRow({ category, slot, item, status, index, readOnly }: RowProps) {
   const { t } = useTranslation()
   const money = useMoney()
   const build = useBuild((s) => s.build)
@@ -41,17 +45,16 @@ function PartRow({ category, slot, item, status, index }: RowProps) {
         type="button"
         className="flex min-w-0 flex-1 items-center gap-3 rounded-panel px-2.5 py-2.5 text-left"
         aria-pressed={selected}
-        onClick={() => {
-          useView.getState().select(slot)
-          useBuilderUi.getState().setRightTab('part')
-        }}
+        onClick={() => inspectSlot(slot)}
       >
         <span className="grid size-8 shrink-0 place-items-center rounded-control bg-surface-3 text-fg-muted">
           <Icon size={16} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="eyebrow block">{t(`categories.${category}`)}</span>
-          <span className="block truncate text-[13px] font-medium">{item.name}</span>
+          <span className="block text-[13px] font-medium">
+            <HardwareName item={item} />
+          </span>
         </span>
         <span className="shrink-0 text-right">
           <span className="tabular block text-xs text-fg-muted">{unitUsd === null ? '—' : money(unitUsd)}</span>
@@ -60,18 +63,24 @@ function PartRow({ category, slot, item, status, index }: RowProps) {
         </span>
         <StatusIcon status={status} />
       </button>
-      <span className="flex shrink-0 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
-        <IconButton
-          label={t('parts.replace')}
-          size="iconSm"
-          onClick={() => useBuilderUi.getState().openPicker({ category, replaceIndex: index })}
-        >
-          <ArrowLeftRight size={14} />
-        </IconButton>
-        <IconButton label={t('parts.remove')} size="iconSm" onClick={() => useBuild.getState().remove(slot)}>
-          <X size={14} />
-        </IconButton>
-      </span>
+      {!readOnly ? (
+        <span className="flex shrink-0 opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
+          <IconButton
+            label={t('parts.replace')}
+            size="iconSm"
+            onClick={() => useBuilderUi.getState().openPicker({ category, replaceIndex: index })}
+          >
+            <ArrowLeftRight size={14} />
+          </IconButton>
+          <IconButton
+            label={t('parts.remove')}
+            size="iconSm"
+            onClick={() => useBuild.getState().remove(slot)}
+          >
+            <X size={14} />
+          </IconButton>
+        </span>
+      ) : null}
     </li>
   )
 }
@@ -92,7 +101,9 @@ function EmptyRow({ category, hint, disabled }: { category: Category; hint?: str
         </span>
         <span className="min-w-0 flex-1">
           <span className="eyebrow block">{t(`categories.${category}`)}</span>
-          <span className="block truncate text-[13px]">{hint ?? t('parts.choose', { part: t(`categories.${category}`).toLowerCase() })}</span>
+          <span className="block text-[13px] break-words">
+            {hint ?? t('parts.choose', { part: t(`categories.${category}`).toLowerCase() })}
+          </span>
         </span>
         <Plus size={15} aria-hidden />
       </button>
@@ -181,7 +192,8 @@ const SHORTCUT_MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(
 /** Left panel: every slot of the build, grouped in assembly order. */
 export function PartsPanel() {
   const { t } = useTranslation()
-  const { parts, report, prices, build } = useAnalysis()
+  const readOnly = Boolean(usePlannerPreview())
+  const { parts, report, prices, build } = useBuildAnalysis(useDisplayedBuild())
   const status = (category: Category): Severity => report.byCategory[category] ?? 'compatible'
   const canUndo = useBuild((s) => s.history.past.length > 0)
   const canRedo = useBuild((s) => s.history.future.length > 0)
@@ -196,9 +208,18 @@ export function PartsPanel() {
       case 'psu':
       case 'cooler': {
         const item = parts[category]
+        if (!item && readOnly) break
         rows.push(
           item ? (
-            <PartRow key={category} category={category} slot={category} item={item} status={status(category)} index={null} />
+            <PartRow
+              key={category}
+              category={category}
+              slot={category}
+              item={item}
+              status={status(category)}
+              index={null}
+              readOnly={readOnly}
+            />
           ) : (
             <EmptyRow key={category} category={category} hint={category === 'gpu' && parts.cpu?.integratedGraphics ? t('parts.gpuOptional') : undefined} />
           ),
@@ -211,9 +232,19 @@ export function PartsPanel() {
         const list = category === 'ram' ? parts.rams : category === 'storage' ? parts.storages : parts.accessories
         const max = category === 'ram' ? MAX_RAM_KITS : category === 'storage' ? MAX_STORAGE : MAX_ACCESSORIES
         list.forEach((item, index) =>
-          rows.push(<PartRow key={`${category}-${index}-${item.id}`} category={category} slot={`${category}:${index}` as PartSlot} item={item} status={status(category)} index={index} />),
+          rows.push(
+            <PartRow
+              key={`${category}-${index}-${item.id}`}
+              category={category}
+              slot={`${category}:${index}` as PartSlot}
+              item={item}
+              status={status(category)}
+              index={index}
+              readOnly={readOnly}
+            />,
+          ),
         )
-        if (list.length < max) {
+        if (!readOnly && list.length < max) {
           rows.push(
             <EmptyRow
               key={`${category}-add`}
@@ -225,7 +256,7 @@ export function PartsPanel() {
         break
       }
       case 'fan':
-        rows.push(<FanSection key="fan" />)
+        if (!readOnly) rows.push(<FanSection key="fan" />)
         break
     }
   }
@@ -234,30 +265,44 @@ export function PartsPanel() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <h2 className="text-sm font-semibold">{t('parts.title')}</h2>
-        <span className="flex items-center gap-0.5">
-          <IconButton label={`${t('parts.undo')} (${SHORTCUT_MOD}Z)`} size="iconSm" disabled={!canUndo} onClick={() => useBuild.getState().undo()}>
-            <Undo2 size={14} />
-          </IconButton>
-          <IconButton label={`${t('parts.redo')} (${SHORTCUT_MOD}⇧Z)`} size="iconSm" disabled={!canRedo} onClick={() => useBuild.getState().redo()}>
-            <Redo2 size={14} />
-          </IconButton>
-        </span>
+        {!readOnly ? (
+          <span className="flex items-center gap-0.5">
+            <IconButton
+              label={`${t('parts.undo')} (${SHORTCUT_MOD}Z)`}
+              size="iconSm"
+              disabled={!canUndo}
+              onClick={() => useBuild.getState().undo()}
+            >
+              <Undo2 size={14} />
+            </IconButton>
+            <IconButton
+              label={`${t('parts.redo')} (${SHORTCUT_MOD}⇧Z)`}
+              size="iconSm"
+              disabled={!canRedo}
+              onClick={() => useBuild.getState().redo()}
+            >
+              <Redo2 size={14} />
+            </IconButton>
+          </span>
+        ) : null}
         <span className="tabular text-xs text-fg-muted">
           {report.completion.filled}/{report.completion.total} · {prices.lines.length > 0 ? t('parts.installed', { count: prices.lines.reduce((n, l) => n + l.quantity, 0) }) : t('parts.none')}
         </span>
       </div>
       <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">{rows}</ul>
-      <div className="border-t border-line p-2.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full"
-          disabled={prices.lines.length === 0 && !build.coolerMount}
-          onClick={() => useBuild.getState().clearAll()}
-        >
-          {t('parts.clearAll')}
-        </Button>
-      </div>
+      {!readOnly ? (
+        <div className="border-t border-line p-2.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full"
+            disabled={prices.lines.length === 0 && !build.coolerMount}
+            onClick={() => useBuild.getState().clearAll()}
+          >
+            {t('parts.clearAll')}
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

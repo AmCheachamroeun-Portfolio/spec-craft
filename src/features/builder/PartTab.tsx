@@ -1,3 +1,4 @@
+import { HardwareName } from '@/features/catalog/HardwareName'
 import { ArrowLeftRight, ExternalLink, RotateCw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,13 +16,14 @@ import { StatusLabel } from '@/shared/ui/status'
 import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
 import { useView } from '@/stores/view'
-import { useAnalysis, useIssueText, useSpecText } from './analysis'
+import { useBuildAnalysis, useIssueText, useSpecText } from './analysis'
 import { VerificationNote } from '@/features/catalog/VerificationNote'
 import { CATEGORY_ICON } from './categories'
 import { TermHints } from '@/features/guides/TermHints'
 import { ReplacementOptions } from './ReplacementOptions'
 import { Clearances } from './Clearances'
 import { useBuilderUi } from './ui'
+import { useDisplayedBuild, usePlannerPreview } from './preview'
 
 function PriceEditor({ item }: { item: CatalogItem }) {
   const { t } = useTranslation()
@@ -83,7 +85,8 @@ function PriceEditor({ item }: { item: CatalogItem }) {
 export function PartTab() {
   const { t } = useTranslation()
   const selected = useView((s) => s.selected)
-  const { parts, report, build } = useAnalysis()
+  const { parts, report, build } = useBuildAnalysis(useDisplayedBuild())
+  const preview = usePlannerPreview()
   const issueText = useIssueText()
   const specText = useSpecText()
   const item = selected ? itemForSlot(parts, selected) : undefined
@@ -116,7 +119,9 @@ export function PartTab() {
             <Icon size={18} />
           </span>
           <div className="min-w-0">
-            <h3 className="text-[15px] font-semibold leading-snug">{item.name}</h3>
+            <h3 className="text-[15px] leading-snug font-semibold">
+              <HardwareName item={item} />
+            </h3>
             <p className="text-xs text-fg-muted">{item.manufacturer}</p>
           </div>
         </div>
@@ -131,36 +136,52 @@ export function PartTab() {
             ))}
           </ul>
         ) : null}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {fanSlot ? (
-            <>
-              <Button size="sm" onClick={() => useBuild.getState().toggleFanDirection(fanSlot)}>
-                <RotateCw size={14} />
-                {t('part.flipFan')}
-              </Button>
-              <Button size="sm" onClick={() => useBuilderUi.getState().openPicker({ category: 'fan', replaceIndex: null, fanSlot })}>
+        {!preview ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {fanSlot ? (
+              <>
+                <Button size="sm" onClick={() => useBuild.getState().toggleFanDirection(fanSlot)}>
+                  <RotateCw size={14} />
+                  {t('part.flipFan')}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    useBuilderUi
+                      .getState()
+                      .openPicker({ category: 'fan', replaceIndex: null, fanSlot })
+                  }
+                >
+                  <ArrowLeftRight size={14} />
+                  {t('parts.replace')}
+                </Button>
+              </>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() =>
+                  useBuilderUi
+                    .getState()
+                    .openPicker({ category: item.category, replaceIndex: index })
+                }
+              >
                 <ArrowLeftRight size={14} />
                 {t('parts.replace')}
               </Button>
-            </>
-          ) : (
-            <Button size="sm" onClick={() => useBuilderUi.getState().openPicker({ category: item.category, replaceIndex: index })}>
-              <ArrowLeftRight size={14} />
-              {t('parts.replace')}
+            )}
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => {
+                useBuild.getState().remove(selected as PartSlot)
+                useView.getState().select(null)
+              }}
+            >
+              <Trash2 size={14} />
+              {t('parts.remove')}
             </Button>
-          )}
-          <Button
-            size="sm"
-            variant="danger"
-            onClick={() => {
-              useBuild.getState().remove(selected as PartSlot)
-              useView.getState().select(null)
-            }}
-          >
-            <Trash2 size={14} />
-            {t('parts.remove')}
-          </Button>
-        </div>
+          </div>
+        ) : null}
         {fanSlot ? (
           <p className="mt-3 text-xs text-fg-subtle">
             {t('part.fanDirection', {
@@ -186,9 +207,11 @@ export function PartTab() {
 
       <TermHints item={item} />
 
-      <Section title={t('part.price')}>
-        <PriceEditor item={item} />
-      </Section>
+      {!preview ? (
+        <Section title={t('part.price')}>
+          <PriceEditor item={item} />
+        </Section>
+      ) : null}
 
       <Section title={t('verify.title')}>
         <VerificationNote item={item} />

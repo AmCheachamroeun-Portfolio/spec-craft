@@ -18,7 +18,7 @@ All placement is data in `build/mounting.ts`: board position from case gaps, DIM
 
 ## Materials, lighting and performance
 
-Shared physically based materials in `viewport/materials.ts` (metal, glass, PCB); case paint is per-colour. Lighting presets in `viewport/lighting.ts` plus an image-based environment. Geometry is cached by dimensions (`viewport/core.ts`). Quality profiles control shadows, bloom, environment resolution, DPR cap and segment counts.
+Shared physically based materials in `viewport/materials.ts` (metal, glass, PCB); case paint is per-colour. Lighting presets in `viewport/lighting.ts` plus a procedurally lit environment map. Light and dark themes adjust the stage backdrop. Geometry is cached by dimensions (`viewport/core.ts`). Quality profiles control shadows, environment resolution, DPR cap and segment counts.
 
 ## Adding a model
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { BoxGeometry, EdgesGeometry, Quaternion } from 'three'
 import { getItem, type CatalogItem } from '@/features/catalog/catalog'
 import {
@@ -19,10 +19,10 @@ import {
 } from '@/features/build/mounting'
 import { DEFAULT_CASE_ID } from '@/features/build/model'
 import { resolveParts } from '@/features/build/parts'
-import { FAN_DEFAULT_DIRECTION, type PartSlot } from '@/features/build/types'
+import { FAN_DEFAULT_DIRECTION, type Build, type PartSlot } from '@/features/build/types'
 import type { FanZone } from '@/features/catalog/schemas'
 import { boardIsOutside, slotShownAtStep } from '@/features/assembly/steps'
-import { useBuild } from '@/stores/build'
+import { useDisplayedBuild } from '@/features/builder/preview'
 import { useView } from '@/stores/view'
 import { boardToCase } from './core'
 import { Part } from './motion'
@@ -40,6 +40,8 @@ import { RamModel } from './models/ram'
 import { StorageModel } from './models/storage'
 import { basisQuaternion, eulerOf, faceOutward, rotate } from './orient'
 
+const STILL_ASSEMBLY = { active: false, step: 0 }
+const NO_HIDDEN_SLOTS: PartSlot[] = []
 const P = PCB_THICKNESS
 const NORMAL: Vec3 = [-1, 0, 0] // board +Z expressed in the case frame
 
@@ -53,7 +55,13 @@ function slotOfKey(key: string): PartSlot {
 
 /** Wireframe of the case envelope, shown while no case is installed so parts still have context. */
 function CaseOutline({ width, height, depth }: { width: number; height: number; depth: number }) {
-  const geometry = useMemo(() => new EdgesGeometry(new BoxGeometry(width, height, depth)), [width, height, depth])
+  const geometry = useMemo(() => {
+    const box = new BoxGeometry(width, height, depth)
+    const edges = new EdgesGeometry(box)
+    box.dispose()
+    return edges
+  }, [width, height, depth])
+  useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <lineSegments geometry={geometry} position={[0, height / 2, 0]}>
       <lineBasicMaterial color="#8d97a6" transparent opacity={0.35} />
@@ -61,13 +69,14 @@ function CaseOutline({ width, height, depth }: { width: number; height: number; 
   )
 }
 
-export function PcAssembly() {
-  const build = useBuild((s) => s.build)
-  const panel = useView((s) => s.panel)
-  const mode = useView((s) => s.mode)
-  const assembly = useView((s) => s.assembly)
-  const isolated = useView((s) => s.isolated)
-  const hiddenSlots = useView((s) => s.hiddenSlots)
+export function PcAssembly({ snapshot }: { snapshot?: Build }) {
+  const activeBuild = useDisplayedBuild()
+  const build = snapshot ?? activeBuild
+  const panel = useView((s) => snapshot ? 'off' : s.panel)
+  const mode = useView((s) => snapshot ? 'assembled' : s.mode)
+  const assembly = useView((s) => snapshot ? STILL_ASSEMBLY : s.assembly)
+  const isolated = useView((s) => snapshot ? null : s.isolated)
+  const hiddenSlots = useView((s) => snapshot ? NO_HIDDEN_SLOTS : s.hiddenSlots)
   const parts = useMemo(() => resolveParts(build), [build])
 
   const layoutCase = parts.case ?? (getItem('case', DEFAULT_CASE_ID) as CatalogItem<'case'>)

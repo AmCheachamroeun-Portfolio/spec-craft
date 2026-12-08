@@ -7,6 +7,7 @@
 - 3D scene stays in sync with the build; parts without a motherboard are staged on the floor in front of the case.
 - View modes: assembled, panel off, exploded, airflow, showcase. Side panel: glass, ghost, off. Camera presets and focus on selection.
 - Look tab: case colour presets, lighting presets, background, RGB effect/intensity/colour per target and per fan.
+- Builder layout: at 1120px and wider, the workspace has three columns. From 700px to 1119px, it uses a collapsible side panel. Narrower screens use a compact bottom sheet that expands from the Parts, Details and Planner controls. The View menu keeps camera, panel, assembly, display and screenshot controls within reach, and selected hardware is identified below the canvas.
 - Part detail tab: specifications, price override, fan direction, reference link, note that the model is representative.
 
 ## Undo and redo
@@ -17,11 +18,11 @@ Shortcuts (not while typing in a field): `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` o
 
 ## Build checklist
 
-Summary tab. Steps follow assembly order: case, motherboard, processor, cooler, memory, storage, graphics card (only required when the processor has no integrated graphics), power supply, case fans (optional), compatibility, power. Each step is done, to do, needs attention or optional, derived from the compatibility report. The first unfinished step is expanded with practical guidance and a Choose button.
+Summary tab. Steps follow assembly order: case, motherboard, processor, cooler, memory, storage, graphics card (only required when the processor has no integrated graphics), power supply, case fans (optional), compatibility, power. Each step is done, to do, needs attention or optional, derived from the compatibility report. The first unfinished step includes practical guidance and a Choose button. When complete, the checklist collapses into a completion summary.
 
 ## Compatibility
 
-Compatible / warning / incompatible / insufficient data / incomplete. Each issue explains itself, and "Show alternatives" lists catalog parts that clear it without making the build worse. See [compatibility-engine.md](compatibility-engine.md).
+Compatible / warning / incompatible / insufficient data / incomplete. Summary, Planner and Upgrade ideas link compatibility findings to affected parts. Inspecting a part highlights it in 3D and opens its details. "Show alternatives" in Summary lists catalog parts that clear the finding without making the build worse. See [compatibility-engine.md](compatibility-engine.md).
 
 ## Collected prices
 
@@ -29,7 +30,7 @@ Prices can be collected periodically by a scheduled GitHub Actions job and shown
 
 ## Plan a build and upgrade path
 
-Summary tab. Choose a use case, keep any installed parts you want, and get up to three verified compatible builds inside the budget (best fit, balanced, lowest cost) with the reasons. An upgrade path lists compatible upgrade steps one at a time within an extra budget. Both are deterministic and compare specifications only. See [recommendation-methodology.md](recommendation-methodology.md).
+The Planner is a dedicated tab, with direct access on phones and tablets. Enter a budget shared with Summary, choose a use case, and optionally keep installed parts. Results include up to three options that pass the applicable compatibility rules, their differences and their specification limits. Common notices appear once where possible. Preview an option in the existing 3D workspace, inspect its price and compatibility, then cancel or apply it as one undoable edit. The saved copy updates when you save the build. An upgrade path lists compatible upgrade steps within an extra budget. Both recommendations are deterministic and compare specifications only. See [recommendation-methodology.md](recommendation-methodology.md).
 
 ## Not checked, clearances and connections
 
@@ -37,7 +38,7 @@ The Summary lists checks SpecCraft could not make for lack of data, plus a conne
 
 ## Pricing and budget
 
-Reference price per part, per-part custom price, total, budget in USD or KHR with remaining/over amount, configurable KHR rate. See [pricing.md](pricing.md).
+Reference price per part, per-part custom price, and total. The Summary shows the configured budget, remaining or over-budget amount, and percentage used. USD and KHR use the existing configurable exchange rate. See [pricing.md](pricing.md).
 
 ## Power
 
@@ -53,11 +54,11 @@ Ten complete presets with no compatibility errors. On My builds, entering a budg
 
 ## Saved builds, comparison, import and export
 
-Save up to 50 builds with a thumbnail; compare parts or builds side by side; export JSON, CSV, PDF (English), image, or copy a text summary. Imports are size-limited, schema-validated and reconciled against the catalog (unknown ids are dropped and reported). Share links encode the build in the URL (`/builder?b=...`) without a server; price overrides are not shared.
+Save up to 50 builds with a compact 3D thumbnail when WebGL capture is available. Saved builds support list and grid layouts. You can compare parts or builds side by side; export JSON, CSV, PDF (English), image, or copy a text summary. Imports are size-limited, schema-validated and reconciled against the catalog (unknown ids are dropped and reported). Share links encode the build in the URL (`/builder?b=...`) without a server; price overrides are not shared.
 
 ## Explorer and guides
 
-Browse the catalog by category with a 3D preview and a "fits your build" indicator; nine short guides in English and Khmer.
+Browse the catalog by category with a procedural 3D preview and explicit compatibility labels. The filter can hide confirmed incompatibilities. Representative model qualifiers appear below the product name. Guides in English and Khmer link to the relevant part in your build, a matching assembly step or a filtered Explorer view.
 
 ## Catalog accuracy, Explorer and custom parts
 
@@ -73,7 +74,7 @@ A 12-step guide walks through the build in order. Parts appear in the 3D view in
 
 ## Build management
 
-Saved builds can be marked as favorites, given one of six categories and free-text notes, searched, filtered and sorted by recent change, recent opening or name. Organizing data lives with the saved copy, not inside the build, so JSON exports and share links are unchanged. The Summary tab's export menu opens a printable shopping list and a printable assembly checklist (use the browser's print dialog to print or save as PDF).
+Saved builds can be marked as favorites, given one of six categories and free-text notes, searched, filtered and sorted by recent change, recent opening or name. Organizing data lives with the saved copy, not inside the build, so JSON exports and share links are unchanged. The Summary tab's export menu opens a printable shopping list and a printable assembly checklist. Both use A4 sizing and hide navigation and controls in print. The shopping list includes specifications, quantities, prices and compatibility findings.
 
 ## Glossary and part explanations
 

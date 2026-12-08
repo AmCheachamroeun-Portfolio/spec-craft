@@ -77,13 +77,17 @@ export function Checklist() {
       }
     >
       {list.complete ? (
-        <p className="mb-2 text-[13px] font-medium text-ok">{t('checklist.complete')}</p>
-      ) : null}
-      <ol className="-mx-2 space-y-px">
-        {list.steps.map((step) => (
-          <StepRow key={step.id} step={step} isNext={step.id === list.next} />
-        ))}
-      </ol>
+        <details>
+          <summary className="cursor-pointer text-[13px] font-medium text-ok">{t('checklist.complete')}</summary>
+          <ol className="mt-2 space-y-px">
+            {list.steps.map((step) => <StepRow key={step.id} step={step} isNext={false} />)}
+          </ol>
+        </details>
+      ) : (
+        <ol className="-mx-2 space-y-px">
+          {list.steps.map((step) => <StepRow key={step.id} step={step} isNext={step.id === list.next} />)}
+        </ol>
+      )}
     </Section>
   )
 }

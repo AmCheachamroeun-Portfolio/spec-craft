@@ -35,21 +35,21 @@ Run `pnpm build && pnpm preview` and test in Chrome, plus Safari or Firefox, and
 - [ ] RGB effects and per-fan colours; lighting and background presets.
 - [ ] Settings quality low, medium and high; the scene stays smooth and legible.
 - [ ] Browser with WebGL disabled: a clear message instead of a blank page.
-- [ ] Switch tabs or sleep the device: the scene recovers.
+- [ ] Switch tabs or sleep the device. Force loss and restoration where the browser exposes the test extension. Let restoration time out and verify Retry 3D view, then cross-check on a real GPU with Safari and Firefox.
 
-## New in this round (not yet looked at in a browser)
+## Workspace, assembly and collection
 
 - [ ] Assembly guide: Assemble tab, all 12 steps with a full build and with a build missing a processor or motherboard. Parts slide in at the right step; the board and its parts start beside the case and move in at step 7; the camera focuses each step's part; the last step closes the panel; ending the guide restores the earlier view.
-- [ ] Toolbar on the right of the 3D view: auto-rotate, fan spin, clearance view (select a graphics card and an air cooler), isolate and hide, "show hidden". Check it does not cover the mode bar or the clearance panel on a phone.
+- [ ] Open the View menu in both languages. Exercise auto-rotate, fan spin, clearance view for a GPU and air cooler, isolation, hide, and show hidden. Check selected-part names and clearance readings remain reachable on a phone.
 - [ ] Explorer: filters, favorites, recently viewed, compare up to three, add a custom part, edit and delete it, reload (custom parts remain).
-- [ ] Planner: each of the 16 profiles, requirements form, locked parts, preference effects, "compare with your current build" table, upgrade path before/after.
-- [ ] Saved builds: favorite, category, notes (type, click away, reload), search, sort, favorites filter, last-opened line.
+- [ ] Planner: each of the 16 profiles, requirements form, locked parts, preference effects, comparison and upgrade path. Preview with unsaved changes, inspect a compatibility finding, cancel, preview again, apply, and undo. Check that the saved copy updates only on save.
+- [ ] Saved builds: list and grid, reload a new thumbnail, resave after changing hardware, check an older build with no thumbnail. Verify favorite, category, notes (type, click away, reload), search, sort, favorites filter, last-opened line.
 - [ ] Printable shopping list and checklist: from Summary > Export, then the browser print preview (no header, footer or cut-off content; Khmer text prints).
 - [ ] Glossary page and the "Terms for this part" section in English and Khmer; Replacement options swap a part and can be undone.
 
 ## Layout and accessibility
 
-- [ ] Desktop, tablet and phone widths: no horizontal scroll, panels reachable, the viewport is large.
+- [ ] Desktop three-column view, tablet portrait and landscape with the side panel open and collapsed, and phone with the bottom sheet compact and expanded. Check safe areas and touch orbit/pinch on a physical phone.
 - [ ] Keyboard only: skip link, tab order, picker, dialogs close with Escape, visible focus.
 - [ ] Screen reader: checklist steps announce their state; compatibility status is not colour only.
 - [ ] Reduced motion enabled in the OS: animations are shortened or off.

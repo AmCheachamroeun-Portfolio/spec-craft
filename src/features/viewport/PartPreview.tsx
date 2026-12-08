@@ -1,6 +1,6 @@
 import { Bounds, Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
 import type { CatalogItem } from '@/features/catalog/catalog'
@@ -30,36 +30,19 @@ function Oriented({ rotations, children }: { rotations: Euler3[]; children: Reac
   return rotations.reduce<ReactNode>((inner, rotation, index) => <group key={index} rotation={rotation}>{inner}</group>, children) as ReactElement
 }
 
-function webglAvailable(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
-
 /** A single catalog part on a neutral stage. Drag to rotate, scroll or pinch to zoom. */
 export default function PartPreview({ item }: { item: CatalogItem }) {
   const { t } = useTranslation()
-  const [supported] = useState(webglAvailable)
   const entry = MODEL_REGISTRY[item.model.builder]
   const rotations = DISPLAY_ROTATION[item.category] ?? []
   const profile = QUALITY_PROFILES.medium
   const Model = entry.Component
 
-  if (!supported) {
-    return (
-      <div className="grid h-full place-items-center p-4 text-center text-[13px] text-fg-muted">{t('viewport.noWebglBody')}</div>
-    )
-  }
-
   return (
-    <ErrorBoundary fallback={() => <div className="grid h-full place-items-center p-4 text-[13px] text-fg-muted">{t('viewport.errorBody')}</div>}>
+    <ErrorBoundary key={item.id} fallback={() => <div className="grid h-full place-items-center p-4 text-center text-[13px] text-fg-muted">{t('viewport.noWebglBody')}</div>}>
       <Canvas
-        key={item.id}
         frameloop="demand"
-        dpr={[1, 1.75]}
+        dpr={profile.dpr}
         camera={{ fov: 30, near: 0.01, far: 10, position: [0.35, 0.3, 0.6] }}
         gl={{ antialias: true, alpha: true }}
         onCreated={({ gl }) => {

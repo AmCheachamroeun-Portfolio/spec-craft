@@ -14,7 +14,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     key: { color: '#ffffff', intensity: 2.5, position: [-1.1, 1.6, 1.4] },
     fill: { color: '#dfe8ff', intensity: 0.9, position: [1.4, 0.6, 0.8] },
     rim: { color: '#ffffff', intensity: 1.4, position: [0.4, 1.0, -1.5] },
-    ambient: 0.32,
+    ambient: 0.38,
     env: 0.85,
   },
   warm: {
@@ -34,8 +34,8 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
   dim: {
     key: { color: '#b9c4ff', intensity: 1.8, position: [-1.1, 1.4, 1.3] },
     fill: { color: '#6a7bb8', intensity: 0.35, position: [1.4, 0.5, 0.9] },
-    rim: { color: '#9fb0ff', intensity: 0.7, position: [0.4, 1.0, -1.5] },
-    ambient: 0.22,
+    rim: { color: '#9fb0ff', intensity: 1.05, position: [0.4, 1.0, -1.5] },
+    ambient: 0.29,
     env: 0.7,
   },
 }

@@ -1,13 +1,25 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEmptyBuild } from '@/features/build/model'
 import { STORAGE_KEYS } from '@/lib/storage'
 import { need } from '@/test-helpers'
 
+const loadedStores: (typeof import('./build'))[] = []
+
 /** Loads a fresh copy of the build store, so each test sees its own localStorage at start-up. */
 async function freshStore() {
   vi.resetModules()
-  return import('./build')
+  const store = await import('./build')
+  loadedStores.push(store)
+  return store
 }
+
+afterEach(() => {
+  // Finish debounced saves before the next test seeds its own storage.
+  for (const store of loadedStores.splice(0)) {
+    store.flushBuildSave()
+    window.removeEventListener('pagehide', store.flushBuildSave)
+  }
+})
 
 describe('build store: editing and history', () => {
   beforeEach(() => localStorage.clear())
@@ -129,5 +141,30 @@ describe('build store: persistence and recovery', () => {
     const { useBuild } = await freshStore()
     expect(useBuild.getState().recovered).toBe(true)
     expect(localStorage.getItem(`speccraft:corrupt:${STORAGE_KEYS.activeBuild}`)).not.toBeNull()
+  })
+})
+
+describe('saved build thumbnails', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('keeps legacy thumbnails through metadata edits and ignores a capture of superseded hardware', async () => {
+    vi.resetModules()
+    const { useLibrary } = await import('./library')
+    const library = useLibrary.getState()
+    const build = createEmptyBuild('Original')
+    const legacy = 'data:image/png;base64,bGVnYWN5'
+    const snapshot = 'data:image/webp;base64,c25hcHNob3Q='
+
+    library.save(build, legacy)
+    library.rename(build.id, 'Renamed')
+    expect(useLibrary.getState().builds[0]?.thumbnail).toBe(legacy)
+
+    const changed = { ...build, name: 'Renamed', cpuId: 'amd-ryzen-5-7600' }
+    library.save(changed)
+    library.setThumbnail(build, snapshot)
+    expect(useLibrary.getState().builds[0]?.thumbnail).toBeUndefined()
+
+    library.setThumbnail(changed, snapshot)
+    expect(useLibrary.getState().builds[0]?.thumbnail).toBe(snapshot)
   })
 })

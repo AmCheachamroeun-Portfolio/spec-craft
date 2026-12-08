@@ -61,7 +61,7 @@ export function App() {
               </Suspense>
             </ErrorBoundary>
           </main>
-          <div className="print:hidden">
+          <div className="app-footer print:hidden">
             <Footer />
           </div>
         </div>

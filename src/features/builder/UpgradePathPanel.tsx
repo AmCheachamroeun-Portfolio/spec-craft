@@ -10,8 +10,10 @@ import { Section } from '@/shared/ui/section'
 import { notify } from '@/shared/ui/toast'
 import { useBuild } from '@/stores/build'
 import { useSettings } from '@/stores/settings'
-import { useAnalysis, useMoney } from './analysis'
+import { useAnalysis, useIssueText, useMoney } from './analysis'
 import type { UseCaseId } from '@/features/recommend/useCases'
+import { evaluateBuild } from '@/features/compat/engine'
+import { WarningLinks } from './WarningLinks'
 import { BuildDiff } from './BuildDiff'
 
 /** Keeps identity, fans, appearance and prices; takes only the upgraded parts. */
@@ -29,13 +31,27 @@ function applyParts(current: Build, planned: Build): Build {
 /** Step-by-step upgrades inside an extra budget. The use case comes from the planner above it. */
 export function UpgradePathPanel({ useCase }: { useCase: UseCaseId }) {
   const { t } = useTranslation()
-  const { build } = useAnalysis()
+  const { build, parts, report } = useAnalysis()
+  const issueText = useIssueText()
   const money = useMoney()
   const currency = useSettings((s) => s.currency)
   const khrRate = useSettings((s) => s.khrRate)
   const headroom = useSettings((s) => s.headroomPercent)
   const [text, setText] = useState('')
-  const [path, setPath] = useState<UpgradePath | null>(null)
+  const [result, setResult] = useState<{
+    build: Build
+    path: UpgradePath
+    useCase: UseCaseId
+    headroom: number
+    text: string
+  } | null>(null)
+  const path =
+    result?.build === build &&
+    result.useCase === useCase &&
+    result.headroom === headroom &&
+    result.text === text
+      ? result.path
+      : null
 
   const run = () => {
     const value = Number(text)
@@ -43,7 +59,13 @@ export function UpgradePathPanel({ useCase }: { useCase: UseCaseId }) {
       text.trim() !== '' && Number.isFinite(value) && value > 0
         ? displayToUsd(value, currency, khrRate)
         : 0
-    setPath(planUpgradePath({ build, extraBudgetUsd: extra, useCase, headroomPercent: headroom }))
+    setResult({
+      build,
+      useCase,
+      headroom,
+      text,
+      path: planUpgradePath({ build, extraBudgetUsd: extra, useCase, headroomPercent: headroom }),
+    })
   }
 
   const last = path?.steps.at(-1)
@@ -66,15 +88,40 @@ export function UpgradePathPanel({ useCase }: { useCase: UseCaseId }) {
         </Button>
       </div>
       {path && path.status !== 'ok' ? (
-        <p role="status" className="mt-3 text-[13px] text-fg-muted">
-          {t(`upgradePath.status.${path.status}`)}
-        </p>
+        <div className="mt-3 text-[13px] text-fg-muted">
+          <p role="status">{t(`upgradePath.status.${path.status}`)}</p>
+          {path.status === 'build-incompatible' ? (
+            <ul className="mt-2 space-y-2">
+              {report.issues
+                .filter(
+                  (issue) => issue.severity === 'incompatible' || issue.severity === 'insufficient',
+                )
+                .map((issue) => (
+                  <li key={issue.id}>
+                    {issueText(issue)}
+                    <WarningLinks parts={parts} categories={issue.categories} />
+                  </li>
+                ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
       {path?.status === 'ok' ? (
         <>
           <ol className="mt-3 space-y-2">
             {path.steps.map((step, index) => {
               const before = index === 0 ? path.scoreBefore : path.steps[index - 1]!.scoreAfter
+              const previousBuild = path.steps[index - 1]?.build ?? build
+              const previousIssues = step.newWarnings
+                ? evaluateBuild(previousBuild, headroom).issues
+                : []
+              const warnings = step.newWarnings
+                ? evaluateBuild(step.build, headroom).issues.filter(
+                    (issue) =>
+                      issue.severity === 'warning' &&
+                      !previousIssues.some((previous) => previous.id === issue.id),
+                  )
+                : []
               return (
                 <li
                   key={`${step.category}-${step.to.id}`}
@@ -102,9 +149,19 @@ export function UpgradePathPanel({ useCase }: { useCase: UseCaseId }) {
                     {t('upgradePath.gain', { before, after: step.scoreAfter })}
                   </p>
                   {step.newWarnings > 0 ? (
-                    <p className="text-xs text-warn">
-                      {t('upgradePath.warnings', { count: step.newWarnings })}
-                    </p>
+                    <details className="text-xs">
+                      <summary className="cursor-pointer text-warn">
+                        {t('upgradePath.warnings', { count: step.newWarnings })}
+                      </summary>
+                      <ul className="space-y-2 pt-1">
+                        {warnings.map((issue) => (
+                          <li key={issue.id}>
+                            {issueText(issue)}
+                            <WarningLinks parts={parts} categories={issue.categories} />
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   ) : null}
                 </li>
               )
@@ -129,7 +186,7 @@ export function UpgradePathPanel({ useCase }: { useCase: UseCaseId }) {
               if (!last) return
               const state = useBuild.getState()
               state.replaceBuild(applyParts(state.build, last.build))
-              setPath(null)
+              setResult(null)
               notify(t('upgradePath.applied'))
             }}
           >

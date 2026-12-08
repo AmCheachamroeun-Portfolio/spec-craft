@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { ConfirmDialog } from '@/shared/ui/confirm'
 import { Select, TextInput } from '@/shared/ui/field'
+import { Segmented } from '@/shared/ui/segmented'
 import { StatusLabel } from '@/shared/ui/status'
 import { notify } from '@/shared/ui/toast'
 import { BUILD_CATEGORIES, MAX_NOTES_CHARS, useLibrary, type BuildCategory, type SavedBuild } from '@/stores/library'
@@ -50,10 +51,18 @@ function Facts({ build }: { build: Build }) {
 }
 
 function Thumb({ src, alt }: { src?: string; alt: string }) {
+  const [failed, setFailed] = useState(false)
   return (
     <div className="grid aspect-[16/10] place-items-center overflow-hidden rounded-control border border-line bg-surface-3">
-      {src ? (
-        <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
+      {src && !failed ? (
+        <img
+          src={src}
+          alt={alt}
+          className="h-full w-full object-cover"
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
       ) : (
         <Cpu aria-hidden className="text-fg-subtle" size={28} strokeWidth={1.5} />
       )}
@@ -63,6 +72,7 @@ function Thumb({ src, alt }: { src?: string; alt: string }) {
 
 function SavedCard({
   entry,
+  compact,
   selected,
   canSelect,
   onSelect,
@@ -70,6 +80,7 @@ function SavedCard({
   onDelete,
 }: {
   entry: SavedBuild
+  compact: boolean
   selected: boolean
   canSelect: boolean
   onSelect: (checked: boolean) => void
@@ -91,117 +102,156 @@ function SavedCard({
   }
 
   return (
-    <li className={cn('rounded-panel border bg-surface p-3 transition-colors', selected ? 'border-accent-strong' : 'border-line')}>
-      <Thumb src={entry.thumbnail} alt={t('builds.thumbAlt', { name: entry.build.name })} />
-      <div className="mt-3 flex items-start justify-between gap-2">
-        {editing ? (
-          <form
-            className="flex-1"
-            onSubmit={(e) => {
-              e.preventDefault()
-              commit()
+    <li
+      className={cn(
+        'rounded-panel border bg-surface p-3 transition-colors',
+        compact &&
+          'grid grid-cols-[minmax(72px,29%)_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4',
+        selected ? 'border-accent-strong' : 'border-line',
+      )}
+    >
+      <Thumb
+        key={entry.thumbnail}
+        src={entry.thumbnail}
+        alt={t('builds.thumbAlt', { name: entry.build.name })}
+      />
+      <div className="min-w-0">
+        <div className={cn('flex flex-wrap items-start gap-x-2 gap-y-1', !compact && 'mt-3')}>
+          {editing ? (
+            <form
+              className="flex-1"
+              onSubmit={(e) => {
+                e.preventDefault()
+                commit()
+              }}
+            >
+              <TextInput
+                autoFocus
+                aria-label={t('summary.name')}
+                value={draft}
+                maxLength={80}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={commit}
+                onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
+              />
+            </form>
+          ) : (
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold break-words">{entry.build.name}</h3>
+              <p className="text-xs text-fg-subtle">{t('builds.updated', { date })}</p>
+            </div>
+          )}
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-pressed={Boolean(entry.favorite)}
+            aria-label={entry.favorite ? t('builds.unfavorite') : t('builds.favorite')}
+            title={entry.favorite ? t('builds.unfavorite') : t('builds.favorite')}
+            onClick={() => setMeta(entry.build.id, { favorite: !entry.favorite })}
+          >
+            <Star size={15} className={entry.favorite ? 'fill-current text-warn' : ''} />
+          </Button>
+          <label className="flex shrink-0 items-center gap-1.5 text-xs text-fg-muted">
+            <input
+              type="checkbox"
+              className="size-3.5 accent-[var(--color-accent-strong)]"
+              checked={selected}
+              disabled={!selected && !canSelect}
+              onChange={(e) => onSelect(e.target.checked)}
+            />
+            {t('builds.compare')}
+          </label>
+        </div>
+        <Facts build={entry.build} />
+        <details className="mt-2 text-[13px]">
+          <summary className="cursor-pointer text-fg-muted hover:text-fg">
+            {entry.category ? t(`builds.categories.${entry.category}`) : t('builds.organize')}
+          </summary>
+          <div className="mt-1.5">
+            <div>
+              <label className="sr-only" htmlFor={`category-${entry.build.id}`}>
+                {t('builds.category')}
+              </label>
+              <Select
+                id={`category-${entry.build.id}`}
+                value={entry.category ?? ''}
+                onChange={(e) =>
+                  setMeta(entry.build.id, {
+                    category: (e.target.value || null) as BuildCategory | null,
+                  })
+                }
+              >
+                <option value="">{t('builds.noCategory')}</option>
+                {BUILD_CATEGORIES.map((id) => (
+                  <option key={id} value={id}>
+                    {t(`builds.categories.${id}`)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <details className="mt-2 text-[13px]">
+              <summary className="cursor-pointer text-fg-muted hover:text-fg">
+                {entry.notes ? t('builds.notesFilled') : t('builds.notes')}
+              </summary>
+              <textarea
+                aria-label={t('builds.notes')}
+                className="mt-1.5 min-h-20 w-full rounded-control border border-line bg-surface-2 p-2 text-[13px]"
+                maxLength={MAX_NOTES_CHARS}
+                placeholder={t('builds.notesPlaceholder')}
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                onBlur={() =>
+                  notesDraft !== (entry.notes ?? '') &&
+                  setMeta(entry.build.id, { notes: notesDraft })
+                }
+              />
+            </details>
+            {entry.lastOpenedAt ? (
+              <p className="mt-1.5 text-xs text-fg-subtle">
+                {t('builds.lastOpened', {
+                  date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+                    new Date(entry.lastOpenedAt),
+                  ),
+                })}
+              </p>
+            ) : null}
+          </div>
+        </details>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <Button variant="primary" size="sm" className="flex-1" onClick={onOpen}>
+            {t('builds.open')}
+          </Button>
+          <Button
+            size="icon"
+            variant="secondary"
+            aria-label={t('builds.rename')}
+            title={t('builds.rename')}
+            onClick={() => {
+              setDraft(entry.build.name)
+              setEditing(true)
             }}
           >
-            <TextInput
-              autoFocus
-              aria-label={t('summary.name')}
-              value={draft}
-              maxLength={80}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
-              onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
-            />
-          </form>
-        ) : (
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold">{entry.build.name}</h3>
-            <p className="text-xs text-fg-subtle">{t('builds.updated', { date })}</p>
-          </div>
-        )}
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-pressed={Boolean(entry.favorite)}
-          aria-label={entry.favorite ? t('builds.unfavorite') : t('builds.favorite')}
-          title={entry.favorite ? t('builds.unfavorite') : t('builds.favorite')}
-          onClick={() => setMeta(entry.build.id, { favorite: !entry.favorite })}
-        >
-          <Star size={15} className={entry.favorite ? 'fill-current text-warn' : ''} />
-        </Button>
-        <label className="flex shrink-0 items-center gap-1.5 text-xs text-fg-muted">
-          <input
-            type="checkbox"
-            className="size-3.5 accent-[var(--color-accent-strong)]"
-            checked={selected}
-            disabled={!selected && !canSelect}
-            onChange={(e) => onSelect(e.target.checked)}
-          />
-          {t('builds.compare')}
-        </label>
-      </div>
-      <Facts build={entry.build} />
-      <div className="mt-2">
-        <label className="sr-only" htmlFor={`category-${entry.build.id}`}>
-          {t('builds.category')}
-        </label>
-        <Select
-          id={`category-${entry.build.id}`}
-          value={entry.category ?? ''}
-          onChange={(e) => setMeta(entry.build.id, { category: (e.target.value || null) as BuildCategory | null })}
-        >
-          <option value="">{t('builds.noCategory')}</option>
-          {BUILD_CATEGORIES.map((id) => (
-            <option key={id} value={id}>
-              {t(`builds.categories.${id}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <details className="mt-2 text-[13px]">
-        <summary className="cursor-pointer text-fg-muted hover:text-fg">{entry.notes ? t('builds.notesFilled') : t('builds.notes')}</summary>
-        <textarea
-          aria-label={t('builds.notes')}
-          className="mt-1.5 min-h-20 w-full rounded-control border border-line bg-surface-2 p-2 text-[13px]"
-          maxLength={MAX_NOTES_CHARS}
-          placeholder={t('builds.notesPlaceholder')}
-          value={notesDraft}
-          onChange={(e) => setNotesDraft(e.target.value)}
-          onBlur={() => notesDraft !== (entry.notes ?? '') && setMeta(entry.build.id, { notes: notesDraft })}
-        />
-      </details>
-      {entry.lastOpenedAt ? (
-        <p className="mt-1.5 text-xs text-fg-subtle">
-          {t('builds.lastOpened', { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(entry.lastOpenedAt)) })}
-        </p>
-      ) : null}
-      <div className="mt-3 flex items-center gap-1.5">
-        <Button variant="primary" size="sm" className="flex-1" onClick={onOpen}>
-          {t('builds.open')}
-        </Button>
-        <Button
-          size="icon"
-          variant="secondary"
-          aria-label={t('builds.rename')}
-          title={t('builds.rename')}
-          onClick={() => {
-            setDraft(entry.build.name)
-            setEditing(true)
-          }}
-        >
-          <Pencil size={14} />
-        </Button>
-        <Button
-          size="icon"
-          variant="secondary"
-          aria-label={t('builds.duplicate')}
-          title={t('builds.duplicate')}
-          onClick={() => !duplicate(entry.build.id) && notify(t('builds.full'), 'error')}
-        >
-          <Copy size={14} />
-        </Button>
-        <Button size="icon" variant="danger" aria-label={t('builds.delete')} title={t('builds.delete')} onClick={onDelete}>
-          <Trash2 size={14} />
-        </Button>
+            <Pencil size={14} />
+          </Button>
+          <Button
+            size="icon"
+            variant="secondary"
+            aria-label={t('builds.duplicate')}
+            title={t('builds.duplicate')}
+            onClick={() => !duplicate(entry.build.id) && notify(t('builds.full'), 'error')}
+          >
+            <Copy size={14} />
+          </Button>
+          <Button
+            size="icon"
+            variant="danger"
+            aria-label={t('builds.delete')}
+            title={t('builds.delete')}
+            onClick={onDelete}
+          >
+            <Trash2 size={14} />
+          </Button>
+        </div>
       </div>
     </li>
   )
@@ -225,6 +275,8 @@ export default function BuildsPage() {
   const remove = useLibrary((s) => s.remove)
   const { open, dialog } = useOpenBuild()
   const [selected, setSelected] = useState<string[]>([])
+  const [layout, setLayout] = useState<'list' | 'grid' | null>(null)
+  const activeLayout = layout ?? (builds.length <= 3 ? 'list' : 'grid')
   const [filter, setFilter] = useState<BuildFilter>(DEFAULT_BUILD_FILTER)
   const visibleBuilds = useMemo(() => filterBuilds(builds, filter), [builds, filter])
   const [deleting, setDeleting] = useState<SavedBuild | null>(null)
@@ -322,6 +374,18 @@ export default function BuildsPage() {
         >
           {t('builds.savedHeading')} · {builds.length}
         </Heading>
+        {builds.length > 0 ? (
+          <Segmented
+            className="mb-3"
+            label={t('builds.cardLayout')}
+            value={activeLayout}
+            onChange={setLayout}
+            options={[
+              { value: 'list', label: t('builds.listView') },
+              { value: 'grid', label: t('builds.gridView') },
+            ]}
+          />
+        ) : null}
         {builds.length > 1 ? (
           <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
             <TextInput
@@ -364,11 +428,17 @@ export default function BuildsPage() {
             <p className="mx-auto mt-1 max-w-md text-[13px] text-fg-muted">{t('builds.emptyBody')}</p>
           </div>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul
+            className={cn(
+              'grid gap-3',
+              activeLayout === 'grid' ? 'sm:grid-cols-2 lg:grid-cols-3' : 'max-w-4xl',
+            )}
+          >
             {visibleBuilds.map((entry) => (
               <SavedCard
                 key={entry.build.id}
                 entry={entry}
+                compact={activeLayout === 'list'}
                 selected={selected.includes(entry.build.id)}
                 canSelect={selected.length < MAX_COMPARE}
                 onSelect={(checked) => toggle(entry.build.id, checked)}

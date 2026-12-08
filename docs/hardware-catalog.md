@@ -33,6 +33,8 @@ Each part has `verification` (`verified`, `partial`, `unverified`), `modelNumber
 
 Custom parts (`custom-` ids, up to 60) are validated with the same schemas, forced to `unverified` with no source, and stored in the browser (`STORAGE_KEYS.customParts`). `listItems` returns curated parts only; `listAllItems` adds custom ones for the Explorer, picker and compare page.
 
+The current catalog contains 82 curated items. All 82 are `unverified`, with zero recorded manufacturer verification URLs, exact model numbers or product-page URLs in the catalog JSON. Where available, the interface links to the manufacturer's site as a starting point. The Explorer shows procedural previews and category icons using the project's own assets. Representative GPU dimensions remain labelled, and the 3D previews depict part geometry for inspection rather than exact retail product appearances.
+
 ## Adding a part
 
 1. Add an object to the right JSON file following a neighbouring entry. Use a kebab-case id.

@@ -27,7 +27,7 @@ Each step also carries a plain-language common mistake. The same text is reused 
 
 ## Viewer controls
 
-Toolbar on the right of the 3D view: start or end the guide, auto-rotate, fan spin, clearance view, isolate selected part, hide selected part. Starting the guide removes the side panel and clears isolation; the last step closes the panel. Ending it restores the previous panel and view mode.
+Use View to start or end the guide, auto-rotate, spin fans, show clearances, isolate a selected part, or hide it. Progress and navigation stay visible while instructions scroll. Starting the guide removes the side panel and clears isolation; the last step closes the panel. Ending it restores the previous panel and view mode.
 
 ## What it is not
 

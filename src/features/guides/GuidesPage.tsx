@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { useBuild } from '@/stores/build'
 import { CATEGORY_ICON } from '@/features/builder/categories'
 import { Glossary } from './GlossaryPage'
 import { GUIDE_SECTIONS, GUIDES } from './guides'
@@ -14,7 +15,7 @@ function Index() {
         <p className="mt-1 max-w-2xl text-fg-muted">{t('guides.intro')}</p>
       </header>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {GUIDES.map((guide, index) => {
+        {GUIDES.map((guide) => {
           const Icon = CATEGORY_ICON[guide.category]
           return (
             <li key={guide.slug}>
@@ -24,7 +25,6 @@ function Index() {
               >
                 <span className="flex items-center gap-2 text-fg-subtle">
                   <Icon size={16} aria-hidden />
-                  <span className="tabular text-xs">{String(index + 1).padStart(2, '0')}</span>
                 </span>
                 <span className="mt-3 text-[15px] font-semibold leading-snug">{t(`guides.${guide.slug}.title`)}</span>
                 <span className="mt-1 text-[13px] text-fg-muted">{t(`guides.${guide.slug}.summary`)}</span>
@@ -49,13 +49,20 @@ function Index() {
   )
 }
 
+const ASSEMBLY_LINKS = {
+  cpu: 'cpu', gpu: 'gpu', memory: 'memory', storage: 'drives', psu: 'psu',
+  cooling: 'airCooler', airflow: 'liquidFans', case: 'prepare', assembly: 'board',
+} as const
+
 function Article({ slug }: { slug: string }) {
   const { t } = useTranslation()
+  const liquid = useBuild((s) => s.build.coolerMount !== null)
   const index = GUIDES.findIndex((g) => g.slug === slug)
   const guide = GUIDES[index]
   if (!guide) return <Navigate to="/guides" replace />
   const prev = GUIDES[index - 1]
   const next = GUIDES[index + 1]
+  const assemblyStep = slug === 'cooling' && liquid ? 'liquidFans' : ASSEMBLY_LINKS[guide.slug]
   return (
     <article className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <Link to="/guides" className="inline-flex items-center gap-1.5 text-[13px] text-fg-muted hover:text-fg">
@@ -74,17 +81,23 @@ function Article({ slug }: { slug: string }) {
       </div>
       <div className="mt-10 flex flex-wrap gap-2">
         <Link
-          to={`/explorer?c=${guide.category}`}
+          to={`/explorer?c=${guide.category}${guide.category === 'ram' ? '&fits=1' : ''}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line bg-surface-2 px-3.5 text-[13px] font-medium hover:bg-surface-3"
         >
           <BookOpen size={15} aria-hidden />
-          {t('guides.explore')}
+          {t(guide.category === 'ram' ? 'guides.exploreFits' : 'guides.explore')}
         </Link>
         <Link
-          to="/builder"
+          to={`/builder?inspect=${guide.category}`}
           className="inline-flex h-9 items-center rounded-control bg-primary px-3.5 text-[13px] font-medium text-primary-fg hover:opacity-90"
         >
-          {t('guides.tryBuilder')}
+          {t('guides.inspectBuild')}
+        </Link>
+        <Link
+          to={`/builder?assembly=${assemblyStep}`}
+          className="inline-flex min-h-9 items-center rounded-control border border-line bg-surface-2 px-3.5 text-[13px] font-medium hover:bg-surface-3"
+        >
+          {t('guides.installIn3d')}
         </Link>
       </div>
       <nav aria-label={t('guides.pager')} className="mt-10 flex justify-between gap-4 border-t border-line pt-4 text-[13px]">

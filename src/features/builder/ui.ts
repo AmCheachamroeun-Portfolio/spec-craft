@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Build } from '@/features/build/types'
 import type { Category } from '@/features/catalog/schemas'
 
 export interface PickerTarget {
@@ -11,9 +12,16 @@ export interface PickerTarget {
   fillZone?: boolean
 }
 
-export type RightTab = 'summary' | 'part' | 'look' | 'assemble'
+export type RightTab = 'summary' | 'planner' | 'part' | 'look' | 'assemble'
+
+export interface PlannerPreview {
+  base: Build
+  build: Build
+}
 
 interface BuilderUi {
+  preview: PlannerPreview | null
+  setPreview: (preview: PlannerPreview | null) => void
   picker: PickerTarget | null
   rightTab: RightTab
   openPicker: (target: PickerTarget) => void
@@ -22,6 +30,8 @@ interface BuilderUi {
 }
 
 export const useBuilderUi = create<BuilderUi>()((set) => ({
+  preview: null,
+  setPreview: (preview) => set({ preview }),
   picker: null,
   rightTab: 'summary',
   openPicker: (picker) => set({ picker }),

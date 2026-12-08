@@ -308,7 +308,7 @@
    "name": "AMD Radeon RX 7800 XT (representative partner design)",
    "manufacturer": "AMD",
    "category": "gpu",
-   "description": "16 GB card. AMD sells no reference model, so dimensions represent a typical dual-fan partner design.",
+   "description": "16 GB card with representative dual-fan partner dimensions. Check the dimensions of the specific model before buying.",
    "price": {
     "amountUsd": 499
    },
@@ -372,7 +372,7 @@
    "name": "AMD Radeon RX 9070 XT (representative partner design)",
    "manufacturer": "AMD",
    "category": "gpu",
-   "description": "16 GB card. Dimensions represent a typical triple-fan partner design, since AMD sells no reference model.",
+   "description": "16 GB card with representative triple-fan partner dimensions. Check the dimensions of the specific model before buying.",
    "price": {
     "amountUsd": 599
    },

@@ -1,99 +1,196 @@
-import { Canvas } from '@react-three/fiber'
-import { PerformanceMonitor } from '@react-three/drei'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
+import { useDisplayedBuild } from '@/features/builder/preview'
 import { ErrorBoundary } from '@/shared/ErrorBoundary'
-import { useBuild } from '@/stores/build'
+import { Button } from '@/shared/ui/button'
 import { useSettings } from '@/stores/settings'
 import { useView } from '@/stores/view'
-import { detectQuality, QUALITY_PROFILES, QualityContext, type ResolvedQuality } from './quality'
+import { detectQuality, QUALITY_PROFILES, QualityContext } from './quality'
 import { Scene } from './Scene'
 
-function webglAvailable(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
+type Status = 'loading' | 'ready' | 'restoring' | 'failed'
+const RECOVERY_TIMEOUT_MS = 4500
+const INITIALIZATION_TIMEOUT_MS = 12000
+
+export function ViewportLoading() {
+  const { t } = useTranslation()
+  return (
+    <div
+      role="status"
+      className="absolute inset-0 grid place-content-center justify-items-center gap-3 bg-surface-2 p-4 text-center text-sm text-fg-muted"
+    >
+      <span
+        className="size-5 animate-spin rounded-full border-2 border-line-strong border-t-accent-strong"
+        aria-hidden
+      />
+      {t('viewport.initializing')}
+    </div>
+  )
 }
 
-function Notice({ title, body }: { title: string; body: string }) {
+function Notice({
+  status,
+  retry,
+}: {
+  status: 'restoring' | 'failed' | 'loading'
+  retry: () => void
+}) {
+  const { t } = useTranslation()
+  if (status === 'loading') return <ViewportLoading />
   return (
-    <div className="flex h-full items-center justify-center p-8 text-center">
-      <div className="max-w-sm">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="mt-2 text-sm text-fg-muted">{body}</p>
+    <div className="absolute inset-0 z-10 grid place-items-center overflow-auto bg-surface-2/95 p-4 text-center">
+      <div className="max-w-xs">
+        <div role="status">
+          <p className="text-sm font-semibold">
+            {t(status === 'restoring' ? 'viewport.contextLost' : 'viewport.errorTitle')}
+          </p>
+          <p className="mt-2 text-sm text-fg-muted">
+            {t(status === 'restoring' ? 'viewport.recoveryHint' : 'viewport.recoveryFailed')}
+          </p>
+        </div>
+        <Button className="mt-3" variant="primary" onClick={retry}>
+          {t('viewport.retry')}
+        </Button>
       </div>
     </div>
   )
 }
 
-const ORDER: ResolvedQuality[] = ['low', 'medium', 'high']
+/** Observe the actual renderer for this mount. Cleanup runs before R3F releases its WebGL context. */
+function RendererLifecycle({
+  onStatus,
+  onRestore,
+}: {
+  onStatus: (status: Status) => void
+  onRestore: () => void
+}) {
+  const gl = useThree((s) => s.gl)
+  const get = useThree((s) => s.get)
+  const awaitingFrame = useRef(true)
+  const animation = useRef(0)
+  const deadline = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
-/**
- * The 3D viewport. The canvas renders on demand, so an idle scene costs no GPU time; animations
- * (explode, install, RGB, showcase) request frames while they run.
- */
+  useFrame(() => {
+    if (!awaitingFrame.current || gl.getContext().isContextLost()) return
+    awaitingFrame.current = false
+    animation.current = requestAnimationFrame(() => {
+      if (gl.getContext().isContextLost()) return
+      clearTimeout(deadline.current)
+      onStatus('ready')
+    })
+  })
+
+  useEffect(() => {
+    const canvas = gl.domElement
+    const lost = (event?: Event) => {
+      event?.preventDefault()
+      cancelAnimationFrame(animation.current)
+      awaitingFrame.current = true
+      clearTimeout(deadline.current)
+      onStatus('restoring')
+      deadline.current = setTimeout(() => onStatus('failed'), RECOVERY_TIMEOUT_MS)
+    }
+    const restored = () => {
+      onRestore()
+      get().invalidate()
+    }
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', restored)
+    if (gl.getContext().isContextLost()) lost()
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restored)
+      clearTimeout(deadline.current)
+      cancelAnimationFrame(animation.current)
+    }
+  }, [get, gl, onRestore, onStatus])
+
+  return null
+}
+
 export default function Viewport() {
-  const { t } = useTranslation()
   const setting = useSettings((s) => s.quality)
-  const background = useBuild((s) => s.build.appearance.background)
-  const [supported] = useState(webglAvailable)
-  const [auto, setAuto] = useState<ResolvedQuality>(detectQuality)
-  const [lost, setLost] = useState(false)
-  const level: ResolvedQuality = setting === 'auto' ? auto : setting
-  const profile = QUALITY_PROFILES[level]
+  const [auto] = useState(detectQuality)
+  return (
+    <ViewportRenderer
+      key={setting}
+      profile={QUALITY_PROFILES[setting === 'auto' ? auto : setting]}
+    />
+  )
+}
 
-  const onDecline = useCallback(() => setAuto((current) => ORDER[Math.max(0, ORDER.indexOf(current) - 1)] ?? 'low'), [])
+function ViewportRenderer({
+  profile,
+}: {
+  profile: (typeof QUALITY_PROFILES)[keyof typeof QUALITY_PROFILES]
+}) {
+  const { t } = useTranslation()
+  const background = useDisplayedBuild().appearance.background
+  const [attempt, setAttempt] = useState(0)
+  const [restoreCount, setRestoreCount] = useState(0)
+  const [status, setStatus] = useState<Status>('loading')
+  const [startupExpired, setStartupExpired] = useState(false)
   const gl = useMemo(
-    () => ({ antialias: profile.antialias, alpha: true, powerPreference: 'high-performance' as const, preserveDrawingBuffer: false }),
+    () => ({
+      antialias: profile.antialias,
+      alpha: true,
+      powerPreference: 'default' as const,
+      preserveDrawingBuffer: false,
+    }),
     [profile.antialias],
   )
 
-  useEffect(() => {
-    useView.getState().select(null)
+  const onRestore = useCallback(() => {
+    setStatus('loading')
+    setStartupExpired(false)
+    setRestoreCount((count) => count + 1)
   }, [])
 
-  if (!supported) return <Notice title={t('viewport.noWebglTitle')} body={t('viewport.noWebglBody')} />
+  const retry = useCallback(() => {
+    setStartupExpired(false)
+    setStatus('loading')
+    setAttempt((current) => current + 1)
+  }, [])
+
+  useEffect(() => {
+    if (status !== 'loading') return
+    const timer = setTimeout(() => setStartupExpired(true), INITIALIZATION_TIMEOUT_MS)
+    return () => clearTimeout(timer)
+  }, [attempt, status])
 
   return (
     <div className="viewport-surface relative h-full w-full" data-bg={background}>
-      <ErrorBoundary fallback={() => <Notice title={t('viewport.errorTitle')} body={t('viewport.errorBody')} />} >
+      <ErrorBoundary key={attempt} fallback={() => <Notice status="failed" retry={retry} />}>
         <Canvas
-          key={`${profile.antialias}`}
-          frameloop="demand"
+          frameloop={status === 'restoring' || status === 'failed' ? 'never' : 'demand'}
+          className="transition-opacity duration-200"
+          style={{ opacity: status === 'ready' ? 1 : 0 }}
           dpr={profile.dpr}
-          shadows={profile.shadows ? 'soft' : false}
+          shadows={profile.shadows ? 'percentage' : false}
           camera={{ fov: 32, near: 0.05, far: 20, position: [-0.7, 0.55, 1.1] }}
           gl={gl}
-          onCreated={({ gl: renderer, invalidate }) => {
+          onCreated={({ gl: renderer }) => {
             renderer.toneMapping = ACESFilmicToneMapping
-            renderer.toneMappingExposure = 1
             renderer.outputColorSpace = SRGBColorSpace
-            const el = renderer.domElement
-            el.addEventListener('webglcontextlost', (event) => {
-              event.preventDefault()
-              setLost(true)
-            })
-            el.addEventListener('webglcontextrestored', () => {
-              setLost(false)
-              invalidate()
-            })
           }}
+          onPointerMissed={() => useView.getState().select(null)}
           aria-label={t('viewport.label')}
           role="img"
         >
           <QualityContext.Provider value={profile}>
-            {setting === 'auto' ? <PerformanceMonitor onDecline={onDecline} flipflops={2} /> : null}
-            <Scene />
+            <RendererLifecycle onStatus={setStatus} onRestore={onRestore} />
+            <Scene restoreCount={restoreCount} />
           </QualityContext.Provider>
         </Canvas>
+        {status !== 'ready' ? (
+          <Notice
+            status={startupExpired && status === 'loading' ? 'failed' : status}
+            retry={retry}
+          />
+        ) : null}
       </ErrorBoundary>
-      {lost ? (
-        <div className="absolute inset-0 grid place-items-center bg-black/40 text-sm text-white">{t('viewport.contextLost')}</div>
-      ) : null}
     </div>
   )
 }

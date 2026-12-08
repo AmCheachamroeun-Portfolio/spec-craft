@@ -32,6 +32,7 @@ interface ViewState {
   labels: boolean
   leftOpen: boolean
   rightOpen: boolean
+  sheetExpanded: boolean
   mobileTab: MobileTab
   fullscreen: boolean
   assembly: AssemblyState
@@ -78,6 +79,7 @@ export const useView = create<ViewState>()((set) => ({
   leftOpen: true,
   rightOpen: true,
   mobileTab: 'parts',
+  sheetExpanded: typeof matchMedia === 'function' && matchMedia('(min-width: 700px)').matches,
   fullscreen: false,
   assembly: { active: false, step: 0 },
   beforeAssembly: null,
@@ -153,9 +155,16 @@ export const useView = create<ViewState>()((set) => ({
 /** Imperative bridge so export code can request a screenshot without importing Three.js. */
 type Capture = (options?: { width?: number; height?: number; type?: 'image/png' | 'image/webp' | 'image/jpeg' }) => string | null
 let capture: Capture | null = null
-export function registerCapture(fn: Capture | null): void {
+export function registerCapture(fn: Capture): () => void {
   capture = fn
+  return () => {
+    if (capture === fn) capture = null
+  }
 }
 export function captureViewport(options?: Parameters<Capture>[0]): string | null {
-  return capture ? capture(options) : null
+  try {
+    return capture?.(options) ?? null
+  } catch {
+    return null
+  }
 }
