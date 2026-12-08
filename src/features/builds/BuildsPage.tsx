@@ -270,6 +270,7 @@ export default function BuildsPage() {
   const { t, i18n } = useTranslation()
   const builds = useLibrary((s) => s.builds)
   const recovered = useLibrary((s) => s.recovered)
+  const skipped = useLibrary((s) => s.skipped)
   const dismissRecovered = useLibrary((s) => s.dismissRecovered)
   const storageError = useLibrary((s) => s.storageError)
   const remove = useLibrary((s) => s.remove)
@@ -348,7 +349,7 @@ export default function BuildsPage() {
 
         {recovered ? (
           <p role="status" className="mb-6 flex items-center justify-between gap-3 rounded-panel border border-warn/40 bg-warn/10 px-4 py-3 text-[13px]">
-            <span>{t('builds.recovered')}</span>
+            <span>{skipped > 0 ? t('builds.recoveredSome', { count: skipped }) : t('builds.recovered')}</span>
             <Button size="sm" variant="ghost" onClick={dismissRecovered}>
               {t('builds.dismiss')}
             </Button>

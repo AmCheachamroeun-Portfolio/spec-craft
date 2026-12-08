@@ -30,6 +30,9 @@ export type PsuFormFactor = (typeof PSU_FORM_FACTORS)[number]
 export const FAN_ZONES = ['front', 'top', 'rear', 'bottom', 'side'] as const
 export type FanZone = (typeof FAN_ZONES)[number]
 
+/** Links open in the person's browser, so only web addresses are accepted (never javascript: or data:). */
+const webUrl = z.url({ protocol: /^https?$/ })
+
 const num = z.number().finite()
 const positive = z.number().finite().positive()
 
@@ -56,7 +59,7 @@ export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number]
 /** Where the specifications of a part come from. Absent means no source has been recorded. */
 const specSourceSchema = z.object({
   label: z.string().min(2),
-  url: z.url(),
+  url: webUrl,
 })
 
 const baseShape = {
@@ -77,7 +80,7 @@ const baseShape = {
   /** True for parts the person entered themselves. They are stored on this device only. */
   custom: z.boolean().default(false),
   /** Optional deep link; when absent the loader falls back to the manufacturer website. */
-  productUrl: z.url().nullable().default(null),
+  productUrl: webUrl.nullable().default(null),
   model: modelSchema,
   /** An explicit capability record can supersede the older representative RGB flag. */
   led: z.object({

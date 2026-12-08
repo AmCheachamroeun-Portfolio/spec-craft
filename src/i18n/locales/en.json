@@ -311,6 +311,7 @@
     "importFile": "Choose a SpecCraft JSON file",
     "imported": "Build imported",
     "recovered": "Your saved builds could not be read. The list was reset to keep the app working.",
+    "recoveredSome": "{{count}} saved build(s) could not be read and were set aside. Your other builds are unchanged.",
     "dismiss": "Dismiss",
     "emptyTitle": "No saved builds yet",
     "emptyBody": "Use Save build in the Builder, import a JSON file, or start from a preset below.",

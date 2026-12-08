@@ -2,9 +2,10 @@ import { create } from 'zustand'
 import { z } from 'zod'
 import { thumbnailSignature, THUMBNAIL_MAX_CHARS } from '@/features/builds/thumbnail'
 import { cloneBuild, touch } from '@/features/build/model'
-import { copyImage, newImageId } from '@/lib/imageStore'
+import { copyImage, deleteImage, newImageId } from '@/lib/imageStore'
+import { useBuild } from './build'
 import { buildSchema, type Build } from '@/features/build/types'
-import { readVersioned, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
+import { readVersioned, setAside, STORAGE_KEYS, writeVersioned } from '@/lib/storage'
 import { sanitizeText } from '@/lib/utils'
 
 export const MAX_SAVED_BUILDS = 50
@@ -29,11 +30,14 @@ export const savedBuildSchema = z.object({
 })
 export type SavedBuild = z.infer<typeof savedBuildSchema>
 
-const librarySchema = z.object({ builds: z.array(savedBuildSchema).max(MAX_SAVED_BUILDS) })
+/** Entries are checked one by one on load, so a single unreadable build cannot take the whole library with it. */
+const librarySchema = z.object({ builds: z.array(z.unknown()).max(MAX_SAVED_BUILDS) })
 
 interface LibraryState {
   builds: SavedBuild[]
   recovered: boolean
+  /** Saved builds that could not be read on load; they are kept aside, the rest stay available. */
+  skipped: number
   storageError: string | null
   /** Inserts or updates by build id. Returns false when the library is full. */
   save: (build: Build, thumbnail?: string | null) => boolean
@@ -46,24 +50,76 @@ interface LibraryState {
   dismissRecovered: () => void
 }
 
-function loadInitial(): { builds: SavedBuild[]; recovered: boolean } {
+function loadInitial(): { builds: SavedBuild[]; recovered: boolean; skipped: number } {
   const result = readVersioned(STORAGE_KEYS.library, librarySchema, 1)
-  if (result.status === 'ok') return { builds: result.data.builds, recovered: false }
-  return { builds: [], recovered: result.status === 'recovered' }
+  if (result.status !== 'ok') return { builds: [], recovered: result.status === 'recovered', skipped: 0 }
+  const builds: SavedBuild[] = []
+  const unreadable: unknown[] = []
+  for (const raw of result.data.builds) {
+    const parsed = savedBuildSchema.safeParse(raw)
+    if (parsed.success) builds.push(parsed.data)
+    else unreadable.push(raw)
+  }
+  if (unreadable.length > 0) setAside(STORAGE_KEYS.library, unreadable)
+  return { builds, recovered: unreadable.length > 0, skipped: unreadable.length }
 }
 
 const initial = loadInitial()
+
+const displayImageOf = (build: Build | undefined) => build?.appearance.studio?.display?.imageId
+
+/** Display images that something can still show: saved builds, the open build and its undo/redo steps. */
+export function imageIdsInUse(): Set<string> {
+  const { build, history } = useBuild.getState()
+  const used = new Set<string>()
+  for (const candidate of [build, ...history.past, ...history.future, ...useLibrary.getState().builds.map((e) => e.build)]) {
+    const id = displayImageOf(candidate)
+    if (id) used.add(id)
+  }
+  return used
+}
+
+/**
+ * Deletes a stored display image only when no saved build, open build or undo step refers to it.
+ * Deleting it unconditionally would blank a saved copy, or the image an undo brings back.
+ */
+export function releaseImage(id: string | undefined): void {
+  if (id && !imageIdsInUse().has(id)) void deleteImage(id)
+}
 
 /** A duplicate gets its own stored copy of the local display image, never the original's id. */
 function withOwnImage(build: Build): Build {
   const display = build.appearance.studio?.display
   if (!display?.imageId) return build
   const imageId = newImageId(build.id)
-  void copyImage(display.imageId, imageId)
+  void copyImage(display.imageId, imageId).then((copied) => {
+    if (!copied) dropMissingImage(build.id, imageId)
+  })
   return {
     ...build,
     appearance: { ...build.appearance, studio: { ...build.appearance.studio, display: { ...display, imageId } } },
   }
+}
+
+/** The source image of a duplicate was missing, so the copy must not point at a record that does not exist. */
+function dropMissingImage(buildId: string, imageId: string): void {
+  const { builds } = useLibrary.getState()
+  const entry = builds.find((candidate) => candidate.build.id === buildId)
+  const display = entry?.build.appearance.studio?.display
+  if (!entry || display?.imageId !== imageId) return
+  const fixed: Build = {
+    ...entry.build,
+    appearance: {
+      ...entry.build.appearance,
+      studio: {
+        ...entry.build.appearance.studio,
+        display: { ...display, imageId: undefined, mode: display.mode === 'image' ? 'clock' : display.mode },
+      },
+    },
+  }
+  const next = builds.map((candidate) => (candidate === entry ? { ...candidate, build: fixed } : candidate))
+  const result = writeVersioned(STORAGE_KEYS.library, 1, { builds: next })
+  useLibrary.setState({ builds: next, storageError: result.ok ? null : result.error })
 }
 
 export const useLibrary = create<LibraryState>()((set, get) => {
@@ -74,6 +130,7 @@ export const useLibrary = create<LibraryState>()((set, get) => {
   return {
     builds: initial.builds,
     recovered: initial.recovered,
+    skipped: initial.skipped,
     storageError: null,
     save: (build, thumbnail) => {
       const { builds } = get()
@@ -157,7 +214,11 @@ export const useLibrary = create<LibraryState>()((set, get) => {
       ])
       return copy.id
     },
-    remove: (id) => commit(get().builds.filter((entry) => entry.build.id !== id)),
-    dismissRecovered: () => set({ recovered: false }),
+    remove: (id) => {
+      const removed = get().builds.find((entry) => entry.build.id === id)
+      commit(get().builds.filter((entry) => entry.build.id !== id))
+      releaseImage(displayImageOf(removed?.build))
+    },
+    dismissRecovered: () => set({ recovered: false, skipped: 0 }),
   }
 })

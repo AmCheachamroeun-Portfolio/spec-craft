@@ -76,3 +76,17 @@ describe('catalog', () => {
     }
   })
 })
+
+describe('link safety', () => {
+  it('rejects non-web product and source links on custom parts', async () => {
+    const { saveCustomItem, catalog: bundled } = await import('./catalog')
+    const base = JSON.parse(JSON.stringify(bundled.byCategory.fan[0])) as Record<string, unknown>
+    delete base.referenceUrl
+    delete base.referenceUrlKind
+    const attempt = (changes: Record<string, unknown>, suffix: string) =>
+      saveCustomItem({ ...base, id: `custom-link-${suffix}`, ...changes })
+    expect(attempt({ productUrl: 'javascript:alert(1)' }, 'js').ok).toBe(false)
+    expect(attempt({ productUrl: 'data:text/html,hi' }, 'data').ok).toBe(false)
+    expect(attempt({ productUrl: 'https://example.com/fan' }, 'https').ok).toBe(true)
+  })
+})

@@ -557,6 +557,11 @@ function emptyDiagnostics(planner: Planner | null): PlanDiagnostics {
 
 /** Plans builds for a budget and use case. See the module comment for the guarantees. */
 export function planBuilds(request: PlanRequest): Plan {
+  // A budget that is not a finite number would make every "over budget" comparison false, so nothing
+  // would ever be rejected. Refuse it instead of returning builds with no real limit.
+  if (!Number.isFinite(request.budgetUsd)) {
+    return { status: 'budget-too-low', options: [], diagnostics: emptyDiagnostics(null) }
+  }
   const locked = lockedKeysOf(request)
   const start = startingBuild(request, locked)
   const planner = new Planner(request, start, locked)

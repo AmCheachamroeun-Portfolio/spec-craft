@@ -167,7 +167,13 @@ function displayFor(source: DisplaySettings, destination: Build): DisplaySetting
 }
 
 export function copyCompatibleAppearance(source: Appearance, destination: Build): Appearance {
-  if (!source.studio) return structuredClone(source)
+  if (!source.studio) {
+    // Nothing studio-related to copy, but the destination's own AIO display (and its local image) is not
+    // part of an appearance and must survive the paste.
+    const own = destination.appearance.studio?.display
+    const copy = structuredClone(source)
+    return own ? { ...copy, studio: { display: structuredClone(own) } } : copy
+  }
   const parts = resolveParts(destination)
   const slots = new Map(installedSlots(parts).map((slot) => [slot, itemForSlot(parts, slot)?.id]))
   const compatible = (slot: string, id: string) => slots.get(slot.split('/')[0] as PartSlot) === id

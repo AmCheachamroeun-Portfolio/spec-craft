@@ -80,6 +80,15 @@ function quarantine(key: string, raw: string): void {
   }
 }
 
+/** Keeps entries that could not be read next to the main key, so a partial recovery never destroys them. */
+export function setAside(key: string, payload: unknown): void {
+  try {
+    rawSet(`speccraft:corrupt:${key}:entries`, JSON.stringify(payload).slice(0, 200_000))
+  } catch {
+    /* nothing more can be done if even the backup does not fit */
+  }
+}
+
 export function readVersioned<T>(
   key: string,
   schema: ZodType<T>,

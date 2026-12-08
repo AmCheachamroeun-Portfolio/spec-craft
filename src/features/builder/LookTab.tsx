@@ -27,7 +27,8 @@ import {
   RGB_TARGETS,
   type PartSlot,
 } from '@/features/build/types'
-import { deleteImage, newImageId, saveImage, type ImageError } from '@/lib/imageStore'
+import { newImageId, saveImage, type ImageError } from '@/lib/imageStore'
+import { releaseImage } from '@/stores/library'
 import { FAN_ZONES } from '@/features/catalog/schemas'
 import { effectiveGpuMount, verticalGpuFit, zoneSupportsRadiator } from '@/features/build/mounting'
 import { Button } from '@/shared/ui/button'
@@ -728,15 +729,15 @@ function DisplayPanel() {
     if (!result.ok) return setError(result.error)
     const previous = useBuild.getState().build.appearance.studio?.display?.imageId
     patch({ mode: 'image', imageId: id, enabled: true })
-    if (previous) void deleteImage(previous)
+    releaseImage(previous)
   }
   function clearImage() {
-    if (display.imageId) void deleteImage(display.imageId)
     setError(null)
     updateStudio((state) => ({
       ...state,
       display: { ...(state.display ?? DEFAULT_DISPLAY), imageId: undefined, mode: 'clock' },
     }))
+    releaseImage(display.imageId)
   }
 
   return (
@@ -828,9 +829,9 @@ function DisplayPanel() {
           size="sm"
           variant="ghost"
           onClick={() => {
-            if (display.imageId) void deleteImage(display.imageId)
             setError(null)
             updateStudio((state) => ({ ...state, display: undefined }))
+            releaseImage(display.imageId)
           }}
         >
           {t('studio.displayReset')}

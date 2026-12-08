@@ -98,6 +98,36 @@ function reconcileCooler(build: Build): Build {
   return clearRadiatorSlots({ ...build, coolerMount: mount })
 }
 
+/**
+ * Drops fans the selected case cannot mount: a slot the case does not have, a size the zone does not
+ * accept, a slot the radiator occupies, or a size that disagrees with an earlier fan in the same zone.
+ * Their flip flags and per-fan colour overrides go with them. Returns the same build when nothing changes.
+ */
+export function reconcileFans(build: Build): Build {
+  const entries = Object.entries(build.fans)
+  if (entries.length === 0) return build
+  let kept: Build = { ...build, fans: {}, fanFlips: {} }
+  for (const [slot, id] of entries) {
+    const fan = getItem('fan', id)
+    if (!fan || !canMountFan(kept, slot, fan)) continue
+    kept = {
+      ...kept,
+      fans: { ...kept.fans, [slot]: id },
+      fanFlips: build.fanFlips[slot] ? { ...kept.fanFlips, [slot]: true } : kept.fanFlips,
+    }
+  }
+  if (Object.keys(kept.fans).length === entries.length) return build
+  const overrides = Object.fromEntries(
+    Object.entries(build.appearance.rgb.fanOverrides).filter(([slot]) => kept.fans[slot]),
+  )
+  return { ...kept, appearance: { ...build.appearance, rgb: { ...build.appearance.rgb, fanOverrides: overrides } } }
+}
+
+/** Brings the radiator mount and the case fans back in line with the installed case and cooler. */
+export function reconcileMounting(build: Build): Build {
+  return reconcileFans(reconcileCooler(build))
+}
+
 export function setSingle(
   build: Build,
   category: 'case' | 'motherboard' | 'cpu' | 'gpu' | 'psu' | 'cooler',
@@ -125,7 +155,7 @@ export function setSingle(
       next.coolerId = id
       break
   }
-  return touch(reconcileCooler(next))
+  return touch(reconcileMounting(next))
 }
 
 export function addMulti(

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { getItem } from '../catalog/catalog'
 import { buildSchema, lightingProfileSchema, type Build } from '../build/types'
+import { reconcileMounting } from '../build/model'
 import { sanitizeText, uid } from '@/lib/utils'
 
 export const EXPORT_APP = 'speccraft'
@@ -71,7 +72,8 @@ function reconcile(build: Build): { build: Build; dropped: string[] } {
 
   return {
     dropped,
-    build: {
+    // An untrusted file can name fan slots or a radiator zone the case cannot offer; settle them here.
+    build: reconcileMounting({
       ...build,
       caseId: keep('case', build.caseId),
       motherboardId: keep('motherboard', build.motherboardId),
@@ -83,7 +85,7 @@ function reconcile(build: Build): { build: Build; dropped: string[] } {
       storageIds: keepList('storage', build.storageIds),
       accessoryIds: keepList('accessory', build.accessoryIds),
       fans,
-    },
+    }),
   }
 }
 
