@@ -80,3 +80,18 @@ describe('builder: undo, redo and the checklist', () => {
     expect(await screen.findByText('បញ្ជីត្រួតពិនិត្យ')).toBeInTheDocument()
   })
 })
+
+describe('builder: page heading', () => {
+  it('has a single level-1 heading that names the page in English and Khmer', async () => {
+    const view = renderBuilder()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(i18n.t('nav.builder'))
+    view.unmount()
+
+    useSettings.setState({ language: 'km' })
+    await i18n.changeLanguage('km')
+    renderBuilder()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(i18n.t('nav.builder'))
+    expect(i18n.t('nav.builder')).not.toBe('Builder')
+  })
+})

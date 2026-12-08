@@ -164,6 +164,7 @@ export default function ExplorerPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
+      <h1 className="sr-only">{t('nav.explorer')}</h1>
       {/* Category rail */}
       <nav aria-label={t('explorer.categories')} className="shrink-0 border-b border-line bg-surface lg:w-52 lg:border-b-0 lg:border-r">
         <ul className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-visible lg:p-3">

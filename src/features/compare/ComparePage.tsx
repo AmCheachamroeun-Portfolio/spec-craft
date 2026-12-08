@@ -31,11 +31,12 @@ function ids(value: string | null): string[] {
 }
 
 /** A comparison table: first column labels, one column per compared thing. */
-function Table({ head, rows }: { head: { key: string; title: string; subtitle?: string; thumbnail?: string; onRemove?: () => void }[]; rows: { label: string; cells: string[]; swatches?: string[][]; differs: boolean }[] }) {
+function Table({ caption, head, rows }: { caption: string; head: { key: string; title: string; subtitle?: string; thumbnail?: string; onRemove?: () => void }[]; rows: { label: string; cells: string[]; swatches?: string[][]; differs: boolean }[] }) {
   const { t } = useTranslation()
   return (
     <div className="overflow-x-auto rounded-panel border border-line bg-surface">
       <table className="w-full min-w-[32rem] border-collapse text-[13px]">
+        <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line align-top">
             <th scope="col" className="w-40 p-3 text-left font-normal text-fg-subtle">
@@ -152,6 +153,7 @@ function PartsCompare({ category, selected, setParams }: { category: Category; s
         <p className="rounded-panel border border-dashed border-line-strong p-8 text-center text-[13px] text-fg-muted">{t('compare.needTwo')}</p>
       ) : (
         <Table
+          caption={t('compare.partsTable')}
           head={selected.map((item) => ({
             key: item.id,
             title: item.name,
@@ -244,6 +246,7 @@ function BuildsCompare({ selectedKeys, setParams }: { selectedKeys: string[]; se
         <p className="rounded-panel border border-dashed border-line-strong p-8 text-center text-[13px] text-fg-muted">{t('compare.needTwoBuilds')}</p>
       ) : (
         <Table
+          caption={t('compare.buildsTable')}
           head={analysed.map((a) => ({
             key: a.c.key,
             title: a.c.build.name,
@@ -321,6 +324,7 @@ function AppearanceCompare({ items }: { items: { key: string; build: Build; thum
         <p className="mt-1 text-[13px] text-fg-muted">{t('compare.appearanceNote')}</p>
       </div>
       <Table
+        caption={t('compare.appearanceTable')}
         head={items.map((entry) => ({ key: entry.key, title: entry.build.name, thumbnail: entry.thumbnail }))}
         rows={rows}
       />

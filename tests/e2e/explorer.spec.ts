@@ -31,6 +31,28 @@ test.describe('hardware explorer', () => {
 
   test('comparing builds works from query parameters', async ({ page }) => {
     await page.goto('/compare?builds=preset:entry-1080p,preset:enthusiast-4k')
-    await expect(page.getByRole('table')).toBeVisible()
+
+    // The query parameters restore the "Builds" mode and both selected presets.
+    await expect(page.getByRole('radio', { name: 'Builds', exact: true })).toBeChecked()
+
+    // Builds mode renders two tables on purpose; each one is named by its caption.
+    await expect(page.getByRole('table')).toHaveCount(2)
+    const hardware = page.getByRole('table', { name: 'Hardware and compatibility comparison', exact: true })
+    const appearance = page.getByRole('table', { name: 'Appearance comparison', exact: true })
+
+    await expect(hardware).toBeVisible()
+    await expect(hardware.getByRole('columnheader', { name: /^Entry 1080p/ })).toBeVisible()
+    await expect(hardware.getByRole('columnheader', { name: /^Enthusiast 4K/ })).toBeVisible()
+    await expect(hardware.getByRole('row', { name: /^Compatibility/ })).toContainText(/Compatible.*Warning/)
+    await expect(hardware.getByRole('row', { name: /^Processor/ })).toContainText('Intel Core i5-12400')
+    await expect(hardware.getByRole('row', { name: /^Processor/ })).toContainText('AMD Ryzen 9 9950X')
+
+    await expect(appearance).toBeVisible()
+    await expect(appearance.getByRole('columnheader', { name: 'Entry 1080p', exact: true })).toBeVisible()
+    await expect(appearance.getByRole('columnheader', { name: 'Enthusiast 4K', exact: true })).toBeVisible()
+    await expect(appearance.getByRole('row', { name: /^Lighting effect/ })).toContainText(/Static.*Off/)
+    await expect(appearance.getByRole('row', { name: /^Case color/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Apply appearance from Entry 1080p' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Apply appearance from Enthusiast 4K' })).toBeVisible()
   })
 })

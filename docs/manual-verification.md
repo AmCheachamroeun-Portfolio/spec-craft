@@ -136,3 +136,22 @@ Still open (boxes stay open):
 - [ ] Visual pass of exploded, airflow and Showcase modes and the light theme.
 - [ ] Print dialog and downloaded PNG/PDF opened in a native viewer.
 - [ ] Safari, Firefox and a physical phone.
+
+## Final E2E regression session (session 6)
+
+Checked in the running production preview on port 2000 (details in [testing-report.md](testing-report.md)):
+
+- Builder "View mode" select, "View" camera menu (8 presets, mouse and keyboard) and the Showcase round trip.
+- Compare in Builds mode from query parameters: two named tables, both builds present.
+- Deep links and no console errors on every route including both print routes; invalid print kind redirects.
+- One `h1` on every page, including Builder and Explorer.
+- Khmer and English, light and dark themes.
+
+Still open (boxes stay open):
+
+- [ ] `pnpm test:e2e` after upgrading to Node 24.15+ (or 22.22.2+) and running `pnpm build`; record the real counts. Expected total: 39 tests, with the desktop run skipping the mobile-only navigation test on purpose.
+- [ ] With the browser pane visible: 3D rendering in all modes (Exploded, Airflow, Showcase), orbit and Showcase frame times.
+- [ ] Downloaded PNG and PDF opened in a native viewer; native print dialog for `/print/shopping` and `/print/checklist`.
+- [ ] Invalid AIO image uploads (GIF, renamed text file, over 4 MB) with real files.
+- [ ] Keyboard-only pass of the whole Builder and a full colour-contrast measurement.
+

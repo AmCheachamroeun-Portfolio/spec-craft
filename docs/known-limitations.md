@@ -60,7 +60,16 @@
 
 - Playwright E2E and the `vite preview` production smoke test did not run (Chromium download blocked; no shell on the Mac). Steps are in [testing-report.md](testing-report.md).
 - Frame timing in motion and draw-call counts were not collected: the browser pane was hidden for part of the session, which throttles animation frames. Only one idle sample exists (mean 8.4 ms on an Apple M2 Pro).
-- The Builder and Explorer pages have no `h1` heading (other pages do).
 - Images chosen for the AIO display are limited to 4 MB, but a small file can still decode to very large dimensions; the browser decodes it before it is shrunk to 256 px, which could use a lot of memory for extreme images.
 - `pnpm format:check` still fails on files that predate this work (114 TypeScript files at the end of this session). Files touched in this session were not reformatted, so the diff only holds real changes; new files are formatted.
 - The seven fixes of session 4 are covered by unit tests and were reverified in the browser; see the "Final stabilization session" section of the testing report.
+
+## Final E2E regression session (session 6)
+
+- Playwright E2E could not be run in the sandbox (no Chromium). The two failing specs were fixed and checked against the real page in a browser, but Playwright itself has not executed them; the owner's run decides the final E2E count.
+- The built-in browser pane was hidden, so 3D rendering, Exploded, Airflow and Showcase visuals and frame times are still unverified.
+- The Builder and Explorer `h1` gap listed in session 5 is fixed (hidden heading, session 6).
+- Required Node.js is `^22.22.2 || ^24.15.0 || >=26.0.0` (set by jsdom 31). Node 24.14.0 and older 22.x releases work only with engine warnings.
+- The `desktop-chrome` E2E project skips the mobile-only navigation test by design; the `mobile-chrome` project runs it.
+- `pnpm format:check` still fails on files that predate this work; the files touched here were not reformatted.
+

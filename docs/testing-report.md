@@ -114,3 +114,54 @@ The seven session 4 fixes were reverified in the browser (isolated storage): cas
 2. `pnpm build`, then `pnpm exec vite preview --host 127.0.0.1 --port 2000 --strictPort`. Open `/builder`, `/explorer`, `/builds`, `/compare`, `/guides`, `/settings` and `/print/shopping`. Check the console for errors and for `Content-Security-Policy-Report-Only` messages, reload on a deep link, and force a context loss as described above.
 3. With the browser pane visible, orbit the Builder for 10 seconds and record frame times, then repeat on Showcase.
 4. Upload a GIF, a renamed `.txt` and an image over 4 MB as the AIO display image and confirm each shows a clear error and leaves the existing image alone.
+
+# Final E2E regression session (session 6)
+
+Starting point: commit `439240b`. Commands (lint, typecheck, unit tests, build, audit) ran in a Linux sandbox on a separate copy of the project with its own `node_modules`, so the Mac's installation was not touched. The running production preview on the Mac at `127.0.0.1:2000` was inspected in the Claude desktop app's built-in browser. Nothing was committed, pushed or deployed.
+
+## Original local E2E result (run by the owner on the Mac)
+
+38 tests: **35 passed, 2 failed, 1 skipped.** These numbers come from the owner's run; the sandbox cannot run Playwright (see "Not verified").
+
+## Root causes and fixes
+
+| Test | Root cause | Fix |
+| --- | --- | --- |
+| `builder.spec.ts` "switches view mode and camera view with accessible controls" | **Outdated test, not an app bug.** The toolbar was consolidated earlier: view modes are a native select named "View mode" (Assembled, Panel off, Exploded, Airflow, Showcase) and the camera presets are radio items in the "View" menu. The test still looked for radio buttons named "Exploded", "Front" and so on, which no longer exist. Showcase also swaps the toolbar for the Showcase controls. | Test rewritten to follow the real flow: choose each mode in the select and check its value, enter Showcase and leave it with "Return to Builder" (the earlier mode is restored), then open the View menu and check every one of the 8 camera presets (Front, Rear, Side, Top, 3D, Right, Interior, Close-up) is selectable and reported as checked. Added one keyboard test for the View menu. No assertion removed, no timeout raised, no forced click. |
+| `explorer.spec.ts` "comparing builds works from query parameters" | **Ambiguous test.** Builds mode intentionally renders two tables (hardware and compatibility, and appearance), so `getByRole('table')` matched both. | App: each comparison table now has a visually hidden `<caption>` ("Part comparison", "Hardware and compatibility comparison", "Appearance comparison"; Khmer included), so assistive technology also gets a name for each table. Test: tables are found by name, and it checks that the query parameters restore the Builds mode, both builds appear in both tables, the hardware rows (compatibility, processor) and the appearance rows (lighting effect, case colour) show each build's data, and both "Apply appearance" buttons exist. The appearance comparison is unchanged. |
+| Skipped test (`responsive.spec.ts` "the navigation is reachable through the menu button") | **Intentional.** The test calls `test.skip` on viewports 1024 px or wider because the menu button exists only below that breakpoint. The `desktop-chrome` project runs every spec and skips it; the `mobile-chrome` project (Pixel 7, 412 px) runs `responsive.spec.ts` and executes it. | Left as is; reason documented here. |
+
+One more fix came from the page-heading check: the Builder and Explorer pages had no `h1`. Each now has a visually hidden `h1` using the existing "Builder" and "Explorer" labels (absolutely positioned, so the layout is unchanged). A new unit test checks the Builder heading in English and Khmer.
+
+## Command results (sandbox, Node 22.23.5, pnpm 12.26.0)
+
+| Command | Result |
+| --- | --- |
+| `pnpm lint` | 0 errors, 0 warnings |
+| `pnpm typecheck` | 0 errors (includes `tests/e2e` and `playwright.config.ts`) |
+| `pnpm test` | **52 files, 521 tests passed** (was 520; +1 Builder heading test) |
+| `pnpm build` | passed |
+| `pnpm audit` | no known vulnerabilities |
+| `pnpm test:e2e` | **not run here**: Chromium cannot be downloaded in the sandbox. `playwright test --list` shows 39 tests (36 desktop, 3 mobile): the previous 38 plus the new keyboard test. |
+
+## Verified in the running production preview (built-in browser, port 2000)
+
+The server on port 2000 was confirmed to be SpecCraft. It was serving an older build, so the freshly built `dist` (built in the sandbox from the same source plus these fixes) was copied into the project's `dist` folder and the pages were reloaded. Old hashed files could not be deleted from `dist` and stay there unused until the next `pnpm build`.
+
+- Builder toolbar: "View mode" select with the five modes; "View" menu with eight radio items and correct checked state; choosing one closes the menu; opens with Enter, moves with the arrow keys and returns focus to the button. Showcase shows a "Camera" select and "Return to Builder", and returning restores the previous mode.
+- Compare with `?builds=preset:entry-1080p,preset:enthusiast-4k`: Builds mode selected, two captioned tables, both builds in both, expected rows and both Apply buttons present. Khmer captions render.
+- Deep-link loads of `/builder`, `/explorer`, `/builds`, `/guides`, `/guides/choosing-a-case`, `/settings`, `/compare`, `/print/shopping`, `/print/checklist`: no console errors. `/print/bogus` redirects to the Builder; an unknown route shows "Page not found".
+- Headings: every page has one `h1` (Builder and Explorer after this session's fix).
+- Language and theme: Khmer (`lang="km"`) and back to English; light and dark themes switch; body text contrast is high in both (roughly 15:1 or better, computed from the body colours only, not every element).
+
+## Not verified in this session
+
+- Playwright E2E (needs Chromium on the Mac): the rewritten Builder and Compare tests were checked against the real DOM and accessibility semantics in the browser, but they have **not been executed by Playwright**.
+- Everything that needs a visible browser pane: the pane was hidden, so the page ran as a background page and the 3D view showed "The 3D view stopped" because animation frames were throttled (not treated as an app bug; context-loss recovery was verified in session 5). 3D rendering, Exploded, Airflow and Showcase visuals, orbit and Showcase frame times and the canvas-based checks remain open.
+- Real PNG and PDF exports in a native viewer, the native print dialog, invalid LCD uploads with real files, full colour-contrast and screen-reader checks, Safari, Firefox and physical touch devices.
+- The production build the Mac will serve is the sandbox-built copy; run `pnpm build` on the Mac for a native build.
+
+## Node.js compatibility
+
+`jsdom@31.0.1` and `w3c-xmlserializer@6.0.0` require Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Node 24.14.0 is just below the 24.x range, which is why pnpm printed the engine warnings. The warnings are correct and were not suppressed. `package.json` `engines` was `>=22.18` (too loose) and now matches that range; the README says the same. Recommended: upgrade to the latest Node 24.x (24.15.0 or later) on the Mac, or use Node 22.22.2+. The sandbox ran everything above on 22.23.5 without warnings. The CI workflow uses `node-version: 22`, which resolves to the latest 22.x and satisfies the range. The lockfile was not changed and no global Node installation was modified.
+

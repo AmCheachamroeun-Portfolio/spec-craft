@@ -158,6 +158,7 @@ export default function BuilderPage() {
         ['--cols' as string]: `${showLeft ? '320px' : '0px'} minmax(0,1fr) ${showRight ? '360px' : '0px'}`,
       }}
     >
+      <h1 className="sr-only">{t('nav.builder')}</h1>
       <SharedBuildLoader />
       <section
         aria-label={t('viewport.region')}

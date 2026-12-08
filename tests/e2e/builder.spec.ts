@@ -13,14 +13,48 @@ test.describe('builder', () => {
 
   test('switches view mode and camera view with accessible controls', async ({ page }) => {
     await startFromPreset(page, 2)
-    for (const name of ['Exploded', 'Airflow', 'Panel off', 'Showcase', 'Assembled']) {
-      await page.getByRole('radio', { name, exact: true }).click()
-      await expect(page.getByRole('radio', { name, exact: true })).toBeChecked()
+
+    // View modes live in a native select labelled "View mode"; the camera presets live in the "View" menu.
+    const viewMode = page.getByRole('combobox', { name: 'View mode', exact: true })
+    const modes = [
+      ['Exploded', 'exploded'],
+      ['Airflow', 'airflow'],
+      ['Panel off', 'panel-off'],
+    ] as const
+    for (const [label, value] of modes) {
+      await viewMode.selectOption({ label })
+      await expect(viewMode).toHaveValue(value)
     }
-    for (const name of ['Front', 'Rear', 'Side', 'Top', '3D']) {
-      await page.getByRole('radio', { name, exact: true }).click()
-      await expect(page.getByRole('radio', { name, exact: true })).toBeChecked()
+
+    // Showcase swaps the toolbar for the showcase controls and can be left again.
+    await viewMode.selectOption({ label: 'Showcase' })
+    await expect(page.getByRole('combobox', { name: 'Camera', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Return to Builder', exact: true }).click()
+    await expect(viewMode).toBeVisible()
+    await expect(viewMode).toHaveValue('panel-off')
+
+    await viewMode.selectOption({ label: 'Assembled' })
+    await expect(viewMode).toHaveValue('assembled')
+
+    const viewMenu = page.getByRole('button', { name: 'View', exact: true })
+    for (const name of ['Front', 'Rear', 'Side', 'Top', '3D', 'Right', 'Interior', 'Close-up']) {
+      await viewMenu.click()
+      await page.getByRole('menuitemradio', { name, exact: true }).click()
+      await viewMenu.click()
+      await expect(page.getByRole('menuitemradio', { name, exact: true })).toBeChecked()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toBeHidden()
     }
+  })
+
+  test('the view menu opens and closes from the keyboard', async ({ page }) => {
+    await startFromPreset(page, 2)
+    await page.getByRole('button', { name: 'View', exact: true }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('menu')).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('menu')).toBeHidden()
   })
 
   test('renders a non-blank frame in the canvas', async ({ page }) => {
